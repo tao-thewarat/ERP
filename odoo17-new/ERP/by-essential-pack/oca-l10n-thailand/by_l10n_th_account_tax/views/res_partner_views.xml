@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_partner_form_inherit" model="ir.ui.view">
+            <field name="name">res.partner.form.inherit</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="l10n_th_partner.view_partner_form" />
+            <field name="priority">999</field>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='branch']" position="replace">
+                </xpath>
+                <xpath expr="//field[@name='vat']" position="after">
+                    <field name="branch" />
+                    <field name="vat_branch_name" widget="char" />
+                </xpath>
+                <xpath expr="//field[@name='child_ids']/form//field[@name='mobile']" position="after">
+                    <field name="vat" />
+                    <field name="branch" />
+                    <field name="vat_branch_name" widget="char" />
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

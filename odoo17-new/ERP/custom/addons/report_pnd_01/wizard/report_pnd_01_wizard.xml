@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+ 
+     <record id="apc_report_pnd_01_form_view" model="ir.ui.view">
+       <field name="name">apc.report.pnd.01</field>
+       <field name="model">apc.report.pnd.01</field>
+       
+       <field name="arch" type="xml">
+        
+              <form>
+         <group col="4">
+                            <field name="as_of_sdate" string="Start Date" />
+                            <field name="as_of_edate" string="End Date" />
+                            <field name="type_tax_use" />
+                            <field name="wht_type" />
+                            <field name="date_report" />
+                            <field name="state" />
+                        </group>
+
+                     <footer>
+                         <button name="print_excel_report" string="Export" type="object" class="oe_highlight"/>
+                         
+                         <button string="Cancel" class="oe_link" special="cancel" />
+                     </footer>
+                 
+              </form>
+          </field>
+         </record>
+  
+   <record id="apc_action_report_pnd_01_xlsx" model="ir.actions.act_window">
+       <field name="name">APC Report Pnd</field>
+       <field name="res_model">apc.report.pnd.01</field>
+       
+       <field name="view_mode">form</field>
+       <field name="view_id" ref="apc_report_pnd_01_form_view"/>
+       <field name="target">new</field>
+     </record>
+  
+  <menuitem id="apc_menu_report_pnd_01_xlsx" action="apc_action_report_pnd_01_xlsx" parent="ap_account_thai.menu_report_tax"/>
+ 
+ 
+</odoo>

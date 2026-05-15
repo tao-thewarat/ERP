@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_petty_fund_tree" model="ir.ui.view">
+        <field name="name">account.petty.fund.tree</field>
+        <field name="model">account.petty.fund</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="balance &lt; max_amount" decoration-danger="balance == 0">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="max_amount" sum="Total Max Amount"/>
+                <field name="balance" sum="Total Balance"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_account_petty_fund_form" model="ir.ui.view">
+        <field name="name">account.petty.fund.form</field>
+        <field name="model">account.petty.fund</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Fund Name"/>
+                        <h1><field name="name" placeholder="e.g. Office Petty Cash"/></h1>
+                        <label for="code" string="Fund Code"/>
+                        <h3><field name="code" placeholder="PC001"/></h3>
+                    </div>
+                    <group>
+                        <group name="custodian_info" string="Custodian">
+                            <field name="employee_id" widget="many2one_avatar_user"/>
+                            <field name="department_id"/>
+                            <!-- <field name="branch_id"/> -->
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group name="financial_info" string="Financial Setting">
+                            <field name="account_id" options="{'no_create': True}"/>
+                            <field name="initial" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="min_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="max_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="balance" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cash Moves" name="moves">
+                            <field name="moves_ids" readonly="1">
+                                <tree limit="10">
+                                    <field name="date"/>
+                                    
+                                    <field name="type"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'posted'"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Internal remarks..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_account_petty_fund" model="ir.actions.act_window">
+        <field name="name">Petty Cash Funds</field>
+        <field name="res_model">account.petty.fund</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Petty Cash Fund!
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_petty_cash_root" 
+              name="Petty Cash" 
+              parent="account.menu_finance_entries" 
+              groups="base.group_no_one"
+              sequence="-1"/>
+
+    <menuitem id="menu_account_petty_fund" 
+              name="Petty Cash Funds" 
+              parent="menu_petty_cash_root" 
+              action="action_account_petty_fund" 
+              sequence="5"/>    
+</odoo>

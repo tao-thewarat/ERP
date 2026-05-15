@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_partner_form_inherit" model="ir.ui.view">
+            <field name="name">res.partner.form.inherit</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form" />
+            <field name="priority">5</field>
+            <field name="arch" type="xml">
+
+                <xpath expr="//hr" position="after">
+                    <field name="company_type" options="{'horizontal': true}" widget="radio" />
+                    <div class="mb-2"></div>
+                </xpath>
+
+                <field name="website" position="replace" />
+                <!-- <field name="email" position="replace">
+                            <span class="o_form_label mx-3" > Website  </span>
+                            <field name="website" string="Website" widget="url" placeholder="e.g. https://www.odoo.com"/>
+                </field> -->
+
+                <field name="category_id" position="after">
+                            <field name="payment_term"  />
+                </field>
+
+
+                <xpath expr="(//field[@name='mobile'])[3]" position="after">
+                    <field name="is_default_contact" invisible="True" />
+                </xpath>
+
+                <xpath
+                    expr="//templates/t[@t-name='kanban-box']//div [@t-if='record.mobile.raw_value']"
+                    position="after">
+                    <div t-if="record.is_default_contact.raw_value">Default Contact: Yes</div>
+                </xpath>
+
+                <xpath
+                    expr="//page[@name='accounting']/group/group/field[@name='bank_ids']/tree/field[@name='allow_out_payment']"
+                    position="after">
+                    <field name="company_id" />
+                </xpath>
+                <xpath expr="//field[@name='vat']" position="replace">
+                    <!-- <label for="delievery_lead_time" string="Delivery Lead Time"/>
+                    <div name="delievery_lead_time" class="o_row">
+                        <field name="delievery_lead_time"/>
+                        <span>Days</span>
+                    </div> -->
+                    
+
+                    <label for="vat" string="TIN"/>
+                    <div class="d-flex" name="branch_no">
+                        <field name="vat" force_save="1" placeholder="..." />
+                        <span class="o_form_label mx-3 oe_edit_only" invisible="branch == '00000'"> Branch  </span>
+                        <field name="branch" force_save="1" placeholder="....."  widget="char"/>
+                        
+                    </div>
+                    <field name="vat_branch_name" invisible="branch == '00000'" widget="char" />
+                    <field name="active" invisible="1" />
+                    <field name="is_a_vendor"/>
+                    <field name="is_a_customer"/>   
+
+
+                </xpath>
+                <xpath expr="//page[@name='sales_purchases']//group[@name='sale']" position="inside">
+                    <field name="total_sale_discount" />
+                    <field name="partner_category_id" />
+                </xpath>
+                <xpath expr="//page[@name='sales_purchases']//group[@name='purchase']" position="inside">
+                    <field name="minimun_amount" />
+                    <field name="bill_email" />
+                    <field name="total_purchase_discount" />
+                </xpath>
+                <xpath expr="//field[@name='child_ids']/form//group/field[@name='email']" position="before">
+                    <field name="is_default_contact" invisible="type != 'contact'" />
+                </xpath>
+                <xpath expr="//field[@name='child_ids']/form//group/group/field[@name='title']" position="replace">
+                    <field name="branch" string="Branch no." invisible="type == 'contact'" />
+                    <field name="main_contact_person" string="Eng name" invisible="lang == 'th_TH'" />
+                </xpath>
+                
+                <xpath expr="//page[@name='internal_notes']" position="after">
+                    <page name='edi_information' string="EDI Information" invisible="1">
+                        <field name="edi_information_ids" />
+                    </page>
+                </xpath>
+
+
+            </field>
+        </record>
+
+        <record id="account.res_partner_action_customer" model="ir.actions.act_window">
+            <field name="context" eval="{'search_default_customer': 1,'res_partner_search_mode': 'customer', 'default_is_company': True,'default_is_a_customer': True, 'default_customer_rank': 1}"/>
+        </record>
+
+        <record id="account.res_partner_action_supplier" model="ir.actions.act_window">
+            <field name="context" eval="{'search_default_supplier': 1,'res_partner_search_mode': 'supplier', 'default_is_company': True, 'default_is_a_vendor': True,  'default_supplier_rank': 1}"/>
+        </record>
+
+        <record id="view_partner_filter_inherit" model="ir.ui.view">
+            <field name="name">res.partner.filter.inherit</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_res_partner_filter" />
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='user_id']" position="after">
+                    <field name="customer_code"/>
+                    <field name="vendor_code"/>
+                    <filter string="Customer Code" name="customer_code"
+                            domain="[('customer_code', '!=', False)]"
+                    />
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+
+</odoo>

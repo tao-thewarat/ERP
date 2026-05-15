@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="label_asset_qr" model="report.paperformat">
+        <field name="name">Label Asset QR</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_height">28</field>
+        <field name="page_width">104</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="label_asset_qr_custom_params_print_media" model="report.paperformat.parameter">
+        <field name="name">--print-media-type</field>
+        <field name="value"></field>
+        <field name="paperformat_id" ref="label_asset_qr"/>
+    </record>
+</odoo>

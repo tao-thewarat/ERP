@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_report_fixed_assets_purchase_form" model="ir.ui.view">
+            <field name="name">wizard.report.fixed_assets_purchase</field>
+            <field name="model">wizard.report.fixed_assets_purchase</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id"/>-->
+                        <newline/>
+                        <!--<field name="asset_type" readonly='1'/>-->
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="category_id"/>
+                        <field name="location_id"/>
+                        <field name="account_analytic_id"/>
+                        <field name="account_analytic_tag"/>
+                        <field name="sort_by"/>
+                        <field name="output_type"/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <record id="actions_report_fixed_assets_purchase" model="ir.actions.act_window">
+        <field name="name">Fixed Assets Purchase Report</field>
+        <field name="res_model">wizard.report.fixed_assets_purchase</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_report_fixed_assets_purchase" parent="account.menu_finance_fixed_assets_report" 
+        action="actions_report_fixed_assets_purchase" sequence="16"/>
+
+
+    <report id="wizard_report_fixed_assets_purchase"
+        string="Fixed Assets Purchase Report"
+        model="wizard.report.fixed_assets_purchase"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_fixed_assets_purchase"
+        name="ac_account_thai.report_fixed_assets_purchase"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_xlsx_fixed_assets_purchase"
+        string="Fixed Assets Purchase Report"
+        model="wizard.report.fixed_assets_purchase"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_fixed_assets_purchase"
+        file="Fixed Assets Purchase Report"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+
+    <template id="report_fixed_assets_purchase">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="row">
+                    <div style="font-size: 14px;font-weight: bold;">
+                        <table class="table table-condensed" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th style="border: 0px" colspan="8">
+                                        <div class="text-center" style="font-size: 15px;font-weight: bold;">
+                                            <strong style="font-size: 17px;">Fixed Assets Purchase Report</strong><br/>
+                                            <t t-if="data['date_from']">
+                                                <strong style="font-size: 17px;"> วันที่เริ่มต้น </strong>
+                                                <strong style="font-size: 17px;" t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                            </t>
+                                            <t t-if="data['date_to']">
+                                                <strong style="font-size: 17px;" > วันที่สิ้นสุด </strong>
+                                                <strong style="font-size: 17px;" t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="8" style="border: 0px">
+                                        <div class="text-left" style="font-size: 17px;font-weight: bold;">
+                                            <t t-if="data['branch_id']">
+                                                <strong style="font-size: 17px;" >Branch : </strong>
+                                                <span t-esc="data['branch_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 5px;border: 0px" colspan="2">
+                                        <div class="text-left" style="font-size: 17px;font-weight: bold;">
+                                            <t t-if="data['category_id']">
+                                                <strong style="font-size: 17px;" >Category : </strong>
+                                                <strong style="font-size: 17px;" t-esc="data['category_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 5px;border: 0px" colspan="2">
+                                        <div class="text-left" style="font-size: 17px;font-weight: bold;">
+                                            <t t-if="data['location_id']">
+                                                <strong style="font-size: 17px;" >Location : </strong>
+                                                <strong style="font-size: 17px;" t-esc="data['location_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 5px;border: 0px" colspan="2">
+                                        <div class="text-left" style="font-size: 17px;font-weight: bold;">
+                                            <t t-if="data['account_analytic_id']">
+                                                <strong style="font-size: 17px;" >Analytic Account : </strong>
+                                                <strong style="font-size: 17px;" t-esc="data['account_analytic_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 5px;border: 0px" colspan="2">
+                                        <div class="text-left" style="font-size: 17px;font-weight: bold;">
+                                            <t t-if="data['sort_by']">
+                                                <strong style="font-size: 17px;" >Sort By : </strong>
+                                                <strong style="font-size: 17px;" t-if="data['sort_by'] == 'code'">Code</strong>
+                                                <strong style="font-size: 17px;" t-if="data['sort_by'] == 'date'">Date</strong>
+                                            </t>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:120px;">รหัส</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">ชื่อทรัพย์สิน</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">หมวดหมู่</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">คู่ค้า</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">คลังสินค้า</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:120px;">เลขที่เอกสาร</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">วันที่ซื้อ</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">ราคารวม</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="docids" t-as="line">
+                                    <td class="text-left" style="border:1px solid; padding: 5px;"><span t-esc="line.number"/></td>
+                                    <td class="text-left" style="border:1px solid; padding: 5px;"><span t-esc="line.name"/></td>
+                                    <td class="text-left" style="border:1px solid; padding: 5px;"><span t-esc="line.category_id.name"/></td>
+                                    <td class="text-left" style="border:1px solid; padding: 5px;"><span t-esc="line.partner_id.name"/></td>
+                                    <td class="text-left" style="border:1px solid; padding: 5px;"><span t-esc="line.location_id.name"/></td>
+                                    <td class="text-left" style="border:1px solid; padding: 5px;"><span t-esc="line.invoice_id.number"/></td>
+                                    <td class="text-center" style="border:1px solid; padding: 5px;">
+                                        <span t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_purchase,'%Y-%m-%d'))"/>
+                                    </td>
+                                    <td class="text-right" style="border:1px solid; padding: 5px;">
+                                        <t t-set="amount" t-value="line.price_purchase"/>
+                                        <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th style="border-left:1px solid;border-bottom:1px solid;"></th>
+                                    <th class="text-left" style="border-bottom:1px solid; padding: 5px;" colspan="4">
+                                        จำนวน <t t-esc="len(docids)"/> รายการ
+                                    </th>
+                                    <th class="text-right" style="border-bottom:1px solid; padding: 5px;" colspan="2">Total</th>
+                                    <td class="text-right" style="border:1px solid; padding: 5px; width:100px;">
+                                        <t t-set="total" t-value="sum(line.value for line in docids)"/>
+                                        <t t-esc="'{0:,.2f}'.format(total)"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+
+</odoo>
+

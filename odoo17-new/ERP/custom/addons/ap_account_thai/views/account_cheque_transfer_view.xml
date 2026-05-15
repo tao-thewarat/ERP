@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_cheque_transfer_tree" model="ir.ui.view">
+        <field name="name">account.cheque.transfer.tree</field>
+        <field name="model">account.cheque.transfer</field>
+        <field name="type">tree</field>
+        <field name="arch" type="xml">
+            <tree string="Cheques" decoration-info="state == 'draft'" decoration-muted="state == 'canceled'" >
+                <field name="date"/>
+                <field name="name"/>
+                <field name="date_transfer"/>
+                <field name="type"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_account_cheque_transfer_form" model="ir.ui.view">
+        <field name="name">account.cheque.transfer.form</field>
+        <field name="model">account.cheque.transfer</field>
+        <field name="priority">16</field>
+        <field name="arch" type="xml">
+            <form string="Cheque Transfer to Bank">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted,canceled" context="{'type_tax_use':'purchase'}"/>
+                    <button name="button_post" string="Post" type="object" states="draft" class="oe_highlight" />
+                    <!--<button class="oe_highlight" name="button_preview" string ="Preview Journal" type="object" context="{'action_id':active_id}" attrs="{'invisible': [('state', '!=', 'draft')]}"/>-->
+                    <button string="To Draft" name="button_draft" states="canceled" type="object"/>
+                    <button name="button_cancel" string="Cancel" type="object" states="draft,posted" />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                    </div>
+
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Document Name" nolabel="1"/></h1>
+                    </div>
+                    <group col ='2'>
+                        <group>
+                            <field name="date"/>
+                            <field name="type"/>
+                        </group>
+                        <group>
+                            <field name="date_transfer"/>
+                            <field name="origin" attrs="{'invisible':[('type','!=','in')]}"/>
+                        </group>
+                    </group>
+                    <notebook colspan="4">
+                        <page string="General">
+                            <group col = '2'>
+                                <group>
+                                    <field name="to_company_id" attrs="{ 'invisible':[('type','=','internal')],'required':[('type','=','out')]}" />
+                                    <field name="bank_account_id" required="1" domain="[('company_id','=',type=='out' and to_company_id or company_id),('type', '=', 'bank')]" />
+                                </group>
+                                <group>
+                                    <field name="partner_id" invisible="1"/>
+                                    <field name="description" colspan="4"/>
+                                </group>
+                            </group>
+                            <group string="Cheque">
+                                <field name="cheques" nolabel="1"  context="{'company_id':company_id,'type':'out'}"/>
+                            </group>
+                        </page>
+                        <page string="GL">
+                            <group col = '2'>
+                                <group>
+                                    <field name="company_id" on_change="onchange_company_id(company_id,type)"/>
+                                    <field name="move_id"/>
+                                </group>
+                                <group>
+                                    <field name="journal_id"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="act_cheque_transfer_in" model="ir.actions.act_window">
+        <field name="name">Transfer</field>
+        <field name="res_model">account.cheque.transfer</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_cheque_transfer_in" action="act_cheque_transfer_in" parent="menu_cheque_transfer" sequence="1"/>
+
+</odoo>

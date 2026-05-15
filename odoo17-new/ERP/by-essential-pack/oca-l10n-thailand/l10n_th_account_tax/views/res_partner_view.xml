@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_property_form" model="ir.ui.view">
+        <field name="name">res.partner.property.form.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form" />
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" groups="account.group_account_invoice" icon="fa-bars"
+                    invisible="not pit_move_ids" name="button_wht_certs" string="WHT Certs"
+                    type="object" />
+            </div>
+            <xpath expr="//page[@name='accounting']" position="after">
+                <page groups="account.group_account_invoice,account.group_account_readonly"
+                    name="pit" string="Personal Income Tax">
+                    <div class="oe_right" name="buttons">
+                        <button icon="fa-bar-chart-o" name="action_view_pit_move_yearly_summary"
+                            string="View Yearly Summary" type="object" />
+                    </div>
+                    <field name="pit_move_ids" nolabel="1">
+                        <tree create="1" delete="0" editable="bottom">
+                            <field name="partner_id" optional="hide" />
+                            <field name="payment_id" />
+                            <field name="date" optional="show" />
+                            <field name="calendar_year" optional="show" />
+                            <field name="wht_cert_income_type" style="white-space: normal;" />
+                            <field name="wht_cert_income_desc" optional="show"
+                                style="white-space: normal;" />
+                            <field name="amount_income" sum="Total Income" />
+                            <field name="amount_wht" sum="Total Amount Withholding Tax" />
+                            <field name="cancelled" optional="show" />
+                            <field decoration-info="payment_state == 'draft'"
+                                decoration-success="payment_state == 'posted'" name="payment_state"
+                                widget="badge" />
+                            <field invisible="1" name="currency_id" />
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

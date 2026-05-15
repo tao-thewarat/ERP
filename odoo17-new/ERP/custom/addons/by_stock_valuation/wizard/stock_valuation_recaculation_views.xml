@@ -1,0 +1,17 @@
+<odoo>
+    <record id="view_stock_valuation_recaculation" model="ir.ui.view">
+        <field name="name">Recalculation at Date</field>
+        <field name="model">stock.valuation.recalculation</field>
+        <field name="arch" type="xml">
+            <form string="Choose recalculation date">
+                <group>
+                    <field name="recal_datetime"/>
+                </group>
+                <footer>
+                    <button name="action_recalculate" string="Confirm" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

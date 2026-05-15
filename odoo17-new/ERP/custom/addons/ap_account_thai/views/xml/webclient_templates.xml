@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<template id="login_layout_ac_thai" name="ac_web_enterprise.timeline assets" inherit_id="web.login_layout">
+    <xpath expr="//div[2]" position="after">
+        <br/>
+        <div>
+            <div class="text-center">
+                <a>ซอฟต์แวร์นี้เขียนขึ้นหรือพัฒนาโดย บริษัท อัลมาคอม (ประเทศไทย) จำกัด</a>
+            </div>
+            <div class="text-center">
+                <a>ซึ่งมีเลขประจำตัวซอฟต์แวร์เฮาส์เลขที่ xxxx เป็นซอฟต์แวร์เลขที่ xxxx และ</a>
+            </div>
+            <div class="text-center">
+                <a>เป็นซอฟต์แวร์ตามมาตรฐานซอฟต์แวร์เพื่อภาษีสรรพากรของกรมสรรพากร</a>
+            </div>
+            <div class="text-center">
+                <a>ชนิด ก.</a>
+            </div>
+        </div>
+    </xpath>
+</template>
+
+</odoo>

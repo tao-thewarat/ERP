@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Added the fields in the product template form -->
+    <record id="product_template_only_form_view" model="ir.ui.view">
+        <field name="name">product.template.form.inherit.product.multi.uom</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_tooltip']" position="after">
+                <field name="is_need_secondary_uom" groups="uom.group_uom"/>
+                <field name="secondary_uom_ids"
+                       invisible="is_need_secondary_uom == False"
+                       groups="uom.group_uom" force_save="1">
+                    <tree name="Secondary">
+                        <field name="secondary_uom_id"/>
+                        <field name="secondary_uom_ratio" column_invisible="1"/>
+                        <field name="example_ratio" force_save="1"/>
+                    </tree>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+
+
+  <record id="product_customerinfo_form_view_uom" model="ir.ui.view">
+        <field name="name">product.customerinfo.form.view</field>
+        <field name="model">product.customerinfo</field>
+        <field name="inherit_id" ref="product_supplierinfo_for_customer.product_customerinfo_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='min_qty']" position="after">
+                            <field name="secondary_product_uom_id"
+                                class="oe_inline"
+                                options="{'no_create': True}"
+                                invisible="secondary_uom_ids == False"
+                                domain="[('id', 'in', secondary_uom_ids)]"/>
+
+
+                            <field
+                                name="product_uom"
+                                class="oe_inline"
+                                options="{'no_create': True}"
+                                invisible="secondary_uom_ids != False"
+                            />
+
+            </xpath>
+
+
+            <xpath expr="//field[@name='company_id']" position="after">
+                        <field name="secondary_uom_ids"  widget="many2many_tags" invisible="0" />
+
+                        <label for="secondary_uom_ratio" />
+                        <div class="o_row">
+                            <field name="secondary_uom_ratio" class="oe_inline" />
+
+                            <field name="example_ratio" force_save="1"/>
+                              
+                        </div>        
+
+            </xpath>
+
+        </field>
+    </record> 
+
+
+    <!-- <record id="product_customerinfo_tree_view_uom" model="ir.ui.view">
+        <field name="name">product.customerinfo.tree.view</field>
+        <field name="model">product.customerinfo</field>
+        <field name="inherit_id" ref="product_supplierinfo_for_customer.product_customerinfo_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='price']" position="after">
+                <field
+                    name="secondary_product_uom_id"
+
+                />
+
+
+                <field name="secondary_uom_ratio" />
+                <field name="secondary_uom_ids"  invisible="1" />   
+
+            </xpath>
+
+        </field>
+    </record>  -->
+
+
+
+
+</odoo>

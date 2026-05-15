@@ -1,0 +1,48 @@
+.o_report_withholding_tax_cert {
+    .payer_name {
+        margin-left: 710px;
+        position: fixed;
+        top: 1410px;
+        box-sizing: content-box;
+        width: 650px;
+        height: 40px;
+        padding: 1px;
+        margin-top: 0px;
+        margin-bottom: 0px;
+    }
+    .payer_date {
+        position: fixed;
+        top: 1435px;
+        left: 680px;
+        text-align: center;
+    }
+    .payer_month {
+        position: fixed;
+        top: 1435px;
+        left: 760px;
+        text-align: center;
+    }
+    .payer_year {
+        position: fixed;
+        top: 1435px;
+        left: 860px;
+        text-align: center;
+    }
+    .originate {
+        font-size: 48px;
+        font-weight: bold;
+        position: fixed;
+        top: 25px;
+        right: 60px;
+    }
+    .wht_reference_text {
+        position: fixed;
+        top: 20px;
+        right: 200px;
+    }
+    .wht_reference {
+        position: fixed;
+        top: 45px;
+        right: 200px;
+    }
+}

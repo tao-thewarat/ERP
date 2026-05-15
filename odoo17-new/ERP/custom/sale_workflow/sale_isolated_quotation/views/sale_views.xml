@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+  <record id="sale_order_inherit_form_view_inherit" model="ir.ui.view">
+    <field name="name">sale.order.inherit.form.view</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="by_sale.sale_order_inherit_form_view" />
+    <field name="arch" type="xml">
+
+        <xpath expr="//button[@name='action_pdf_quotation']" position="attributes">
+            <attribute name="invisible">state not in ['draft', 'sent','release'] or order_sequence</attribute>
+        </xpath>
+        <xpath expr="//button[@name='action_pdf_sale_booking']" position="attributes">
+            <attribute name="invisible">state in ['draft', 'sent'] or not order_sequence</attribute>
+        </xpath>
+
+        <xpath expr="//button[@name='action_pdf_sale_job']" position="attributes">
+            <attribute name="invisible">state in ['draft', 'sent'] or not order_sequence</attribute>
+        </xpath>
+
+
+
+      <xpath expr="//group[@name='note_group']/group[1]/field[@name='origin']" position="attributes">  
+          <attribute name="invisible">not order_sequence</attribute>
+      </xpath>
+
+
+      <!-- <xpath expr="//field[@name='subject']" position="attributes">  
+          <attribute name="invisible">order_sequence</attribute>
+      </xpath> -->
+      <xpath expr="//group[@name='note_group']/group[1]/field[@name='carrier_id']" position="attributes">  
+          <attribute name="invisible">order_sequence</attribute>
+      </xpath>
+      <xpath expr="//group[@name='note_group']/group[1]/field[@name='warranty']" position="attributes">  
+          <attribute name="invisible">order_sequence</attribute>
+      </xpath>
+      <!-- <xpath expr="//group[@name='note_group']/group[1]/field[@name='delivery_condition']" position="attributes">  
+          <attribute name="invisible">order_sequence</attribute>
+      </xpath> -->
+
+
+
+
+    </field>
+</record>
+
+
+
+    <record id="view_order_form" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.isolated</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="attributes">
+                <attribute name="invisible">not order_sequence</attribute>
+            </xpath>
+            
+            <xpath expr="//header" position="after">
+                <header name="quotation" invisible="order_sequence">
+                    <button
+                        name="action_convert_to_order"
+                        invisible="state not in ['draft', 'sent']"
+                        class="oe_highlight"
+                        type="object"
+                        string="Convert to Order"
+                    />
+                    <button
+                        name="action_cancel"
+                        invisible="state not in ['draft', 'sent']"
+                        type="object"
+                        string="Cancel"
+                    />
+                    <field
+                        name="quotation_state"
+                        widget="statusbar"
+                        statusbar_visible="draft,sent,release"
+                    />
+                </header>
+            </xpath>
+
+            
+
+            <xpath expr="//field[@name='sale_order_template_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//page[@name='optional_products']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- <xpath expr="//group[@name='order_details']" position="replace">
+                <group name="order_details">
+                    <label for="date_order" string="Quotation Date"/>
+                    <div class="o_row">
+                        <field name="date_order" widget="datetime" nolabel="1"/>
+                        <span class="oe_grey">Expiration</span>
+                        <field name="validity_date" nolabel="1"/>
+                    </div>
+
+                    <label for="pricelist_id" string="Pricelist"/>
+                    <div class="o_row">
+                        <field name="pricelist_id" options="{'no_open':True,'no_create':True}" nolabel="1"/>
+                        <span class="oe_grey">Type</span>
+                        <field name="type_id" nolabel="1" options="{'no_create': True}"/> 
+                    </div>
+                </group>
+            </xpath> -->
+            <field name="partner_shipping_id" position="after">
+                <field name="order_sequence" readonly="True" />
+                <field
+                    name="quote_id"
+                    invisible="not order_sequence"
+                    readonly="1"
+                    context="{'order_sequence': False}"
+                />
+                <field
+                    name="order_id"
+                    invisible="order_sequence"
+                    readonly="1"
+                    context="{'order_sequence': True}"
+                />
+            </field>
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_packaging_qty']" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/tree/field[@name='product_packaging_id']" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']" position="attributes">
+                <attribute name="context">{'order_sequence': order_sequence}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale.action_quotations_with_onboarding" model="ir.actions.act_window">
+        <field name="context">{'default_order_sequence': False, 'order_sequence': False}</field>
+        <field name="domain">[('order_sequence', '=', False)]</field>
+    </record>
+
+    <record id="sale.action_orders" model="ir.actions.act_window">
+        <field name="context">{'default_order_sequence': True, 'order_sequence': True}</field>
+        <field name="domain">[('order_sequence', '=', True)]</field>
+    </record>
+
+    <!-- <record id="res_config_settings_view_form_quotation_number" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.isolated</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='variant_config']" position="after">
+                </xpath>
+        </field>
+    </record> -->
+</odoo>

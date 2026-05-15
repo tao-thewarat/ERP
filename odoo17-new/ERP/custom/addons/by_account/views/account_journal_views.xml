@@ -1,0 +1,30 @@
+<odoo>
+    <data>
+        <record id="view_account_journal_form_inherit" model="ir.ui.view">
+            <field name="name">account.journal.form.inherit</field>
+            <field name="model">account.journal</field>
+            <field name="inherit_id" ref="account.view_account_journal_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='bank_account_id']" position="after">
+                            <field name="allowed_bank_account_ids" 
+                                widget="many2many_tags" 
+                                invisible="type != 'bank'"/>
+                </xpath>
+                <xpath expr="//field[@name='loss_account_id']" position="after">
+                    <field  name="default_discount_line_account_id"
+                            options="{'no_quick_create': True}"
+                            invisible="not type"
+                            groups="account.group_account_readonly"
+                    />
+                </xpath>
+
+                <xpath expr="//page[@id='inbound_payment_settings']" position="attributes">
+                    <attribute name="invisible">type not in ['cash', 'bank', 'receipt', 'payment']</attribute>
+                 </xpath>
+                <xpath expr="//page[@id='outbound_payment_settings']" position="attributes">
+                    <attribute name="invisible">type not in ['cash', 'bank', 'receipt', 'payment']</attribute>
+                 </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

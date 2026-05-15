@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+        parent="stock.menu_warehouse_report"
+        id="menu_inventory_stock_card_report"
+        name="Inventory Stock Card Report"
+        action="inventory_stock_card_report_action"
+        sequence="30"
+    />
+</odoo>

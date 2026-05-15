@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_cash_move_tree" model="ir.ui.view">
+        <field name="name">account.cash.move.tree</field>
+        <field name="model">account.cash.move</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'draft'" decoration-muted="state == 'canceled'">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="fund_id"/>
+                <field name="account_id"/>
+                <field name="amount" sum="Total Amount"/>
+                <field name="type" widget="badge" decoration-success="type == 'in'" decoration-danger="type == 'out'"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'posted'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_account_cash_move_form" model="ir.ui.view">
+        <field name="name">account.cash.move.form</field>
+        <field name="model">account.cash.move</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_post" string="Post" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="button_cancel" string="Cancel" type="object" invisible="state != 'posted'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fund_id" readonly="state != 'draft'"/>
+                            <field name="account_id" readonly="state != 'draft'"/>
+                            <field name="type" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Reference" name="reference">
+                            <group>
+                                <field name="payment_id" readonly="1"/>
+                                <field name="invoice_id" readonly="1"/>
+                                <field name="advance_id" readonly="1"/>
+                                <field name="move_id" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Internal notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

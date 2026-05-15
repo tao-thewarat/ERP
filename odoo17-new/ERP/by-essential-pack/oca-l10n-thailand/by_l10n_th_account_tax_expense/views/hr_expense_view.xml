@@ -1,0 +1,19 @@
+<odoo>
+    <record id="view_hr_expense_sheet_form_inherit" model="ir.ui.view">
+        <field name="name">view.hr.expense.sheet.form.inherit</field>
+        <field name="model">hr.expense.sheet</field>
+        <field name="inherit_id" ref="l10n_th_account_tax_expense.view_hr_expense_sheet_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='expense_line_ids']/tree/field[@name='wht_tax_id']"
+                position="replace">
+                <field
+                    force_save="1"
+                    name="wht_tax_id"
+                    optional="show"
+                    options="{'no_create': True}"
+                    readonly="is_advance == True"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

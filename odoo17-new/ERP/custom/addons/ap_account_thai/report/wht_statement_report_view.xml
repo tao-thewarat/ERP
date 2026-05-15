@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="wht_statement_report">
+        <t t-call="web.external_layout">
+            <div class="page">
+                    <div class="row">
+                        <table  class="table table-condensed" >
+                            <thead>
+                                <tr class="text-center" style="border: 0px">
+                                    <th colspan="10" style="text-align: center;border: 0px;font-size: 18px;font-family: loma;color: black;font-weight: bold;" t-if="data['tax_type'] == 'sale' ">ทะเบียนภาษีถูกหัก ณ ที่จ่าย</th>
+                                </tr>
+                                <tr class="text-center" style="border: 0px">
+                                    <th colspan="10" style="text-align: center;border: 0px;font-size: 18px;font-family: loma;color: black;font-weight: bold;" t-if="data['tax_type'] == 'purchase'" >ทะเบียนภาษีหัก ณ ที่จ่าย  <span style="font-size: 15px;font-family: loma;color: black;font-size: 18px;" t-esc="data['wht_type_name']" /> </th>
+                                </tr>
+                                <tr class="text-center" style="border: 0px">
+                                    <th colspan="10" style="text-align: center;border: 0px;font-size: 18px;font-family: loma;color: black;font-weight: bold;">ประจำเดือน : <span style="font-family: loma;color: black;font-weight: bold;" t-esc="data['month_year']" /> </th>
+                                </tr>
+                                <t t-if="data['branch_id'] != ''">
+                                    <tr class="text-center" style="border: 0px">
+                                        <th colspan="8" style="text-align: left;border: 0px;font-size: 15px;font-family: loma;color: black;font-weight: bold;"><span style="font-family: loma;color: black;font-weight: bold;" t-esc="data['branch_id']" /> </th>
+                                        <th colspan="2"  style="padding-right : 30px;text-align: right;border: 0px;font-family: loma;color: black;font-size: 15px;margin-top:-7px;">สถานะ : <span style="font-size: 15px;font-family: loma;color: black" t-esc="data['target_move']" /> </th>
+                                    </tr>
+                                </t>
+
+                                <tr class="text-center" style="border: 0px">
+                                      <th style="border: 0px" colspan="10"></th>
+                                </tr>
+                                <tr class="text-center" style="border: solid 1px;">
+                                    <th style="border: solid 1px;text-align:center;font-family: loma;color: black;font-weight: bold;">ลำดับ</th>
+                                    <th style="border: solid 1px;text-align:center;font-family: loma;color: black;font-weight: bold;">เลขที่เอกสาร</th>
+                                    <th style="border: solid 1px;text-align:center;font-family: loma;color: black;font-weight: bold;">วันที่เอกสาร</th>
+                                    <th style="border: solid 1px;text-align:center;font-family: loma;color: black;font-weight: bold;">เลขที่ใบสำคัญจ่าย</th>
+                                    <th style="border: solid 1px;text-align:center;font-family: loma;color: black;font-weight: bold;">เจ้าหนี้</th>
+                                    <th style="border: solid 1px;text-align:center;font-family: loma;color: black;font-weight: bold;">ประเภรายการ</th>
+                                    <th style="border: solid 1px;text-align:center;font-family: loma;color: black;font-weight: bold;">ฐานภาษี</th>
+                                    <th style="border: solid 1px;text-align:center;font-family: loma;color: black;font-weight: bold;">อัตตราภาษี</th>
+                                    <th style="border: solid 1px;text-align:center;font-family: loma;color: black;font-weight: bold;">จำนวนเงิน</th>
+                                    <th style="border: solid 1px;text-align:center;font-family: loma;color: black;font-weight: bold;">สถานะ</th>
+                                </tr>
+                            </thead>
+
+                            <tbody >
+                                <t t-set="line_no" t-value="0" />
+                                <t t-set="amt" t-value="0.0"/>
+                                <t t-set="amt_all" t-value="0.0"/>
+                                <t t-foreach="lines" t-as="line">
+                                  
+                                    <tr t-if="line.get('state') == 'open'">
+                                    <t t-if="line.get('base') > 0">
+                                        <t t-set="amt" t-value="amt + line.get('base')"/>
+                                      </t>
+                                      <t t-else="">
+                                        <t t-set="amt" t-value="amt + 0"/>
+                                      </t>
+                                      <t t-if="line.get('amount') > 0">
+                                        <t t-set="amt_all" t-value="amt_all + line.get('amount')"/>
+                                      </t>
+                                      <t t-else="">
+                                         <t t-set="amt_all" t-value="amt_all + 0"/>
+                                      </t>
+                                      <t t-set="line_no" t-value="line_no + 1" />
+                                    <td style="text-align:center;border-right : solid black 1px; border-top : 0px;border-left : solid black 1px;">
+                                        <!--<span style="font-family: loma;color: black;" t-esc="line.get('no')"/>-->
+                                        <span style="font-family: loma;color: black;" t-esc="line_no"/>
+                                    </td>
+                                    <td style="border-right : solid black 1px; border-top : 0px">
+                                        <span style="font-family: loma;color: black;" t-esc="line.get('wht_no')"/>
+                                    </td>
+                                    <td style="border-left : solid black 1px;border-right : solid black 1px; border-top : 0px;">
+                                        <span style="font-family: loma;color: black;" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.get('date'),'%Y-%m-%d'))"/>
+                                    </td>
+                                    <td style="border-right : solid black 1px; border-top : 0px">
+                                        <span style="font-family: loma;color: black;" t-esc="line.get('name')"/>
+                                    </td>
+                                    <td style="border-right : solid black 1px; border-top : 0px">
+                                        <span style="font-family: loma;color: black;" t-esc="line.get('partner_id')"/>
+                                    </td>
+                                    <td style="border-right : solid black 1px; border-top : 0px">
+                                        <span style="font-family: loma;color: black;" t-esc="line.get('des')"/>
+                                    </td>
+                                    <td style="text-align:right;border-right : solid black 1px; border-top : 0px">
+                                        <span style="font-family: loma;color: black;" t-if="line.get('state') == 'open'" t-esc="'{0:,.2f}'.format(line.get('base'))"/>
+                                    </td>
+                                    <td style="text-align:right;border-right : solid black 1px; border-top : 0px">
+                                        <span style="font-family: loma;color: black;" t-esc="'{0:,.0f}'.format(line.get('rate'))"/><span>%</span>
+                                    </td>
+                                    <td style="text-align:right;border-right : solid black 1px; border-top : 0px">
+                                        <span style="font-family: loma;color: black;" t-if="line.get('state') == 'open'" t-esc="'{0:,.2f}'.format(line.get('amount'))"/>
+                                    </td>
+                                    <td style="border-right : solid black 1px; border-top : 0px;">
+                                        <span style="font-family: loma;color: black;" t-if="line.get('state') == 'open' ">ใช้งาน</span>
+                                        <span style="font-family: loma;color: black;" t-if="line.get('state') != 'open' ">ไม่ใช้งาน</span>
+                                    </td>
+                                    </tr>
+                                </t>
+
+                                <tr border="1" style="border-style:solid">
+                                    <td style="border-top: solid 1px"></td>
+                                    <td style="border-top: solid 1px"></td>
+                                    <td style="border-top: solid 1px"></td>
+                                    <td style="border-top: solid 1px"></td>
+                                    <td style="border-top: solid 1px"></td>
+                                    <td style="border-top: solid 1px"></td>
+                                    <td style="text-align:right;border-top: solid 1px;font-family: loma;color: black;font-weight: bold;">
+                                        <u><span t-esc="'{0:,.2f}'.format(amt)"/></u>
+                                    </td>
+                                    <td style="border-top: solid 1px"></td>
+                                    <td style="text-align:right;border-top: solid 1px;font-family: loma;color: black;font-weight: bold;">
+                                        <u><span t-esc="'{0:,.2f}'.format(amt_all)"/></u>
+                                    </td>
+                                    <td style="border-top: solid 1px;border-right: solid 1px;"></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td style="border-top: solid 1px" colspan="10"></td>
+                                </tr>
+                            </tfoot>
+
+                        </table>
+
+                </div>
+
+            </div>
+        </t>
+    </template>
+</odoo>

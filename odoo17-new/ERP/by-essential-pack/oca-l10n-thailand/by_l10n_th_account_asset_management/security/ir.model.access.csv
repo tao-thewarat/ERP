@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+account_asset_location_user,account.asset.location.user,model_account_asset_location,base.group_user,1,0,0,0
+account_asset_location_account_user,account.asset.location.account.user,model_account_asset_location,account.group_account_user,1,1,1,1
+access_account_asset_maintenance_line_invoice,account.asset,model_account_asset_maintenance_line,account.group_account_invoice,1,1,1,1
+access_account_asset_maintenance_line_user,account.asset,model_account_asset_maintenance_line,account.group_account_user,1,1,1,1
+access_account_asset_maintenance_line_manager,account.asset,model_account_asset_maintenance_line,account.group_account_manager,1,1,1,1
+account_asset_modify_wizard_account_user,account.asset.modify.wizard.account.user,model_account_asset_modify_wizard,account.group_account_user,1,1,1,1
+account_asset_management.access_account_asset_invoice,account.asset,model_account_asset,account.group_account_invoice,1,1,1,1
+account_asset_management.access_account_asset_user,account.asset,model_account_asset,account.group_account_user,1,1,1,1
+account_asset_management.access_account_asset_manager,account.asset,model_account_asset,account.group_account_manager,1,1,1,1

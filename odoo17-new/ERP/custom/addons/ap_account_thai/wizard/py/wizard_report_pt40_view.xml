@@ -1,0 +1,1468 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_report_pt40_form" model="ir.ui.view">
+            <field name="name">wizard.report.pt40</field>
+            <field name="model">wizard.report.pt40</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id"/>-->
+                        <newline/>
+                        <!--<field name="year"/>-->
+                        <!--<field name="month"/>-->
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="send_type"/>
+                        <field name="print_type"/>
+                    </group>
+                    <group col="6">
+                        <field name="check01"/>
+                        <field name="base1_1" attrs="{'invisible': [('check01','!=',True)]}"/>
+                        <field name="base1_2" attrs="{'invisible': [('check01','!=',True)]}"/>
+                        <field name="check02"/>
+                        <field name="base2_1" attrs="{'invisible': [('check02','!=',True)]}"/>
+                        <field name="base2_2" attrs="{'invisible': [('check02','!=',True)]}"/>
+                        <field name="check03"/>
+                        <field name="base3_1" attrs="{'invisible': [('check03','!=',True)]}"/>
+                        <field name="base3_2" attrs="{'invisible': [('check03','!=',True)]}"/>
+                        <field name="check04"/>
+                        <field name="base4_1" attrs="{'invisible': [('check04','!=',True)]}"/>
+                        <field name="base4_2" attrs="{'invisible': [('check04','!=',True)]}"/>
+                        <field name="check05"/>
+                        <field name="base5_1" attrs="{'invisible': [('check05','!=',True)]}"/>
+                        <newline/>
+                        <field name="check06"/>
+                        <field name="base6_1" attrs="{'invisible': [('check06','!=',True)]}"/>
+                        <field name="base6_2" attrs="{'invisible': [('check06','!=',True)]}"/>
+                        <field name="check07"/>
+                        <field name="check07_1" attrs="{'invisible': [('check07','!=',True)]}"/>
+                        <field name="check07_2" attrs="{'invisible': [('check07','!=',True)]}"/>
+                        <field name="base7_1" attrs="{'invisible': [('check07','!=',True)]}"/>
+                        <field name="base7_2" attrs="{'invisible': [('check07','!=',True)]}"/>
+                        <newline/>
+                        <field name="check08"/>
+                        <field name="check08_1" attrs="{'invisible': [('check08','!=',True)]}"/>
+                        <field name="check08_2" attrs="{'invisible': [('check08','!=',True)]}"/>
+                        <field name="check08_a" attrs="{'invisible': [('check08','!=',True)]}"/>
+                        <field name="check08_b" attrs="{'invisible': [('check08','!=',True)]}"/>
+                        <field name="base8_1" attrs="{'invisible': [('check08','!=',True)]}"/>
+                        <newline/>
+                        <field name="check09"/>
+                        <field name="base9_1" attrs="{'invisible': [('check09','!=',True)]}"/>
+                        <newline/>
+                        <field name="check10"/>
+                        <field name="base10_1" attrs="{'invisible': [('check10','!=',True)]}"/>
+                        <newline/>
+                        <field name="check11"/>
+                        <field name="check11_1" attrs="{'invisible': [('check11','!=',True)]}"/>
+                        <field name="check11_2" attrs="{'invisible': [('check11','!=',True)]}"/>
+                        <field name="base11_1" attrs="{'invisible': [('check11','!=',True)]}"/>
+                        <field name="base11_2" attrs="{'invisible': [('check11','!=',True)]}"/>
+                        <field name="base11_3" attrs="{'invisible': [('check11','!=',True)]}"/>
+                        <newline/>
+                        <field name="tax13" attrs="{'invisible': [('print_type','!=','cov')]}"/>
+                        <newline/>
+                        <field name="tax14" attrs="{'invisible': [('print_type','!=','cov')]}"/>
+                        <newline/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <record id="actions_report_pt40" model="ir.actions.act_window">
+        <field name="name">PT40 Report</field>
+        <field name="res_model">wizard.report.pt40</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_report_pt40" parent="menu_report_tax"
+        action="actions_report_pt40" sequence="16"/>
+
+
+    <report id="wizard_report_pt40_attach"
+        string="PT40 Attach Report"
+        model="wizard.report.pt40"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_pt40_attach"
+        name="ac_account_thai.report_pt40_attach"
+        paperformat="ac_account_thai.paperformat_print_a4_portrait"
+        />
+
+    <report id="wizard_report_pt40_cover"
+        string="PT40 Cover Report"
+        model="wizard.report.pt40"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_pt40_cover"
+        name="ac_account_thai.report_pt40_cover"
+        paperformat="ac_account_thai.paperformat_print_a4_portrait"
+        />
+
+
+    <template id="report_pt40_attach">
+        <div class="article">
+            <div class="oe_structure"/>
+
+            <t t-foreach="docids" t-as="doc">
+                <div class="page" style="background-image:url(/ac_account_thai/static/src/img/PT40_attach.png);
+                    background-size:210mm 297mm;background-position:top;height:297mm;">
+                    <!--<t t-foreach="lines" t-as="line">-->
+
+                    <div style="page-break-after: always; font-family: loma;color: black; font-size: 11px;">
+                        <t t-set="company" t-value="False"/>
+                        <t t-if="doc.company_id">
+                            <t t-set="company" t-value="doc.company_id"/>
+                        </t>
+                        <t t-if="doc.branch_id">
+                            <t t-set="company" t-value="doc.branch_id"/>
+                        </t>
+                        <div style="height:140px;">
+                        </div>
+                        <div style="height:193px;">
+                            <table style="width:100%;">
+                                <tbody>
+                                    <tr style="height:24px;">
+                                        <td style="padding-left:167px;">
+                                            <div>&#10004;</div>
+                                        </td>
+                                        <td style="">
+                                        </td>
+                                        <td style="padding-left:40px;">
+                                            <span t-esc="doc.month_th"/>
+                                        </td>
+                                        <td style="padding-left:10px;">
+                                            <span t-esc="doc.year"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td class="text-right" style="padding-right:100px;">
+                                            <span t-esc="1"/>
+                                        </td>
+                                        <td style="">
+                                            <span t-esc="1"/>
+                                        </td>
+                                        <td style="padding-left:30px;">
+                                        </td>
+                                        <td style="padding-left:10px;">
+                                        </td>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td style="padding-top:3px; padding-left:180px;" colspan="2">
+                                            <t t-if="company.partner_id.vat">
+                                                <t t-set="num" t-value="0"/>
+                                                <t t-foreach="company.partner_id.vat" t-as="tin">
+                                                    <t t-if="num == 0"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 1"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 2"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 3"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 4"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 5"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 6"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 7"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 8"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 9"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 10"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 11"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 12"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                                    <t t-set="num" t-value="num + 1"/>
+                                                </t>
+                                            </t>
+                                        </td>
+                                        <td style="padding-top:3px; padding-left:9px;">
+                                            <t t-if="company.partner_id.branch_ref">
+                                                <t t-foreach="company.partner_id.branch_ref" t-as="ref">
+                                                    <span style="padding:2px;" t-esc="ref"/>
+                                                </t>
+                                            </t>
+                                        </td>
+                                        <td style="">
+                                        </td>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td style="padding-left:150px;" colspan="4">
+                                            <span t-esc="company.partner_id.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td style="padding-left:155px;" colspan="4">
+                                            <span t-esc="company.partner_id.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td style="padding-left:100px;">
+                                            <span t-esc="company.partner_id.district"/>
+                                        </td>
+                                        <td style="padding-left:30px;" colspan="2">
+                                            <span t-esc="company.partner_id.province"/>
+                                        </td>
+                                        <td style="padding-left:5px;">
+                                            <t t-foreach="company.partner_id.zip" t-as="tzip">
+                                                <span style="padding:2px;" t-esc="tzip"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td style="width:330px;"/>
+                                        <td style="width:135px;"/>
+                                        <td style="width:210px;"/>
+                                        <td/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="height:650px; ">
+                            <table style="width:100%;">
+                                <tbody>
+                                    <tr style="height:25px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base1_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base1_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax1_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax1_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:26px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base1_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base1_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax1_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax1_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base2_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base2_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax2_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax2_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:26px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base2_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base2_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax2_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax2_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base3_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base3_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax3_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax3_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+
+                                    <tr style="height:25px;">
+                                        <td colspan="6"/>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base3_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base3_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax3_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax3_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:26px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base4_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base4_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax4_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax4_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base4_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base4_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax4_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax4_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:26px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base5_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base5_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax5_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax5_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base6_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base6_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax6_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax6_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:26px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base6_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base6_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax6_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax6_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+
+                                    <tr style="height:24px;">
+                                        <td colspan="6"/>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td style="padding-top:5px;">
+                                            <table style="width:100%;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="width:176px;"><span/></td>
+                                                        <td style="width:151px;"><t t-if="doc.check07_1">&#10004;</t><span/></td>
+                                                        <td><t t-if="doc.check07_2">&#10004;</t><span/></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td class="text-right" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.base7_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.base7_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.tax7_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.tax7_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base7_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base7_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax7_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax7_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+
+                                    <tr style="height:26px;">
+                                        <td colspan="3"/>
+                                        <td rowspan="2" style="vertical-align:top;">
+                                            <div style="height:17px;"/>
+                                            <div style="height:15px;"><t t-if="doc.check08_a">&#10004;</t></div>
+                                            <div style="height:15px;"><t t-if="doc.check08_b">&#10004;</t></div>
+                                        </td>
+                                        <td colspan="2"/>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td style="padding-top:5px;">
+                                            <table style="width:100%;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="width:176px;"><span/></td>
+                                                        <td style="width:151px;"><t t-if="doc.check08_1">&#10004;</t><span/></td>
+                                                        <td><t t-if="doc.check08_2">&#10004;</t><span/></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td class="text-right" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.base8_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.base8_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td class="text-right" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.tax8_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.tax8_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:26px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base9_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base9_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax9_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax9_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base10_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base10_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax10_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax10_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+
+                                    <tr style="height:26px;">
+                                        <td colspan="6"/>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td style="padding-top:5px;">
+                                            <table style="width:100%;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="width:176px;"><span/></td>
+                                                        <td style="width:151px;"><t t-if="doc.check11_1">&#10004;</t><span/></td>
+                                                        <td><t t-if="doc.check11_2">&#10004;</t><span/></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td class="text-right" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.base11_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.base11_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.tax11_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.tax11_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:26px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base11_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base11_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax11_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax11_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:29px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base11_3"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base11_3"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax11_3"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax11_3"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:25px;">
+                                        <td colspan="4"/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax12"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax12"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                    </tr>
+
+                                    <tr style="height:25px;">
+                                        <td style="width:480px;"/>
+                                        <td style="width:101px;"/>
+                                        <td style="width:31px;"/>
+                                        <td style="width:41px;"/>
+                                        <td style="width:79px;"/>
+                                        <td/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!--<div style="page-break-after: always;"/>-->
+                    <!--</t>-->
+                </div>
+            </t>
+
+        </div>
+    </template>
+
+    <template id="report_pt40_cover">
+        <div class="article">
+            <div class="oe_structure"/>
+
+            <t t-foreach="docids" t-as="doc">
+                <div class="page" style="background-image:url(/ac_account_thai/static/src/img/PT40_cover-1.png);
+                    background-size:210mm 297mm;background-position:top;height:297mm;">
+                    <!-- &#10003; &#10004; -->
+                    <!--<t t-foreach="lines" t-as="line">-->
+
+                    <div style="page-break-after: always; font-family: loma;color: black; font-size: 11px;">
+                        <t t-set="company" t-value="False"/>
+                        <t t-if="doc.company_id">
+                            <t t-set="company" t-value="doc.company_id"/>
+                        </t>
+                        <t t-if="doc.branch_id">
+                            <t t-set="company" t-value="doc.branch_id"/>
+                        </t>
+                        <div>
+                            <table style="width:100%;">
+                                <tbody>
+                                    <tr style="height:95px;">
+                                      <td colspan="2"/>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td align="right" style="width:58%; padding-top:2px; padding-right:5px;">
+                                            <t t-if="company.partner_id.tin">
+                                                <t t-set="num" t-value="0"/>
+                                                <t t-foreach="company.partner_id.tin" t-as="tin">
+                                                    <t t-if="num == 0"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 1"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 2"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 3"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 4"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 5"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 6"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 7"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 8"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 9"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 10"><span style="padding-left:2px;padding-right:2px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 11"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                                    <t t-if="num == 12"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                                    <t t-set="num" t-value="num + 1"/>
+                                                </t>
+                                            </t>
+                                        </td>
+                                        <td class="text-left" rowspan="3">
+                                            <div>
+                                                <table style="width:100%;">
+                                                    <tbody>
+                                                        <tr style="height:21px;">
+                                                            <td style="width:38px;"><span/></td>
+                                                            <td style="width:116px;"><span/></td>
+                                                            <td style="width:79px;"><span/></td>
+                                                            <td><span/></td>
+                                                        </tr>
+                                                        <tr style="height:21px;">
+                                                            <td style="padding-left:3px;"><t t-if="doc.send_type == 'out'">&#10004;</t><span/></td>
+                                                            <td><span/></td>
+                                                            <td><span/></td>
+                                                            <td><span/></td>
+                                                        </tr>
+                                                        <tr style="height:21px;">
+                                                            <td></td>
+                                                            <td><t t-if="doc.send_type == 'out' and not doc.branch_id">&#10004;</t><span/></td>
+                                                            <td><t t-if="doc.send_type == 'out' and doc.branch_id">&#10004;</t><span/></td>
+                                                            <td>
+                                                                <t t-if="doc.send_type == 'out' and doc.branch_id">
+                                                                    <t t-foreach="doc.branch_id.partner_id.branch_ref" t-as="ref">
+                                                                        <span style="padding:2px;" t-esc="ref"/>
+                                                                    </t>
+                                                                </t><span/>
+                                                            </td>
+                                                        </tr>
+                                                        <tr style="height:21px;">
+                                                            <td style="padding-left:3px;"><t t-if="doc.send_type == 'in'">&#10004;</t><span/></td>
+                                                            <td><span/></td>
+                                                            <td><span/></td>
+                                                            <td><span/></td>
+                                                        </tr>
+                                                        <tr style="height:21px;">
+                                                            <td><span/></td>
+                                                            <td><t t-if="doc.send_type == 'in' and not doc.branch_id">&#10004;</t><span/></td>
+                                                            <td><t t-if="doc.send_type == 'in' and doc.branch_id">&#10004;</t><span/></td>
+                                                            <td>
+                                                                <t t-if="doc.send_type == 'in' and doc.branch_id">
+                                                                    <t t-foreach="doc.branch_id.partner_id.branch_ref" t-as="ref">
+                                                                        <span style="padding:2px;" t-esc="ref"/>
+                                                                    </t><span/>
+                                                                </t>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td class="text-right" style="padding-top:2px; padding-right:12px;">
+                                            <t t-if="company.partner_id.branch_ref">
+                                                <t t-foreach="company.partner_id.branch_ref" t-as="ref">
+                                                    <span style="padding:2px;" t-esc="ref"/>
+                                                </t>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                    <tr style="height:140px;">
+                                      <td style="padding-left:45px;vertical-align:top;">
+                                          <div>
+                                              <table style="width:100%;">
+                                                  <tr style="height:20px;">
+                                                      <td style="padding-left:100px;" colspan="4">
+                                                          <span t-esc="company.partner_id.name"/>
+                                                      </td>
+                                                  </tr>
+                                                  <tr style="height:20px;">
+                                                      <td style="padding-left:110px;" colspan="4">
+                                                          <span t-esc="company.partner_id.name"/>
+                                                      </td>
+                                                  </tr>
+                                                  <tr style="height:20px;">
+                                                      <td style="width:220px; padding-left:50px;" colspan="2">
+                                                          <span t-esc="company.partner_id.building"/>
+                                                      </td>
+                                                      <td style="width:75px; padding-left:45px;">
+                                                          <span t-esc="company.partner_id.room"/>
+                                                      </td>
+                                                      <td style="width:80px; padding-left:40px;">
+                                                          <span t-esc="company.partner_id.floor"/>
+                                                      </td>
+                                                  </tr>
+                                                  <tr style="height:20px;">
+                                                      <td style="width:145px; padding-left:25px;">
+                                                          <span t-esc="company.partner_id.village"/>
+                                                       </td>
+                                                       <td style="width:75px; padding-left:8px;">
+                                                           <span t-esc="company.partner_id.number"/>
+                                                       </td>
+                                                      <td style="width:75px; padding-left:2px;">
+                                                          <span t-esc="company.partner_id.moo_no"/>
+                                                      </td>
+                                                      <td style="width:80px;">
+                                                          <span t-esc="company.partner_id.lane"/>
+                                                      </td>
+                                                  </tr>
+                                                  <tr style="height:20px;">
+                                                      <td style="padding-left:20px;" colspan="2">
+                                                          <span t-esc="company.partner_id.road"/>
+                                                      </td>
+                                                      <td style="padding-left:5px;" colspan="2">
+                                                          <span t-esc="company.partner_id.subdistrict"/>
+                                                      </td>
+                                                  </tr>
+                                                  <tr style="height:20px;">
+                                                      <td style="padding-left:50px;" colspan="2">
+                                                          <span t-esc="company.partner_id.district"/>
+                                                      </td>
+                                                      <td style="padding-left:5px;" colspan="2">
+                                                          <span t-esc="company.partner_id.province"/>
+                                                      </td>
+                                                  </tr>
+                                                  <tr style="height:20px;">
+                                                      <td style="padding-left:48px;">
+                                                          <t t-foreach="company.partner_id.zip" t-as="tzip">
+                                                              <span style="padding:2px;" t-esc="tzip"/>
+                                                          </t>
+                                                      </td>
+                                                      <td style="padding-left:25px;" colspan="3">
+                                                          <span t-esc="company.partner_id.phone"/>
+                                                      </td>
+                                                  </tr>
+                                              </table>
+                                          </div>
+                                      </td>
+                                    </tr>
+                                    <tr style="height:150px;">
+                                        <td style="vertical-align:top;">
+                                            <table style="width:100%;">
+                                                <tr style="height:26px;">
+                                                    <td colspan="6" style="padding-top:6px;">
+                                                        <div style="padding-left:40px;">&#10004;</div>
+                                                    </td>
+                                                </tr>
+                                                <tr class="text-right" style="height:27px;">
+                                                    <td colspan="6" style="padding-top:4px; padding-right:50px;">
+                                                        <span t-esc="doc.year"/>
+                                                    </td>
+                                                </tr>
+                                                <tr style="height:22px;">
+                                                    <td style="width:42px;"/>
+                                                    <td style="width:98px;"><t t-if="doc.month == '01'">&#10004;</t></td>
+                                                    <td style="width:98px;"><t t-if="doc.month == '04'">&#10004;</t></td>
+                                                    <td style="width:98px;"><t t-if="doc.month == '07'">&#10004;</t></td>
+                                                    <td style="width:40px;"><t t-if="doc.month == '10'">&#10004;</t></td>
+                                                    <td><span/></td>
+                                                </tr>
+                                                <tr style="height:22px;">
+                                                    <td style="width:42px;"/>
+                                                    <td style="width:98px;"><t t-if="doc.month == '02'">&#10004;</t></td>
+                                                    <td style="width:98px;"><t t-if="doc.month == '05'">&#10004;</t></td>
+                                                    <td style="width:98px;"><t t-if="doc.month == '08'">&#10004;</t></td>
+                                                    <td style="width:40px;"><t t-if="doc.month == '11'">&#10004;</t></td>
+                                                    <td><span/></td>
+                                                </tr>
+                                                <tr style="height:22px;">
+                                                    <td style="width:42px;"/>
+                                                    <td style="width:98px;"><t t-if="doc.month == '03'">&#10004;</t></td>
+                                                    <td style="width:98px;"><t t-if="doc.month == '06'">&#10004;</t></td>
+                                                    <td style="width:98px;"><t t-if="doc.month == '09'">&#10004;</t></td>
+                                                    <td style="width:40px;"><t t-if="doc.month == '12'">&#10004;</t></td>
+                                                    <td><span/></td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align:top;"><span/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div>
+                            <table style="width:100%;">
+                                <tbody>
+                                    <tr style="height:24px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base1_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base1_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax1_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax1_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base1_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base1_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax1_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax1_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base2_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base2_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax2_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax2_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base2_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base2_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax2_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax2_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base3_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base3_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax3_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax3_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+
+                                    <tr style="height:25px;">
+                                        <td colspan="7"/>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base3_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base3_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax3_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax3_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base4_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base4_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax4_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax4_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:24px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base4_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base4_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax4_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax4_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base5_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base5_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax5_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax5_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base6_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base6_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax6_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax6_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base6_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base6_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax6_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax6_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+
+                                    <tr style="height:23px;">
+                                        <td colspan="7"/>
+                                    </tr>
+                                    <tr style="height:22px;">
+                                        <td>
+                                            <table style="width:100%;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="width:226px;"><span/></td>
+                                                        <td style="width:127px;"><t t-if="doc.check07_1">&#10004;</t><span/></td>
+                                                        <td><t t-if="doc.check07_2">&#10004;</t><span/></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base7_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base7_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax7_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax7_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:22px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base7_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base7_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax7_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax7_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+
+                                    <tr style="height:26px;">
+                                        <td colspan="3"/>
+                                        <td rowspan="2" style="vertical-align:top;">
+                                            <div style="height:16px;"/>
+                                            <div style="height:16px; padding-left:4px;"><t t-if="doc.check08_a">&#10004;</t></div>
+                                            <div style="height:16px; padding-left:4px;"><t t-if="doc.check08_b">&#10004;</t></div>
+                                        </td>
+                                        <td colspan="3"/>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td style="vertical-align:top;">
+                                            <table style="width:100%;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="width:226px;"><span/></td>
+                                                        <td style="width:127px;"><t t-if="doc.check08_1">&#10004;</t><span/></td>
+                                                        <td><t t-if="doc.check08_2">&#10004;</t><span/></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td class="text-right" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.base8_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.base8_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td class="text-right" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.tax8_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.tax8_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base9_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base9_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax9_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax9_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base10_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base10_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax10_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax10_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+
+                                    <tr style="height:17px;">
+                                        <td colspan="7"/>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td style="padding-top:5px;">
+                                            <table style="width:100%;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="width:226px;"><span/></td>
+                                                        <td style="width:127px;"><t t-if="doc.check11_1">&#10004;</t><span/></td>
+                                                        <td><t t-if="doc.check11_2">&#10004;</t><span/></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td class="text-right" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.base11_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.base11_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.tax11_1"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center" style="vertical-align:top;">
+                                            <t t-set="amount" t-value="doc.tax11_1"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:22px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base11_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base11_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax11_2"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax11_2"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:23px;">
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.base11_3"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.base11_3"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax11_3"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax11_3"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+
+                                    <tr style="height:22px;">
+                                        <td colspan="4"/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax12"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax12"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:22px;">
+                                        <td colspan="4"/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax13"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax13"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:22px;">
+                                        <td colspan="4"/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax14"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax14"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:22px;">
+                                        <td colspan="4"/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax15"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax15"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:22px;">
+                                        <td colspan="4"/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax16"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax16"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+                                    <tr style="height:22px;">
+                                        <td colspan="4"/>
+                                        <td class="text-right">
+                                            <t t-set="amount" t-value="doc.tax17"/>
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="amount" t-value="doc.tax17"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </td>
+                                        <td><span/></td>
+                                    </tr>
+
+                                    <tr style="height:24px;">
+                                        <td style="width:489px;"/>
+                                        <td style="width:102px;"/>
+                                        <td style="width:26px;"/>
+                                        <td style="width:40px;"/>
+                                        <td style="width:82px;"/>
+                                        <td style="width:26px;"/>
+                                        <td><span/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!--</t>-->
+                </div>
+            </t>
+
+            <div class="page">
+                <div class="backgroundimage">
+                    <img src="/ac_account_thai/static/src/img/PT40_cover-2.png" style="width:210mm;height:297mm"/>
+                </div>
+            </div>
+
+        </div>
+    </template>
+
+
+
+</odoo>
+

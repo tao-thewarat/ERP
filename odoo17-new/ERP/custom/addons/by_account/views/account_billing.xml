@@ -1,0 +1,89 @@
+<odoo>
+    <data>
+        <record id="view_account_billing_inherit_form" model="ir.ui.view">
+            <field name="name">account_billing.form</field>
+            <field name="model">account.billing</field>
+            <field name="inherit_id" ref="account_billing.view_account_billing_form"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                    <button type="object"
+                        name="action_print"
+                        class="oe_stat_button"
+                        invisible="bill_type not in ('out_invoice','in_refund')"
+                        icon="fa-print" >
+                        Print
+                    </button>
+                </xpath>
+
+                <xpath expr="//sheet[1]/group[1]"
+                    position="replace">
+                    <group>
+                        <group>
+                            <field name="partner_id" widget="res_partner_many2one" 
+                                context="{
+                                            'res_partner_search_mode': (context.get('bill_type', 'entry') in
+                                            ('out_invoice') and 'customer') or
+                                            (context.get('bill_type', 'entry') in ('in_invoice') and 'supplier') or False,
+                                            'show_address': 1,'show_name_address': 1, 'default_is_company': True, 'show_vat': True,
+                                            'show_branch': True
+                                            }" 
+                                domain="[('parent_id','=',False), ('type','=','contact')]"
+                                options="{&quot;no_quick_create&quot;: True}" 
+                                readonly="state != 'draft'"
+                            />
+                            <field name="create_uid" string="Salesperson" readonly="False" options="{'no_create': True}" />
+                            <field name="bill_type" readonly="state not in ['draft']" invisible="1"/>
+                            <field name="payment_paid_all"/>
+                            <field name="receive_statement_by" readonly="payment_paid_all" />
+                            <field name="receive_statement_date" readonly="payment_paid_all" />
+                            <field name="statement_response" readonly="payment_paid_all" />
+                            <field name="response_remark" readonly="payment_paid_all" />
+                        </group>
+                        <group>
+                            <field name="threshold_date_type" readonly="state not in ['draft']"/>
+                            <field name="threshold_date" readonly="payment_paid_all" string="Threshold Date"/>
+                            <field name="date" readonly="state not in ['draft']"/>
+                            <field name="currency_id" readonly="state not in ['draft']"/>
+                            <field name="statement_remark" readonly="payment_paid_all" />
+                            <field name="company_id" invisible='1'/>
+                            <field name="info_for_billing_id" options="{'no_create': True}" domain="['|', ('company_id', '=', company_id), ('company_id', '=', False)]"/>
+                        </group>
+                    </group>
+                </xpath>
+                <xpath expr="//button[@name='compute_lines']"
+                    position="attributes">
+                    <attribute name="name">compute_lines_then_calc_threshold_date</attribute>
+                </xpath>
+                <xpath expr="//button[@name='action_register_payment']" position="after">
+                    <button name="action_billing_send" type="object" class="oe_highlight" invisible="state != 'billed' or payment_paid_all != False" string="Send by Email" />
+                </xpath>
+
+                <xpath expr="//group[@name='total']" position="replace">
+                                <group col="12" class="oe_invoice_lines_tab">
+                                    <group colspan="4">
+                                        <span string="Note" />
+                                        <field name="narration" placeholder="Comment.."  readonly="state not in ['draft']" colspan="4" nolabel="1" />
+                                    </group>
+                                    <!-- Totals (only invoices / receipts) -->
+                                    <group colspan="4">
+                                        <group class="oe_subtotal_footer" >
+                                            <field name="amount_nonvat"/>
+                                            <field name="amount_untaxed"/>
+                                            <field name="amount_tax"/>
+                                            <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                                        </group>
+
+                                    </group>
+                                </group>
+                </xpath>
+
+            </field>
+        </record>
+        <record model="ir.rule" id="account_billing_rule">
+            <field name="name">Account Billing multi-company</field>
+            <field name="model_id" ref="model_account_billing" />
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

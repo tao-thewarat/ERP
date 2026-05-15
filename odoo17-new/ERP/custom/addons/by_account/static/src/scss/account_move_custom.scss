@@ -1,0 +1,23 @@
+.custom-description-field {
+    display: block !important;
+    font-size: 0.85rem;      /* ขนาดเล็กลง */
+    color: #6c757d !important; /* สีเทา (text-muted) */
+    margin-top: -2px;        /* ขยับขึ้นไปชิด product เล็กน้อย */
+    border: none !important;
+    background: transparent !important;
+    min-height: 0px !important;
+    
+    &:focus {
+        color: #495057 !important; /* เข้มขึ้นเมื่อกำลังพิมพ์ */
+    }
+}
+
+/* ปรับแต่งให้ Tree View ยอมให้แถวสูงขึ้นเพื่อรองรับ 2 บรรทัด */
+.o_list_table {
+    .o_data_row {
+        .d-flex.flex-column {
+            justify-content: center;
+            line-height: 1.2;
+        }
+    }
+}

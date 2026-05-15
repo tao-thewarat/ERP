@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="purchase_order_print_form_inherit" model="ir.ui.view">
+        <field name="name">purchase.order.form.print</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button type="object"
+                    name="action_preview_purchase_order"
+                    class="oe_stat_button"
+                    icon="fa-print" >
+                    Print
+                </button>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="purchase_request_print_form_inherit" model="ir.ui.view">
+        <field name="name">purchase.request.form.print</field>
+        <field name="model">purchase.request</field>
+        <field name="inherit_id" ref="purchase_request.view_purchase_request_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button type="object"
+                    name="action_preview_purchase_request"
+                    class="oe_stat_button"
+                    icon="fa-print" >
+                    Print
+                </button>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

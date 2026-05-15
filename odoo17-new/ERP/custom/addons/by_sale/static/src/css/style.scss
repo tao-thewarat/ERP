@@ -1,0 +1,50 @@
+.ps-80 {
+    padding-left: 80px !important;
+}
+.ps-100 {
+    padding-left: 100px !important;
+}
+
+
+// เจาะจงตามโครงสร้าง o_cp_action_menus ในภาพ Inspector
+.o_control_panel_breadcrumbs_actions {
+    .o_cp_action_menus {
+        .o_dropdown > button.dropdown-toggle {
+            // 1. ปลดล็อกขนาดและเพิ่ม Padding
+            padding: 5px 12px !important;
+            border: 1px solid #ced4da !important; // เพิ่มขอบให้ดูเป็นปุ่ม
+            border-radius: 4px !important;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 32px; // ความสูงมาตรฐานปุ่ม Odoo
+            
+            // 2. ปรับขนาดไอคอนฟันเฟือง (fa-cog)
+            .fa-cog {
+                font-size: 14px;
+                margin: 0 !important;
+                color: #714B67; // สีเอกลักษณ์ Odoo
+            }
+
+            // 3. เพิ่มข้อความ "Action" ต่อท้ายไอคอน
+            &::after {
+                content: "Action";
+                display: inline-block;
+                font-size: 13px;
+                font-weight: 500;
+                color: #495057;
+                // ปิดหัวลูกศรเดิมของ Bootstrap (ถ้าไม่อยากได้ลูกศรซ้อน)
+                border: none !important; 
+                vertical-align: middle !important;
+                margin: 0 !important;
+            }
+
+            &:hover {
+                background-color: #f8f9fa;
+                border-color: #714B67 !important;
+                color: #714B67;
+            }
+        }
+    }
+}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <menuitem id="backend_pos_main_menu" name="Backend POS" sequence="100" web_icon="backend_pos_by_fas,static/description/icon.png"/>
+        <menuitem id="backend_pos_session" name="Dashboard" parent="backend_pos_main_menu" sequence="1" action="action_pos_config_kanban_backend"/>
+
+
+        <record id="point_of_sale.menu_point_of_sale" model="ir.ui.menu">
+            <field name="parent_id" ref="backend_pos_main_menu"/>
+            <field name="sequence" eval="10"/>
+        </record>
+
+        <record id="point_of_sale.menu_pos_products" model="ir.ui.menu">
+            <field name="parent_id" ref="backend_pos_main_menu"/>
+            <field name="sequence" eval="20"/>
+        </record>
+
+        <record id="point_of_sale.menu_point_rep" model="ir.ui.menu">
+            <field name="parent_id" ref="backend_pos_main_menu"/>
+            <field name="sequence" eval="30"/>
+        </record>
+
+        <record id="point_of_sale.menu_point_config_product" model="ir.ui.menu">
+            <field name="parent_id" ref="backend_pos_main_menu"/>
+            <field name="sequence" eval="40"/>
+        </record>
+
+
+        <record id="point_of_sale.menu_point_root" model="ir.ui.menu">
+            <field name="active" eval="False"/>
+        </record>
+
+    
+
+
+    </data>
+</odoo>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="sale_blanket_order_form_uom" model="ir.ui.view">
+        <field name="name">sale_blanket_order.product.multi.uom</field>
+        <field name="inherit_id" ref="sale_blanket_order.view_blanket_order_form"/>
+        <field name="model">sale.blanket.order</field>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">
+                <field name="discount"  />
+                <field name="discount_fixed" optional="hide"/>
+                <field name="discount_amount" optional="hide"/>
+            </xpath>
+
+
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='product_uom'][2]" position="before">
+                <field name="secondary_product_uom_qty" string="QTY" force_save="1" />
+            </xpath>
+
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='product_uom'][2]" position="after">
+                <field name="is_secondary_readonly" column_invisible="1"/>
+                <field name="ratio" readonly="is_secondary_readonly == False"/>
+                <field name="secondary_uom_ids"  column_invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='product_uom_qty']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='product_uom']" position="attributes">
+               <attribute name="domain">[('id', 'in', secondary_uom_ids)]</attribute>
+               <attribute name="force_save">1</attribute>
+               <attribute name="on_change">1</attribute>
+           </xpath>
+
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='product_uom'][2]" position="attributes">
+               <attribute name="domain">[('id', 'in', secondary_uom_ids)]</attribute>
+               <attribute name="force_save">1</attribute>
+               <attribute name="on_change">1</attribute>
+               <attribute name="string">UoM</attribute>
+           </xpath>
+
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='date_schedule']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+
+
+
+        </field>
+    </record>
+
+</odoo>

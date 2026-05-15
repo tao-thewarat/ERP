@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_invoice_refund_view_inherit" model="ir.ui.view">
+        <field name="name">account.invoice.refund.view.inherit</field>
+        <field name="model">account.invoice.refund</field>
+        <field name="inherit_id" ref="account.view_account_invoice_refund" />
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//group" position="replace">
+                     <group>
+                         <field name="btn_type" invisible="1"/>
+                         <field name="refund_only" invisible="1"/>
+                         <field name="type_model" invisible="1"/>
+                         <group attrs="{'invisible': [('btn_type','!=','refund')]}">
+                             <field name="filter_refund_credit_note" attrs="{'invisible': [('refund_only','=',True)]}" widget="radio"/>
+                         </group>
+                         <group attrs="{'invisible': [('btn_type','!=','refund')]}">
+                             <div attrs="{'invisible':['|',('refund_only','=',True),('filter_refund_credit_note','!=','refund')]}" class="oe_grey" colspan="4">
+                                You will be able to edit and validate this
+                                credit note directly or keep it draft,
+                                waiting for the document to be issued by
+                                your supplier/customer.
+                             </div>
+                             <div attrs="{'invisible':['|',('refund_only','=',True),('filter_refund_credit_note','!=','cancel'),('type_model','!=','invoice')]}" class="oe_grey" colspan="4">
+                                Use this option if you want to cancel an invoice you should not
+                                have issued. The credit note will be created, validated and reconciled
+                                with the invoice. You will not be able to modify the credit note.
+                             </div>
+                             <div attrs="{'invisible':['|',('refund_only','=',True),('filter_refund_credit_note','!=','modify'),('type_model','!=','invoice')]}" class="oe_grey" colspan="4">
+                                Use this option if you want to cancel an invoice and create a new
+                                one. The credit note will be created, validated and reconciled
+                                with the current invoice. A new draft invoice will be created
+                                so that you can edit it.
+                             </div>
+                         </group>
+                         <group attrs="{'invisible': [('btn_type','!=','charge')]}">
+                             <field name="filter_refund_debit_note" attrs="{'invisible': [('refund_only','=',True)]}" widget="radio"/>
+                         </group>
+                         <group attrs="{'invisible': [('btn_type','!=','charge')]}">
+                             <div attrs="{'invisible':['|',('refund_only','=',True),('filter_refund_debit_note','!=','charge')]}" class="oe_grey" colspan="4">
+                                You will be able to edit and validate this
+                                debit note directly or keep it draft,
+                                waiting for the document to be issued by
+                                your supplier/customer.
+                             </div>
+                             <div attrs="{'invisible':['|',('refund_only','=',True),('filter_refund_debit_note','!=','cancel')]}" class="oe_grey" colspan="4">
+                                Use this option if you want to cancel an invoice you should not
+                                have issued. The debit note will be created, validated and reconciled
+                                with the invoice. You will not be able to modify the debit note.
+                             </div>
+                             <div attrs="{'invisible':['|',('refund_only','=',True),('filter_refund_debit_note','!=','modify')]}" class="oe_grey" colspan="4">
+                                Use this option if you want to cancel an invoice and create a new
+                                one. The debit note will be created, validated and reconciled
+                                with the current invoice. A new draft invoice will be created
+                                so that you can edit it.
+                             </div>
+                         </group>
+
+                         <group>
+                             <field name="description"/>
+                         </group>
+                         <group>
+                             <field name="date_invoice"/>
+                             <field name="date" groups="base.group_no_one"/>
+                         </group>
+                     </group>
+                </xpath>
+                <button name="invoice_refund" position="replace">
+                    <button string="Add Credit Note" name="invoice_refund" type="object" class="btn-primary" attrs="{'invisible': [('btn_type','!=','refund')]}"/>
+                    <button string="Add Debit Note" name="invoice_refund" type="object" class="btn-primary" attrs="{'invisible': [('btn_type','!=','charge')]}"/>
+                </button>
+            </data>
+        </field>
+    </record>
+
+    <record id="action_account_invoice_refund_credit_note" model="ir.actions.act_window">
+        <field name="name">Credit Note</field>
+        <field name="res_model">account.invoice.refund</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{"btn_type":"refund"}</field>
+        <field name="view_id" ref="account_invoice_refund_view_inherit"/>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_account_invoice_refund_debit_note" model="ir.actions.act_window">
+        <field name="name">Debit Note</field>
+        <field name="res_model">account.invoice.refund</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{"btn_type":"charge"}</field>
+        <field name="view_id" ref="account_invoice_refund_view_inherit"/>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

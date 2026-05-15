@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_request_form" model="ir.ui.view">
+        <field name="name">stock.request.form</field>
+        <field name="model">stock.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_request" string="Request Stock" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="state != 'waiting'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ['draft', 'waiting' ,'approved']"/>
+                    <button name="action_draft" string="Set to Draft" type="object" invisible="state not in ['reject', 'cancel']"/>
+                    <button name="action_done" string="Set Done" type="object" class="oe_highlight" invisible="state != 'approved'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,waiting,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+
+                        <button name="action_pdf_stock_job" type="object" class="oe_stat_button" icon="fa-print"  >
+                            <div class="o_form_field o_stat_info">
+                                <span class="o_stat_text">
+                                    <span> ใบสั่งบริษัท</span>
+                                </span>
+                            </div>
+                        </button>
+
+                        <button name="action_view_picking" type="object" class="oe_stat_button" icon="fa-truck" invisible="picking_count == 0">
+                            <field name="picking_count" widget="statinfo" string="Pickings"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Request Reference"/>
+                        <h1><field name="name" readonly="1" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="date_schedule"/>
+                            <field name="request_type_id" options="{'no_create': True}"/>
+                            <field name="source_warehouse_id" />
+                            <field name="dest_warehouse_id"   />
+                            <field name="location_id" 
+                                force_save="1" 
+                                options="{'no_create': True}"
+                                domain="[('usage', '=', 'internal')]"/>
+
+                            <!-- <field name="location_id" 
+                                force_save="1" 
+                                options="{'no_create': True}"
+                                domain="[('id', 'child_of', parent_location_id), ('usage', '=', 'internal')]"/>
+                            <field name="parent_location_id" invisible="1"/> -->
+                    <!-- 
+                            <field name="partner_id" widget="res_partner_many2one" 
+                                context="{
+                                            'res_partner_search_mode': (context.get('bill_type', 'entry') in
+                                            ('out_invoice') and 'customer') or
+                                            (context.get('bill_type', 'entry') in ('in_invoice') and 'supplier') or False,
+                                            'show_address': 1,'show_name_address': 1, 'default_is_company': True, 'show_vat': True,
+                                            'show_branch': True
+                                            }" 
+                                domain="[('parent_id','=',False), ('type','=','contact')]"
+                                options="{&quot;no_quick_create&quot;: True}" 
+                                readonly="state != 'draft'"
+                            /> -->
+
+                            <field name="partner_id" widget="res_partner_many2one" 
+                                domain="[('parent_id','=',False), ('type','=','contact')]"
+                                options="{&quot;no_quick_create&quot;: True}" 
+                                readonly="state != 'draft'"
+                            />
+                            <field name="department_id" options="{'no_create': True}"  />
+                            
+                        </group>
+                        <group>
+                            <field name="date_creation"/>
+                            <!-- <field name="production_id"/> -->
+                            
+                            <field name="picking_id"/>
+                            <field name="branch_id" 
+                                options="{&quot;no_quick_create&quot;: True}" 
+                                readonly="state != 'draft'"
+                            />
+                            <field name="user_approve_ids" 
+                                widget="many2many_tags" 
+                                readonly="1"
+                                options="{'no_open': True, 'no_create': True}"/>
+
+                            <field name="company_id" options="{'no_create': True}"  />
+                            <field name="po_customer" placeholder="ระบุผู้ซื้อ..." string="Ref. Customer" />
+                            <!-- <field name="note" string="Description"  placeholder="Add a note..."/>
+                            <field name="phone" placeholder="เบอร์โทร..." />
+                            <field name="contact_name" placeholder="ติดต่อ..."  /> -->
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                   <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="uom_id"/>
+                                    <field name="quantity" />
+                                    <field name="unit_price" optional="hide" />
+                                    <field name="amount_subtotal" sum="Total" optional="hide" />
+                                    <field name="qty_onhand"/>
+                                    <field name="is_editable" column_invisible="True"/>
+                                </tree>
+                            </field>
+                            <group name="note_group" col="6" class="mt-2 mt-md-0">
+      
+                                <group colspan="4">
+                                    <field  colspan="2" name="remark" nolabel="0" placeholder="หมายเหตุ..."/>
+                                </group>
+                                <div class="clearfix"/>
+                            </group>
+                        </page>
+                        <page string="Pickings" name="pickings">
+                            <field name="pickings" readonly="1">
+                                <tree>
+                                    <field name="name" string="Reference"/>
+                                    <field name="location_id" string="From"/>
+                                    <field name="location_dest_id" string="To"/>
+                                    <field name="scheduled_date"/>
+                                    <field name="origin"/>
+                                    <field name="state" widget="badge" 
+                                        decoration-info="state == 'draft'" 
+                                        decoration-success="state == 'done'" 
+                                        decoration-warning="state not in ('done', 'draft', 'cancel')"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Delivery note" name="delivery_note">
+                            </page>
+                        <page string="Remind" name="remind">
+                            </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+
+<record id="view_stock_request_tree" model="ir.ui.view">
+        <field name="name">stock.request.tree</field>
+        <field name="model">stock.request</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'draft'" 
+                  decoration-warning="state == 'waiting'" 
+                  decoration-success="state == 'done'" 
+                  decoration-muted="state == 'cancel'"
+                  sample="1">
+                <field name="name" string="Request Reference" decoration-bf="1"/>
+                <field name="date_creation" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="request_type_id"/>
+                <field name="partner_id"/>
+                <field name="date_schedule" widget="remaining_days" optional="show"/>
+                <field name="picking_id" optional="hide"/>
+                <field name="state" 
+                       widget="badge" 
+                       decoration-info="state == 'draft'" 
+                       decoration-warning="state == 'waiting'" 
+                       decoration-success="state == 'done'" 
+                       decoration-danger="state == 'reject'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_stock_request_search" model="ir.ui.view">
+        <field name="name">stock.request.search</field>
+        <field name="model">stock.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="partner_id"/>
+                <field name="request_type_id"/>
+                <separator/>
+                <filter string="My Requests" name="my_requests" domain="[('user_id', '=', uid)]"/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Waiting Approve" name="filter_waiting" domain="[('state', '=', 'waiting')]"/>
+                <filter string="Done" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Requested by" name="group_by_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Request Type" name="group_by_type" context="{'group_by': 'request_type_id'}"/>
+                    <filter string="Creation Date" name="group_by_date" context="{'group_by': 'date_creation'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_request" model="ir.actions.act_window">
+        <field name="name">Stock Requests</field>
+        <field name="res_model">stock.request</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_stock_request_search"/>
+        <field name="context">{'search_default_my_requests': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                สร้างใบคำขอสต็อก (Stock Request) ใบแรกของคุณที่นี่
+            </p>
+        </field>
+    </record>
+
+
+
+</odoo>

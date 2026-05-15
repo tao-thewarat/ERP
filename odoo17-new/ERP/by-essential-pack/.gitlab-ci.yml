@@ -1,0 +1,40 @@
+stages:
+  - deploy
+  - build odoo-running-container
+
+deploy-job:
+  stage: deploy
+  environment: test
+  script:
+    - echo "Extract ssh private key from the GitLab secret variable..."
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - echo "ssh into the test machine with webuser then pull the latest code from branch develop..."
+    - > 
+      ssh -o StrictHostKeyChecking=no -A webuser@princ-smarterp-test.backyard.in.th 
+      "
+      set -o pipefail;
+      cd by-essential-pack;
+      git fetch;
+      git reset --hard;
+      git checkout develop;
+      git pull;
+      "
+    - echo "Restart the Odoo service with root user..."
+    - > 
+      ssh -o StrictHostKeyChecking=no -A root@princ-smarterp-test.backyard.in.th 
+      "
+      set -o pipefail;
+      systemctl restart odoo-by-essential-pack.service;
+      sleep 5;
+      journalctl -u odoo-by-essential-pack.service -e -o cat --no-pager;
+      "
+  rules:
+    - if: '$CODE_COVERAGE != "1" && $CI_COMMIT_BRANCH == "develop"'
+
+trigger-build-on-odoo-running-container:
+  stage: build odoo-running-container
+  trigger:
+    project: backyard/products/odoo/odoo-running-container
+  rules:
+    - if: '$CODE_COVERAGE != "1" && $CI_COMMIT_BRANCH == "develop"'

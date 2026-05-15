@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="by_view_account_payment_form_inherited" model="ir.ui.view">
+        <field name="name">by.account.payment.form.inherited</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account_check_printing.view_account_payment_form_inherited"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='print_checks']" position="attributes">
+                <attribute name="invisible">not can_create_cheque</attribute>
+                <attribute name="string">Create Cheque</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_void_check']" position="attributes">
+                <attribute name="string">Void Cheque</attribute>
+            </xpath>
+            <xpath expr="//field[@name='check_date']" position="attributes">
+                <attribute name="string">Cheque Date</attribute>
+                <attribute name="invisible">payment_method_code not in ['check_printing', 'check_received']</attribute>
+                <attribute name="readonly">state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='check_number']" position="attributes">
+                <attribute name="string">Cheque Number</attribute>
+            </xpath>
+            <xpath expr="//field[@name='check_date']" position="after">
+                <field name="cheque_expire_date" invisible="payment_method_code != 'check_received'" readonly="state != 'draft'" />
+                <field name="cheque_number" invisible="payment_method_code != 'check_received'" readonly="state != 'draft'" />
+                <field name="bank_id" invisible="payment_method_code != 'check_received'" readonly="state != 'draft'" />
+                <field name="bank_branch" invisible="payment_method_code != 'check_received'" readonly="state != 'draft'" />
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="can_create_cheque" invisible="1" />
+            </xpath>
+            <xpath expr="//button[@name='action_unmark_sent']" position="replace">
+            </xpath>
+            <xpath expr="//button[@name='button_open_invoices']" position="before">
+                <!-- Payment cheque stat button -->
+                <button name="button_open_account_payment_cheque" type="object"
+                        class="oe_stat_button" icon="fa-bars"
+                        invisible="account_payment_cheque_count == 0">
+                    <div class="o_form_field o_stat_info">
+                        <span class="o_stat_text">
+                            <field name="account_payment_cheque_count"/>
+                            <span> Cheque</span>
+                        </span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+    <record model="ir.actions.server" id="account_check_printing.action_account_print_checks">
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_no_one')])]"/>
+    </record>
+
+    <record id="by_account_payment_cheque_view_account_payment_tree_inherited" model="ir.ui.view">
+        <field name="name">view.by.account.payment.cheque.account.payment.tree.inherited</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="check_date" string="Cheque Date" optional="hide"/>
+                <field name="cheque_expire_date" optional="hide"/>
+                <field name="cheque_number" optional="hide"/>
+                <field name="bank_id" optional="hide"/>
+                <field name="bank_branch" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

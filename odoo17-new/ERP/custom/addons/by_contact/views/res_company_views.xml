@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form" model="ir.ui.view">
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook">
+                <page
+                    name="address_for_report"
+                    string="Address for Report"
+                    groups="account.group_account_manager"
+                >
+                    <group>
+                        <field name="jasperserv" />
+
+                                        <label for="logo_web" string="Logo Form"/>
+                                        <div>
+                                            <field name="logo_web" widget="image" readonly="0" options="{'size': (280, 120)}" />
+                                        </div>
+                                        <label for="logo_web1" string="Logo2"/>
+                                        <div>
+                                            <field name="logo_web1" widget="image" readonly="0" options="{'size': (280, 120)}" />
+                                        </div>
+                                        <label for="logo_web2" string="Logo2"/>
+                                        <div>
+                                            <field name="logo_web2" widget="image" readonly="0" options="{'size': (280, 120)}" />
+                                        </div>
+                        <field name="report_header" />
+                        <field name="report_footer" />
+                    </group>
+                </page>
+            </xpath>
+
+
+
+            <xpath expr="//field[@name='logo']" position="after">
+                <!-- Main company logo -->
+                <field name="small_company_logo" widget="image"
+                    style="position: absolute; top: 4rem; right: 1rem; width: 40px; height: 40px; object-fit: contain;" />
+            </xpath>
+        </field>
+    </record>
+
+    <data>
+        <record id="view_company_tree_inherit" model="ir.ui.view">
+            <field name="name">res.company.tree.inherit</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_tree" />
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="code" />
+                    <field name="short_name" />
+                    <field name="display_name" />
+                </xpath>
+            </field>
+        </record>
+        <record id="view_company_form_inherit" model="ir.ui.view">
+            <field name="name">res.company.form.inherrit</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_form" />
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='currency_id']" position="after">
+                    <field name="code" />
+                    <field name="short_name" />
+                    <field name="display_name" />
+                </xpath>
+                <xpath expr="//field[@name='color']" position="after">
+                    <field name="company_group_id" />
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

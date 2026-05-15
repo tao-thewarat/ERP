@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="res_partner_category_tree" model="ir.ui.view">
+            <field name="name">partner.category.tree</field>
+            <field name="model">partner.category</field>
+            <field name="arch" type="xml">
+                <tree string="Partner Category">
+                    <field name="complete_name"/>
+                    <field name="code"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="res_partner_category_form" model="ir.ui.view">
+            <field name="name">partner.category.form</field>
+            <field name="model">partner.category</field>
+            <field name="arch" type="xml">
+                <form string="Partner Category">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <label for="name" class="oe_edit_only"/>
+                                <field name="name" placeholder="e.g: Category Name"/>
+                            </h1>
+                        </div>
+                        <group name="first" col="2">
+                            <field name="parent_id" class="oe_inline"/>
+                            <field name="code"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_res_partner_category" model="ir.actions.act_window">
+            <field name="name">Partner Category</field>
+            <field name="res_model">partner.category</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face"> Create Partner Category </p>
+            </field>
+        </record>
+
+        <menuitem id="res_partner_category_menu" 
+        name="Partner Category"
+        action="action_res_partner_category"
+        parent="sale.menu_sales_config"
+        sequence="7"/>
+    </data>
+</odoo>

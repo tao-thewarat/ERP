@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-inherit="web.ControlPanel" t-inherit-mode="extension">
+        <xpath expr="//t[@t-slot='control-panel-navigation-additional']" position="after">
+            <t t-if="this.showSplitView()">
+                <button class="btn btn-light btn-split-view"
+                    data-tooltip="Split View"
+                    t-on-click="() => this.onSplitViewClicked()"
+                    >
+                    <i class="oi oi-panel-right"/>
+                </button>
+            </t>
+
+        </xpath>
+    </t>
+
+    <t t-name="rmt.AutoSaveActionItem">
+        <div class="dropdown-item o_menu_item form-check form-switch" t-ref="root">
+            <i class="fa-fw oi-fw me-1 fa fa-save" />
+            <label class="form-check-label" for="autoSaveForm">Auto Save</label>
+            <input class="form-check-input"  t-on-click="onClick"
+                style="float: right; margin-left: 10px;"
+                type="checkbox"
+                id="autoSaveForm"
+            />
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,59 @@
+<odoo>
+    <!-- Tree View: แสดงรายการสายรถทั้งหมด -->
+    <record id="view_logistic_route_tree" model="ir.ui.view">
+        <field name="name">logistic.route.tree</field>
+        <field name="model">logistic.route</field>
+        <field name="arch" type="xml">
+            <tree string="Logistic Routes">
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View: หน้าจอกรอกข้อมูลสายรถ -->
+    <record id="view_logistic_route_form" model="ir.ui.view">
+        <field name="name">logistic.route.form</field>
+        <field name="model">logistic.route</field>
+        <field name="arch" type="xml">
+            <form string="Logistic Route">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="เช่น สายเหนือ-01"/>
+                            <field name="vehicle_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="driver_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="จังหวัดในเส้นทาง" name="states">
+                            <group>
+                                <field name="zip_ids" placeholder="ตัวอย่าง: 10110, 10120, 10540"/>
+                            </group>
+
+
+                            <field name="state_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action & Menu: เพื่อให้กดเข้าหน้านี้ได้ -->
+    <record id="action_logistic_route" model="ir.actions.act_window">
+        <field name="name">เส้นทางขนส่ง</field>
+        <field name="res_model">logistic.route</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_logistic_route_root" name="จัดการสายรถ" parent="stock.menu_stock_config_settings" action="action_logistic_route" sequence="100"/>
+</odoo>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="account_advance_batch_form" model="ir.ui.view">
+        <field name="name">account.advance.batch.form</field>
+        <field name="model">account.advance.batch</field>
+        <field name="arch" type="xml">
+            <form string="Advance Batch">
+                <header>
+                    <button name="create_payment_methode" states="draft" string="Confirm" type="object" class="oe_highlight"/>
+
+                    <!-- <button name="%(action_advance_batch_process)d" string="Register Payment" type="action" class="oe_highlight"/> -->
+
+
+                    <!-- action_invoice_batch_process -->
+                    <!-- <button name="advance_post" states="confirmed" string="Post" type="object" class="oe_highlight"/>
+                    <button name="print_picking" string="Print" type="object" class="oe_highlight"/>
+                    <button name="done" states="in_progress" string="Done" type="object" class="oe_highlight"/>
+                    <button name="cancel_picking" string="Cancel" type="object" states="in_progress"/> -->
+                    <field name="state" widget="statusbar" statusbar_visible="in_progress,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" select="1"/>
+                            <field name="account_date"/>
+                            <field name="partner_id" options="{'no_create': True}" />
+                            <field name="employee_id"  options="{'no_create': True}" />
+                        </group>
+
+                        <group>
+
+
+                            <field name="journal_id"/>
+                            <field name="move_id"/>
+                            <field name="currency_id"/>
+                            <field name="amount"/>
+                            <field name="payment_method_id" options="{'no_create': True}" />
+                            <field name="payment_method_code" invisible="1" />
+                            <field name="cheque" invisible="1" />
+
+                            <field name="cheque_register_id" string="Cheque No." attrs="{'invisible': [('cheque','=',0)]}" options="{'no_create': True}" />
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="branch_id" readonly="1" />
+                            <field name="department_id" readonly="1" />
+                            <field name="user_id"/>
+                            <field name="default_account_id"/>
+
+
+                        </group>
+
+
+                    </group>
+                    <separator string="Advances"/>
+                    <field name="advance_ids" widget="many2many" domain="[('branch_id', '=',branch_id),('state', 'not in', ('confirmed','done', 'cancel'))]" options="{'not_delete': True}">
+                        <tree editable="bottom">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="date_due"/>
+                            <field name="employee_id"/>
+                            <field name="ref"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_total" sum="Total" />
+                            <field name="amount_pay" sum="To Pay" />
+                            <field name="state"/>
+                            <field name="company_id" invisible="1"/>
+                        </tree>
+                    </field>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers" groups="base.group_user"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="account_advance_batch_tree" model="ir.ui.view">
+        <field name="name">account.advance.batch.tree</field>
+        <field name="model">account.advance.batch</field>
+        <field name="arch" type="xml">
+            <tree string="Stock Batch Picking" decoration-muted="state=='cancel'">
+                <field name="name"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="account_advance_batch_filter" model="ir.ui.view">
+        <field name="name">account.advance.batch.filter</field>
+        <field name="model">account.advance.batch</field>
+        <field name="arch" type="xml">
+            <search string="Search Batch Picking">
+                <field name="name" string="Batch Advance"/>
+                <filter name="confirmed" string="Waiting for Clear" domain="[('state','=', 'confirmed')]" help="Batch Advance not finished"/>
+                <field name="user_id"/>
+                <group expand="0" string="Group By">
+                    <filter string="User" domain="[]" context="{'group_by':'user_id'}"/>
+                    <filter string="State" domain="[]" context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="account_advance_batch_action" model="ir.actions.act_window">
+        <field name="name">Batch Advance</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">account.advance.batch</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">tree,form</field>
+        <!-- <field name="context">{"search_default_in_progress" : True,}</field> -->
+        <field name="search_view_id" ref="account_advance_batch_filter"/>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+            Click to create a Batch .
+            </p>
+            <p>
+            The goal of the batch is to group operations that may
+            (needs to) be done together in order to increase their efficiency.
+            It may also be useful to assign jobs (one person = one batch) or
+            help the timing management of operations (tasks to be done at 1pm).
+            </p>
+        </field>
+    </record>
+
+
+
+
+    <record id="action_batch_advance_payments" model="ir.actions.act_window">
+        <field name="name">Batch Advance Payments</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="context">{'default_payment_type': 'outbound', 'default_partner_type': 'supplier', 'menu_active': 'outbound','batch_advance':True}</field>
+        <field name="domain">[('partner_type', '=', 'supplier'),('multi_customer','=', False)]</field>
+        <field name="view_id" ref="account.view_account_supplier_payment_tree"/>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+            Click to register a payment
+            </p>
+            <p>
+            Payments are used to register liquidity movements (send, collect or transfer money).
+            You can then process those payments by your own means or by using installed facilities.
+            </p>
+        </field>
+    </record>
+
+
+    <!-- <record id="action_select_batch_advance" model="ir.actions.act_window">
+        <field name="name">Batch advance</field>
+        <field name="res_model">select.batch.advance</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="ac_account_thai.wizard_select_bill_issue"/>
+        <field name="target">new</field>
+    </record>
+ -->
+
+
+
+    <menuitem id="account_advance_batch_menu_payment" action="action_batch_advance_payments" parent="menu_advance_main" sequence="120" active= "False" />
+
+    <menuitem action="account_advance_batch_action" id="account_advance_batch_menu" parent="menu_advance_main" sequence="100"/>
+
+
+</odoo>

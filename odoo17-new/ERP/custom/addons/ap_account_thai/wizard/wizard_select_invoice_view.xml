@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <data>
+
+
+        <record id="wizard_select_invoice" model="ir.ui.view">
+            <field name="name">Select Invoice</field>
+            <field name="model">select.invoice</field>
+            <field name="arch" type="xml">
+                    <form string="Reverse Journal Entry">
+                    <field name='partner_id' invisible="1"/>
+                    <field name='date' invisible="1"/>
+                    <field name='currency_id' invisible="1"/>
+                    <field name="partner_type" string="Partner Type" invisible='0' />
+                     <div colspan="4">
+                        <field name="invoice_ids" nolabel="1" options="{'no_create': True}"
+                                domain="[('partner_id','=',partner_id),('state','=','posted'),('partner_type','=',partner_type), ('payment_state','in',('in_payment','not_paid','partial'))]"/>
+    
+                    </div>
+
+
+                    <footer>
+                        <button string="Select" type="object" name="btn_select" class="oe_highlight"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+               </form>
+            </field>
+        </record>
+
+
+        
+        <record id="action_select_invoice" model="ir.actions.act_window">
+            <field name="name">Invoices</field>
+            <field name="res_model">select.invoice</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="wizard_select_invoice"/>
+            <field name="target">new</field>
+        </record>
+
+    </data>
+</odoo>

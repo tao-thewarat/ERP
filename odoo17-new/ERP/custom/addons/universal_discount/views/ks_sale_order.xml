@@ -1,0 +1,86 @@
+<odoo>
+    <data>
+
+    <record id="view_order_form_inherit" model="ir.ui.view">
+        <field name="name">sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook/page/field[@name='order_line']/tree/field[@name='discount']" position="after">
+                <field name="price_amount" groups="sale.group_discount_per_so_line"/>
+
+                <field name="discount_amount" column_invisible="True"/>
+                <field name="discount_fix" string="Disc.Fix" />
+                <field name="discount_total" string="Disc.Total" />
+                <field name="after_line_discount" column_invisible="True"/>
+                <field name="global_discount_amount" column_invisible="True"/>
+                <field name="global_discount_fix" column_invisible="True"/>
+                <field name="global_discount_total" column_invisible="True"/>
+                <field name="after_global_discount" column_invisible="True" string="After Disc." />
+            </xpath>
+
+
+
+            <xpath expr="//notebook/page/field[@name='order_line']/form/group/group/field[@name='price_unit']" position="after">
+
+                <field name="discount_amount" invisible="1"/>
+                <field name="discount_fix" string="Disc.Fix" />
+                <field name="discount_total" string="Disc.Total" />
+                <field name="after_line_discount" invisible="1"/>
+                <field name="price_subtotal" invisible="0"/>
+                <field name="price_tax" optional = "hide"/>
+                <field name="price_total" optional = "hide"/>
+            </xpath>
+
+<!-- 
+             <xpath expr="//group[@name='note_group']/group[1]" position="replace">
+
+                            <group colspan="2">
+                                <field  colspan="2" name="note" nolabel="1" placeholder="Terms and conditions..."/>
+                            </group>
+                            <group colspan="2" name="universal_total" >
+                                <div name="subtotal_div" class="d-flex">
+                                    <span class="oe_inline o_form_label mx-3 oe_read_only" > Discount </span>
+                                    <span class="oe_inline o_form_label  mr-3 ml-5 oe_edit_only"> % Disc </span>
+
+                                    <field name="discount_percent"  />
+                                    <span class="oe_inline mx-0 oe_read_only" >%  </span>
+                                    <span class="oe_inline mr-0 ml-0 oe_edit_only">%  </span>
+
+                                    <span class="oe_inline o_form_label mx-3 oe_read_only" > Discount </span>
+                                    <span class="oe_inline o_form_label mr-3 ml-5 oe_edit_only"> Discount </span>
+                                    <field name="discount_amount" />                                
+                                </div>
+                                <newline/>
+                                <div class="d-flex">
+                                    <span class="oe_inline o_form_label mx-3 oe_read_only" > Fixed </span>
+                                    <span class="oe_inline o_form_label mr-3 ml-5 oe_edit_only"> Fixed </span>
+
+                                    <field name="discount_fix"  />
+                                
+                                    <span class="oe_inline o_form_label mx-3 oe_read_only" > Total Discount </span>
+                                    <span class="oe_inline o_form_label mr-3 ml-5 oe_edit_only"> Total Discount </span>
+                                    <field name="discount_total" />                                
+                                </div>
+                            </group>
+
+            </xpath>  -->
+
+
+            <xpath expr="//field[@name='date_order']" position="after">
+                 <field name="commitment_date" />
+            </xpath> 
+            <xpath expr="//field[@name='payment_term_id']" position="attributes">
+          
+                <attribute name="readonly">state in ('sale','done', 'cancel')</attribute>
+            </xpath>        
+            <xpath expr="//field[@name='fiscal_position_id']" position="attributes">
+                <attribute name="readonly">state in ('sale','done', 'cancel')</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    </data>
+</odoo>

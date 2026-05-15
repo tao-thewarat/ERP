@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="external_layout_header" inherit_id="web.external_layout_clean">
+        <xpath expr="//div[@class='header o_clean_header']" position="replace">
+
+
+            <div class="header">
+                <div class="row">
+                    <div class="col-xs-9" style="margin-top:7px;">
+                        <span t-field="company.name" style="font-size:20px;font-family: loma;color: black;"/>
+                    </div>
+                    <div class="col-xs-3 text-right" style="margin-top:0px;">
+                        <img t-if="company.logo" t-att-src="'data:image/png;base64,%s' % to_text(company.logo)" style="max-height: 90px;"/>
+                    </div>
+                </div>
+                <div class="row">
+                    <style type="text/css">
+                .header-title {
+                    width:70px;
+                }
+                .header-fax{
+                    width:70px;
+                    margin-left:40px;
+                }
+                .header-field{
+                    margin-left:10px;
+                }
+                    </style>
+                    <div class="col-xs-9" name="company_address" style="margin-left:0px;font-size:15px;margin-top:-15px;font-family: loma;color: black;">
+                        <!-- <div t-field="company.partner_id" t-field-options='{"widget": "contact", "fields": ["address"], "no_marker": true}'
+                            /> -->
+                        <ul style="list-style-type: none;">
+                            <li>
+                                <strong>
+                                    <span t-esc="company.partner_id._display_address(without_company=True)" />
+                                </strong>
+                            </li>
+                            <li>
+                                <strong class="header-title">Phone&#160;&#160;:</strong>
+                                <span t-field="company.phone" class="header-field"/>
+                                <strong class="header-fax">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Fax&#160;&#160;:</strong>
+                                <span t-field="company.fax" class="header-field"/>
+                            </li>
+                            <li>
+                                <strong class="header-title">Website&#160;&#160;:</strong>
+                                <span t-field="company.website" class="header-field"/>
+&#160;&#160;&#160;&#160;<strong class="header-fax">&#160;&#160;&#160;&#160;E-Mail&#160;&#160;:</strong>
+                                <span t-field="company.email" class="header-field"/>
+                            </li>
+                            <li>
+                                <strong class="header-title">Tax ID&#160;&#160;:</strong>
+                                <span t-field="company.vat" class="header-field"/>
+                                <strong class="header-line@">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;LINE@ ID&#160;&#160;: </strong>@gpcgroup</li>
+                            <!-- <li><strong class="header-title">Website&#160;&#160;:</strong><span t-field="company.website" class="header-field"/></li>
+                            <li><strong class="header-title">E-Mail&#160;&#160;:</strong><span t-field="company.email" class="header-field"/></li> -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+
+
+    <template id="external_layout_th">
+        <!-- Multicompany -->
+        <t t-if="not o and doc">
+            <t t-set="o" t-value="doc"/>
+        </t>
+
+        <t t-if="o and 'company_id' in o">
+            <t t-set="company" t-value="o.company_id.sudo()"/>
+        </t>
+        <t t-if="not o or not 'company_id' in o">
+            <t t-set="company" t-value="res_company"/>
+        </t>
+
+        <t t-call="ac_account_thai.external_layout_header">
+            <t t-raw="0"/>
+        </t>
+
+    </template>
+
+
+
+
+
+    <!-- <template id="external_layout_footer" inherit_id="report.external_layout_footer">
+        <xpath expr="//div[@class='footer']" position="replace">
+            <div class="footer">
+                <div class="text-center">
+                    <ul t-if="not company.custom_footer" class="list-inline" name="financial_infos" style="display:none;">
+                        <li t-if="company.vat">TIN: <span t-field="company.vat"/></li>
+                    </ul>
+                    <ul class="list-inline">
+                        <li>Page:</li>
+                        <li><span class="page"/></li>
+                        <li>/</li>
+                        <li><span class="topage"/></li>
+                    </ul>
+                </div>
+            </div>      
+        </xpath>
+    </template> -->
+
+</odoo>

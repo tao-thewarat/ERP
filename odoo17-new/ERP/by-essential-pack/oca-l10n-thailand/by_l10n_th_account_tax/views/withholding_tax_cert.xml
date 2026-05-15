@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="by_view_withholding_tax_cert_form" model="ir.ui.view">
+        <field name="name">view.withholding.tax.cert.form.inherit</field>
+        <field name="model">withholding.tax.cert</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_withholding_tax_cert_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="delete">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="replace">
+            </xpath>
+            <xpath expr="//h1/field[@name='move_id']" position="replace">
+                <field name="name" readonly="1" />
+            </xpath>
+            <xpath expr="//field[@name='company_partner_id']" position="before">
+                <field name="handwritten_doc_name" readonly="state != 'draft'" />
+            </xpath>
+            <xpath expr="//group[2]/group[2]" position="before">
+                <group string="Vendor for WHT">
+                    <field name="partner_choose_vendor_id" readonly="state != 'draft'" />
+                    <label for="partner_vendor_firstname" string="WHT Vendor Name"/>
+                        <div class="o_address_format">
+                            <field name="partner_vendor_is_company" invisible="1" />
+                            <field name="partner_vendor_name_company" placeholder="Company name" class="o_address_street" readonly="state != 'draft'" invisible="not partner_vendor_is_company" />
+                            <field name="partner_vendor_title" placeholder="Title" class="o_address_zip" readonly="state != 'draft'" options="{'no_open': True, 'no_create': True}" invisible="partner_vendor_is_company" />
+                            <field name="partner_vendor_firstname" placeholder="First name" class="o_address_state" readonly="state != 'draft'" invisible="partner_vendor_is_company" />
+                            <field name="partner_vendor_lastname" placeholder="Last name" class="o_address_state" readonly="state != 'draft'" invisible="partner_vendor_is_company" />
+                        </div>
+                    <label for="partner_vendor_address_street" string="Address"/>
+                    <div class="o_address_format">
+                        <field name="partner_vendor_address_street" placeholder="Street..." class="o_address_street" readonly="state != 'draft'"/>
+                        <field name="partner_vendor_address_street2" placeholder="Street 2..." class="o_address_street" readonly="state != 'draft'"/>
+                        <field name="partner_vendor_address_city" placeholder="City" class="o_address_city" readonly="state != 'draft'"/>
+                        <field name="partner_vendor_address_state_id" class="o_address_state" placeholder="State" options="{'no_open': True}" readonly="state != 'draft'"/>
+                        <field name="partner_vendor_address_zip" placeholder="ZIP" class="o_address_zip" readonly="state != 'draft'"/>
+                        <field name="partner_vendor_address_country_id" placeholder="Country" class="o_address_country" options="{'no_open': True, 'no_create': True}" readonly="state != 'draft'"/>
+                    </div>
+                    <field name="partner_vendor_vat" readonly="state != 'draft'"/>
+                    <field name="partner_vendor_branch" readonly="state != 'draft'"/>
+                </group>
+            </xpath>
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="move_id" readonly="state != 'draft'" />
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="domain">[('is_a_vendor', '=', True)]</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="by_view_withholding_tax_cert_tree" model="ir.ui.view">
+        <field name="name">view.withholding.tax.cert.tree.inherit</field>
+        <field name="model">withholding.tax.cert</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_withholding_tax_cert_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="attributes">
+                <attribute name="delete">0</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

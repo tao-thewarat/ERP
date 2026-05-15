@@ -1,0 +1,190 @@
+<odoo>
+
+    <template id="custom_report_rd_tax_report" inherit_id="l10n_th_account_tax_report.report_rd_tax_report">
+
+        <xpath expr="//t[@t-set='list_amount']" position="after">
+            <!-- allocation_of_input_tax -->
+            <t t-set="allocation_of_input_tax" t-value="any(results.mapped('allocation_of_input_tax'))" />
+            <t t-if="allocation_of_input_tax">
+                <!-- Variable -->
+                <t t-set="list_claim_value" t-value="results.mapped('claim_value')" />
+                <t t-set="list_claim_vat_value" t-value="results.mapped('claim_vat_value')" />
+                <t t-set="list_non_claim_value" t-value="results.mapped('non_claim_value')" />
+                <t t-set="list_non_claim_vat_value" t-value="results.mapped('non_claim_vat_value')" />
+                <t t-set="list_total_tax_base_value" t-value="results.mapped('total_tax_base_value')" />
+            </t>
+        </xpath>
+
+    </template>
+    
+    <template id="custom_report_rd_tax_report_header" inherit_id="l10n_th_account_tax_report.report_rd_tax_report_header">
+        <xpath expr="//div[hasclass('row')][1]/div/div[hasclass('row')][3]/div[hasclass('col-9')]" position="replace">
+            <div class="col-9">
+                <span t-field="o.computed_address" />
+            </div>
+        </xpath>
+    </template>
+    <!-- Inherit the existing template -->
+    <template id="custom_report_rd_tax_report_article" inherit_id="l10n_th_account_tax_report.report_rd_tax_report_article">
+        <xpath expr="//div[hasclass('col-12')][1]/t[2]" position="attributes">
+            <attribute name="t-value">num_results or 1</attribute>
+        </xpath>
+
+        <xpath expr="//table/tbody/tr[@name='sum_page']" position="attributes">
+            <attribute name="style">display: none;</attribute>
+        </xpath>
+
+        <xpath expr="//div[hasclass('o_report_rd_tax_report')][1]//table/thead/tr" position="before">
+            <tr style="height: 11px"></tr>
+        </xpath>
+        <!-- ชื่อผู้ซื้อสินค้า/ผู้รับบริการ -->
+        <xpath expr="//th[@rowspan='2'][@style='width: 21%;']" position="attributes">
+            <t t-if="allocation_of_input_tax">
+                <attribute name="style">width: 14%;</attribute>
+            </t>
+        </xpath>
+
+        <xpath expr="//th[@rowspan='2'][@style='width: 15%;']" position="attributes">
+            <t t-if="allocation_of_input_tax">
+                <attribute name="style">width: 10%;</attribute>
+            </t>
+        </xpath>
+
+        <xpath expr="//th[@rowspan='2'][contains(text(), 'มูลค่าสินค้าหรือบริการ')]" position="attributes">
+            <t t-if="allocation_of_input_tax">
+                <attribute name="style">width: 5%;</attribute>
+            </t>
+        </xpath>
+
+        <xpath expr="//th[@rowspan='2'][contains(text(), 'จำนวนเงินภาษีมูลค่าเพิ่ม')]" position="attributes">
+            <t t-if="allocation_of_input_tax">
+                <attribute name="style">width: 5%;</attribute>
+            </t>
+        </xpath>
+
+        <!-- Add column content in the inherited template -->
+        <xpath expr="//table/thead/tr/th[contains(text(), 'จำนวนเงินภาษีมูลค่าเพิ่ม')]" position="after">
+            <t t-if="allocation_of_input_tax">
+                <th colspan="2" class="text-center" style="width: 4%;">ภาษีซื้อขอคืนได้</th>
+                <th colspan="2" class="text-center" style="width: 4%;">ภาษีซื้อขอคืนไม่ได้</th>
+                <th rowspan="2" class="text-center" style="width: 10%;">มูลค่าสินค้า/บริการ รวมภาษีมูลค่าเพิ่ม</th>
+            </t>
+        </xpath>
+
+        <xpath expr="//table/thead/tr/th[@style='width: 5%;'][contains(text(), 'สาขาที่')]" position="after">
+            <t t-if="allocation_of_input_tax">
+                <th class="text-center" style="width: 5%;">มูลค่าสินค้า</th>
+                <th class="text-center" style="width: 5%;">จำนวนภาษี</th>
+                <th class="text-center" style="width: 5%;">มูลค่าสินค้า</th>
+                <th class="text-center" style="width: 5%;">จำนวนภาษี</th>
+            </t>
+        </xpath>
+
+        <xpath expr="//t[@t-set='total_tax']" position="after">
+            <t t-if="allocation_of_input_tax">
+                <t t-set="total_claim_value" t-value="0.00" />
+                <t t-set="total_claim_vat_value" t-value="0.00" />
+                <t t-set="total_non_claim_value" t-value="0.00" />
+                <t t-set="total_non_claim_vat_value" t-value="0.00" />
+                <t t-set="all_total_tax_base_value" t-value="0.00" />
+            </t>
+        </xpath>
+
+        <!-- Change field Name-->
+        <xpath expr="//t[@t-out='line.name']" position="replace">
+            <t t-out="line.name_ref" />
+        </xpath>
+
+        <xpath expr="//table//tr[last()]/td[last()]" position="after">
+            <t t-if="allocation_of_input_tax">
+
+                <!-- Line data -->
+                <td class="text-right">
+                    <t t-set="total_claim_value" t-value="(total_claim_value or 0.0) + (line.claim_value or 0.0)" />
+                    <t t-out="'{0:,.2f}'.format(line.claim_value or 0.0)" />
+                </td>
+                <td class="text-right">
+                    <t t-set="total_claim_vat_value" t-value="(total_claim_vat_value or 0.0) + (line.claim_vat_value or 0.0)" />
+                    <t t-out="'{0:,.2f}'.format(line.claim_vat_value or 0.0)" />
+                </td>
+                <td class="text-right">
+                    <t t-set="total_non_claim_value" t-value="(total_non_claim_value or 0.0) + (line.non_claim_value or 0.0)" />
+                    <t t-out="'{0:,.2f}'.format(line.non_claim_value or 0.0)" />
+                </td>
+                <td class="text-right">
+                    <t t-set="total_non_claim_vat_value" t-value="(total_non_claim_vat_value or 0.0) + (line.non_claim_vat_value or 0.0)" />
+                    <t t-out="'{0:,.2f}'.format(line.non_claim_vat_value or 0.0)" />
+                </td>
+                <td class="text-right">
+                    <t t-set="all_total_tax_base_value" t-value="(all_total_tax_base_value or 0.0) + (line.total_tax_base_value or 0.0)" />
+                    <t t-out="'{0:,.2f}'.format(line.total_tax_base_value or 0.0)" />
+                </td>
+
+            </t>
+        </xpath>
+
+        <xpath expr="//table/tbody/tr[last()]/th[last()]" position="after">
+            <t t-if="allocation_of_input_tax">
+
+                <!-- รวมหน้า -->
+                <th class="text-right">
+                    <span t-out="'{:,.2f}'.format(total_claim_value)" />
+                </th>
+                <th class="text-right">
+                    <span t-out="'{:,.2f}'.format(total_claim_vat_value)" />
+                </th>
+                <th class="text-right">
+                    <span t-out="'{:,.2f}'.format(total_non_claim_value)" />
+                </th>
+                <th class="text-right">
+                    <span t-out="'{:,.2f}'.format(total_non_claim_vat_value)" />
+                </th>
+                <th class="text-right">
+                    <span t-out="'{:,.2f}'.format(all_total_tax_base_value)" />
+                </th>
+            </t>
+        </xpath>
+
+        <xpath expr="//t/tr/th[last()]" position="after">
+            <t t-if="allocation_of_input_tax">
+
+                <!-- รวมทั้งสิ้น -->
+                <th class="text-right">
+                    <span t-out="'{:,.2f}'.format(sum(list_claim_value))" />
+                </th>
+                <th class="text-right">
+                    <span t-out="'{:,.2f}'.format(sum(list_claim_vat_value))" />
+                </th>
+                <th class="text-right">
+                    <t t-set="list_non_claim_value" t-value="list_non_claim_value or []"/>
+                    <span t-out="'{:,.2f}'.format(sum(list_non_claim_value))" />
+                </th>
+                <th class="text-right">
+                    <t t-set="list_non_claim_vat_value" t-value="list_non_claim_vat_value or []"/>
+                    <span t-out="'{:,.2f}'.format(sum(list_non_claim_vat_value))" />
+                </th>
+                <th class="text-right">
+                    <span t-out="'{:,.2f}'.format(sum(list_total_tax_base_value))" />
+                </th>
+            </t>
+        </xpath>
+
+        <xpath expr="//span[@t-out='line.partner_id.display_name']" position="replace">
+            <span t-out="line.print_partner_display_name"/>
+        </xpath>
+
+        <xpath expr="//span[@t-out='line.partner_id.vat']" position="replace">
+            <span t-out="line.print_partner_vat_code"/>
+        </xpath>
+
+        <xpath expr="//td/span[contains(text(),'สำนักงานใหญ่')]" position="replace">
+            <span t-if="not line.print_partner_tax_branch or line.print_partner_tax_branch in ['-', '00000']">
+                สำนักงานใหญ่
+            </span>
+        </xpath>
+
+        <xpath expr="//td/span[@t-if and @t-out]" position="replace">
+            <span t-if="line.print_partner_tax_branch and line.print_partner_tax_branch not in ['-', '00000']" t-out="line.print_partner_tax_branch" />
+        </xpath>
+    </template>
+</odoo>

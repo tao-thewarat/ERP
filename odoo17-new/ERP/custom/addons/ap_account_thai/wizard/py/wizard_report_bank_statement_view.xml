@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--{{{ View -->
+        <record id="view_bank_statement_report_form" model="ir.ui.view">
+            <field name="name">bank.statement.report</field>
+            <field name="model">bank.statement.report</field>
+            <field name="type">form</field>
+            <field name="priority">22</field>
+            <!--<field name="inherit_id" ref="view_account_thai_report"/>-->
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id"/>-->
+                        <newline/>
+                        <!--<field name="book_id"/>-->
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                        <field name="bank_account_id"/>
+                        <field name="output_type"/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <record id="action_bank_statement" model="ir.actions.act_window">
+        <field name="name">Bank Statement</field>
+        <field name="res_model">bank.statement.report</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_bank_st" parent="menu_bank" action="action_bank_statement" sequence="4" name="Bank Statement"/>
+
+
+    <report id="bank_statement_report"
+        string="Bank Statement Report"
+        model="bank.statement.report"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_bank_statement"
+        name="ac_account_thai.report_bank_statement"
+        paperformat="ac_account_thai.paperformat_print_form_portrait"
+        />
+
+    <report id="bank_statement_xlsx"
+        string="Bank Statement Report"
+        model="bank.statement.report"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_bank_statement"
+        file="Bank Statement Report"
+        paperformat="ac_account_thai.paperformat_print_form_portrait"
+        />
+
+    <template id="report_bank_statement">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" style="font-family: loma;color: black; font-size: 13px;">
+                    <table style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th colspan="7">
+                                    <div class="text-center" style="font-size: 18px;font-weight: bold;">
+                                        <strong>Bank Statement</strong>
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th colspan="7">
+                                    <div class="text-center" style="font-size: 15px;font-weight: bold;">
+                                        <t t-if="data['form']['start_date']">
+                                            <strong> วันที่เริ่มต้น</strong>
+                                            <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['form']['start_date'],'%Y-%m-%d'))"/>
+                                        </t>
+                                        <t t-if="data['form']['end_date']">
+                                            <strong> วันที่สิ้นสุด </strong>
+                                            <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['form']['end_date'],'%Y-%m-%d'))"/>
+                                        </t>
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th colspan="7">
+                                    <div style="font-size: 15px;font-weight: bold;">
+                                        <t t-if="data['form']['branch_id']">
+                                            <strong>สาขา : </strong><strong t-esc="data['form']['branch_id'][1]"/>
+                                        </t>
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th colspan="7">
+                                    <div style="font-size: 15px;font-weight: bold;">
+                                        <t t-if="data['form']['bank_account_id']">
+                                            <strong>Bank Account : </strong>
+                                            <span t-esc="data['form']['bank_account_id'][1]"/>
+                                        </t>
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr style="border-top:1px solid black; border-bottom:1px solid black;">
+                                <th class="text-left" style="padding: 5px; width:120px;">Doc No.</th>
+                                <th class="text-center" style="padding: 5px; width:100px;">Date</th>
+                                <th class="text-left" style="padding: 5px; width:150px;">Ref.</th>
+                                <th class="text-left" style="padding: 5px; width:120px;">Description</th>
+                                <th class="text-right" style="padding: 5px; width:100px;">Debit</th>
+                                <th class="text-right" style="padding: 5px; width:100px;">Credit</th>
+                                <th class="text-right" style="padding: 5px; width:100px;">Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="lines" t-as="line">
+                                <td class="text-left" style="padding: 5px; width:150px;">
+                                    <span t-esc="line.get('doc_no')"/>
+                                </td>
+                                <td class="text-center" style="padding: 5px; width:120px;">
+                                    <span t-if="line.get('date')" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.get('date'),'%Y-%m-%d'))"/>
+                                </td>
+                                <td class="text-left" style="padding: 5px;">
+                                    <span t-esc="line.get('ref')"/>
+                                </td>
+                                <td class="text-left" style="padding: 5px; width:150px;">
+                                    <span t-esc="line.get('description')"/>
+                                </td>
+                                <td class="text-right" style="padding: 5px; width:120px;">
+                                    <span t-esc="'{0:,.2f}'.format(line.get('debit'))"/>
+                                </td>
+                                <td class="text-right" style="padding: 5px; width:120px;">
+                                    <span t-esc="'{0:,.2f}'.format(line.get('credit'))"/>
+                                </td>
+                                <td class="text-right" style="padding: 5px; width:120px;">
+                                    <span t-esc="'{0:,.2f}'.format(line.get('balance'))"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-right" style="padding: 5px;" colspan="4">
+                                    <strong>Total</strong>
+                                </th>
+                                <th class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:1px solid black;">
+                                    <span t-esc="'{0:,.2f}'.format(data['form']['debit'])"/>
+                                </th>
+                                <th class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:1px solid black;">
+                                    <span t-esc="'{0:,.2f}'.format(data['form']['credit'])"/>
+                                </th>
+                                <th class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:1px solid black;">
+                                    <span t-esc="'{0:,.2f}'.format(data['form']['balance'])"/>
+                                </th>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+
+</odoo>

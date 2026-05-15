@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="action_generate_wht_form_seq_records" model="ir.actions.server">
+        <field name="name">Generate WHT Form Sequence Records</field>
+        <field name="model_id" ref="model_account_withholding_tax_form_sequence" />
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="binding_view_types">list</field>
+        <field name="code">
+            model.generate_records()
+        </field>
+    </record>
+
+    <record id="view_account_withholding_tax_form_sequence_tree" model="ir.ui.view">
+        <field name="name">view.account.withholding.tax.form.sequence.tree</field>
+        <field name="model">account.withholding.tax.form.sequence</field>
+        <field name="arch" type="xml">
+            <tree edit="True" create="False" delete="False" editable="top">
+                <header>
+                    <button name="%(action_generate_wht_form_seq_records)d" 
+                        type="action" 
+                        string="Generate Records" 
+                        display="always"/>
+                </header>
+                <field name="income_tax_form" />
+                <field name="company_id" />
+                <field name="sequence_id" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_account_withholding_tax_form_sequence_menu" model="ir.actions.act_window">
+        <field name="name">Withholding Tax Form Sequence</field>
+        <field name="res_model">account.withholding.tax.form.sequence</field>
+        <field name="view_id" ref="view_account_withholding_tax_form_sequence_tree" />
+    </record>
+
+    <menuitem id="menu_account_withholding_tax_form_sequence"
+        name="Withholding Tax Form Sequence"
+        action="action_account_withholding_tax_form_sequence_menu" 
+        groups="account.group_account_invoice"
+        parent="account.account_account_menu" sequence="10" />
+
+    <record model="ir.rule" id="account_withholding_tax_form_sequence_company_rule">
+        <field name="name">Withholding Tax Form Sequence: multi-company</field>
+        <field name="model_id" ref="model_account_withholding_tax_form_sequence"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">
+            [('company_id', 'in', company_ids)]
+        </field>
+    </record>
+</odoo>

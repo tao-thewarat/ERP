@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_create_new_voucher_view" model="ir.ui.view">
+        <field name="name">account.create.new.tax.voucher.from</field>
+        <field name="model">account.create.new.tax.voucher</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Create New Tax">
+                <div>
+                    Do you want to create new your tax invoice?
+                </div>
+                <group>
+                    <field name="date"/>
+                </group>
+                <group>
+                    <field name="description"/>
+                </group>
+            </form>
+            <footer>
+                <button string="Confirm" name="compute_create_new_Tax" type="object" class="btn-primary"/>
+                <button string="Discard" class="btn-default" special="cancel"/>
+            </footer>
+
+        </field>
+    </record>
+
+
+
+
+    <act_window id="act_create_new_tax_invoice"
+                name="Create New Tax Invoice"
+                src_model="account.voucher"
+                res_model="account.create.new.tax.voucher"
+                view_type="form"
+                view_mode="form"
+                target="new"
+                context="{'action_id':active_id}"/>
+
+</odoo>

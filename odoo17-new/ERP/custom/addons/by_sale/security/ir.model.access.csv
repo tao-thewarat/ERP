@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_master_product_group,master.product_group,model_product_group,,1,1,1,1
+access_master_product_brand,master.product_brand,model_product_brand,,1,1,1,1

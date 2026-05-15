@@ -1,0 +1,2 @@
+from . import test_inventory_stock_card_report
+from . import test_inventory_stock_card_report_wizard

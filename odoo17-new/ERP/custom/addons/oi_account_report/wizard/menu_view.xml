@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+
+         <!-- CRM -->
+
+        <record id="act_wizard_crm_report_payment" model="ir.actions.act_window">
+            <field name="name">รายงาน 1</field>
+            <field name="res_model">wizard.crm.report</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_wizard_crm_report_form"/>
+            <field name="target">new</field>
+            <field name="context">{'default_target_move': 'by_lead'}</field>
+        </record>
+
+        <record id="act_wizard_crm_report_2" model="ir.actions.act_window">
+            <field name="name">รายงาน 2</field>
+            <field name="res_model">wizard.crm.report</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_wizard_crm_report_form"/>
+            <field name="target">new</field>
+            <field name="context">{'default_target_move': 'by_emp'}</field>
+        </record>
+        <record id="act_wizard_crm_report_3" model="ir.actions.act_window">
+            <field name="name">รายงาน 3</field>
+            <field name="res_model">wizard.crm.report</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_wizard_crm_report_form"/>
+            <field name="target">new</field>
+            <field name="context">{'default_target_move': 'by_3'}</field>
+        </record>
+
+
+        <record id="act_wizard_crm_report_4" model="ir.actions.act_window">
+            <field name="name">รายงาน 4</field>
+            <field name="res_model">wizard.crm.report</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_wizard_crm_report_form"/>
+            <field name="target">new</field>
+            <field name="context">{'default_target_move': 'by_4'}</field>
+        </record>
+
+        <record id="act_wizard_crm_report_5" model="ir.actions.act_window">
+            <field name="name">รายงาน 5</field>
+            <field name="res_model">wizard.crm.report</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_wizard_crm_report_form"/>
+            <field name="target">new</field>
+            <field name="context">{'default_target_move': 'by_5'}</field>
+        </record>
+
+        <record id="act_wizard_crm_report_6" model="ir.actions.act_window">
+            <field name="name">รายงาน 6</field>
+            <field name="res_model">wizard.crm.report</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_wizard_crm_report_form"/>
+            <field name="target">new</field>
+            <field name="context">{'default_target_move': 'by_6'}</field>
+        </record>
+
+       <menuitem id="menu_pos_activities_root_report" name="CRM REPORTS"
+              parent="crm.crm_menu_report"
+              sequence="0" />
+
+        <menuitem id="menu_act_wizard_crm_report_payment" parent="oi_account_report.menu_pos_activities_root_report" action="act_wizard_crm_report_payment" sequence="5"/>
+        <menuitem id="menu_act_wizard_crm_report_2" name="1. รายงานการติดตามลูกค้า" parent="oi_account_report.menu_pos_activities_root_report" action="act_wizard_crm_report_2" sequence="15"/>
+        <menuitem id="menu_act_wizard_crm_report_3" name="2.รายชื่อลูกค้าตามพนักงานCRM" parent="oi_account_report.menu_pos_activities_root_report" action="act_wizard_crm_report_3" sequence="20"/>
+        <menuitem id="menu_act_wizard_crm_report_4" name="3.รายงานลูกค้าบิลแรก" parent="oi_account_report.menu_pos_activities_root_report" action="act_wizard_crm_report_4" sequence="25"/>
+        <menuitem id="menu_act_wizard_crm_report_5" name="4. รายงานใบงานตามกำหนด" parent="oi_account_report.menu_pos_activities_root_report" action="act_wizard_crm_report_5" sequence="35"/>
+        <menuitem id="menu_act_wizard_crm_report_6" parent="oi_account_report.menu_pos_activities_root_report" action="act_wizard_crm_report_6" sequence="45"/>
+
+
+
+
+
+
+
+    <record id="action_open_crm_by_lead_wizard" model="ir.actions.act_window">
+        <field name="name">1. รายงานการติดตามลูกค้า</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_lead', 'default_print_format': 'pdf'}</field>
+    </record>
+
+
+    <record id="action_open_crm_by_emp_wizard" model="ir.actions.act_window">
+        <field name="name">2.รายชื่อลูกค้าตามพนักงาน CRM</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_emp', 'default_print_format': 'pdf'}</field>
+    </record>
+
+
+    <record id="action_open_crm_newbie_wizard" model="ir.actions.act_window">
+        <field name="name">3.รายงานลูกค้าบิลแรก</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_newbie', 'default_print_format': 'pdf'}</field>
+    </record>
+
+
+    <record id="action_open_crm_due_wizard" model="ir.actions.act_window">
+        <field name="name">4. รายงานใบงานตามกำหนด</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_due', 'default_print_format': 'pdf'}</field>
+    </record>
+
+    <record id="action_open_crm_topic_wizard" model="ir.actions.act_window">
+        <field name="name">5. รายงานตามประเภทเรื่อง</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_topic', 'default_print_format': 'pdf'}</field>
+    </record>
+
+    <record id="action_open_crm_subject_wizard" model="ir.actions.act_window">
+        <field name="name">6. รายงานเรื่องร้องเรียน</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_subject', 'default_print_format': 'pdf'}</field>
+    </record>
+
+
+    <record id="action_open_crm_subject_wizard" model="ir.actions.act_window">
+        <field name="name">6. รายงานเรื่องร้องเรียน</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_subject', 'default_print_format': 'pdf'}</field>
+    </record>
+
+
+    <record id="action_open_crm_reminder_wizard" model="ir.actions.act_window">
+        <field name="name">7. ตัวเตือน (Reminder)</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_reminder', 'default_print_format': 'pdf'}</field>
+    </record>
+
+
+
+
+
+
+
+    <!-- SALES -->
+    <record id="action_open_crm_wizard" model="ir.actions.act_window">
+        <field name="name">รายงาน crm</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'sale', 'default_print_format': 'pdf'}</field>
+    </record>
+    <record id="action_open_crm_by_date_wizard" model="ir.actions.act_window">
+        <field name="name">รายงานใบสั่งขายตามวันที่</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_date', 'default_print_format': 'pdf'}</field>
+    </record>
+    <record id="action_open_crm_by_prod_wizard" model="ir.actions.act_window">
+        <field name="name">รายงานใบสั่งขายตามรหัสสินค้า</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_prod', 'default_print_format': 'pdf'}</field>
+    </record>
+    <record id="action_open_crm_by_prod2_wizard" model="ir.actions.act_window">
+        <field name="name">รายงานใบสั่งขายตามรหัสสินค้า_nogroup</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_prod2', 'default_print_format': 'pdf'}</field>
+    </record>
+    <record id="action_open_crm_by_emp_wizard" model="ir.actions.act_window">
+        <field name="name">รายงานใบสั่งขายตามพนักงาน</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_emp', 'default_print_format': 'pdf'}</field>
+    </record>
+    <record id="action_open_crm_by_categ_wizard" model="ir.actions.act_window">
+        <field name="name">สรุปยอดขายตามประเภทสินค้า</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_categ', 'default_print_format': 'pdf'}</field>
+    </record>
+    <record id="action_open_crm_by_topic_wizard" model="ir.actions.act_window">
+        <field name="name">รายงานใบงานตามประเภทเรื่อง</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_topic', 'default_print_format': 'pdf'}</field>
+    </record>
+    <record id="action_open_crm_by_approval_wizard" model="ir.actions.act_window">
+        <field name="name">รายงานใบเสนอราคา/ใบสั่งขายรออนุมัติ</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_approval', 'default_print_format': 'pdf'}</field>
+    </record>
+    <record id="action_open_crm_by_write_date_wizard" model="ir.actions.act_window">
+        <field name="name">รายงานใบเสนอราคาตามวันที่แก้ไข</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_write_date', 'default_print_format': 'pdf'}</field>
+    </record>
+    <record id="action_open_crm_by_cancel_date_wizard" model="ir.actions.act_window">
+        <field name="name">รายงานใบเสนอราคาตามวันที่ยกเลิก</field>
+        <field name="res_model">wizard.crm.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_crm_report_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'by_cancel_date', 'default_print_format': 'pdf'}</field>
+    </record>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <menuitem id="menu_js_report_crm1" name="CRM-X" parent="crm.crm_menu_report"  sequence="-1"/>
+    <menuitem id="menu_js_report_crm2" name="1. รายงานการติดตามลูกค้า" parent="menu_js_report_crm1" action="action_open_crm_by_lead_wizard" sequence="1"/>
+    <menuitem id="menu_js_report_crm3" name="2.รายชื่อลูกค้าตามพนักงานCRM" parent="menu_js_report_crm1" action="action_open_crm_by_emp_wizard" sequence="3"/>
+    <menuitem id="menu_js_report_crm4" name="3.รายงานลูกค้าบิลแรก" parent="menu_js_report_crm1" action="action_open_crm_newbie_wizard" sequence="5"/>
+    <menuitem id="menu_js_report_crm5" name="4. รายงานใบงานตามกำหนด" parent="menu_js_report_crm1" action="action_open_crm_due_wizard" sequence="7"/>
+    <menuitem id="menu_js_report_crm6" name="5. รายงานตามประเภทเรื่อง" parent="menu_js_report_crm1" action="action_open_crm_topic_wizard" sequence="11"/>
+    <menuitem id="menu_js_report_crm7" name="6. รายงานเรื่องร้องเรียน" parent="menu_js_report_crm1" action="action_open_crm_subject_wizard" sequence="13"/>
+    <menuitem id="menu_js_report_crm8" name="7. ตัวเตือน (Reminder)" parent="menu_js_report_crm1" action="action_open_crm_reminder_wizard" sequence="15"/>
+
+
+    <!-- <menuitem id="menu_js_report_sale1" name="Report X" parent="sale.menu_sale_report"  sequence="-1"/>
+    <menuitem id="menu_js_report_sale2" name="การขายและใบเสนอราคา" parent="menu_report_sale1" sequence="1"/>
+    <menuitem id="menu_js_report_sale3" name="รายงานใบสั่งขายตามวันที่" parent="menu_report_sale2" action="action_open_crm_by_date_wizard" sequence="3"/>
+    <menuitem id="menu_js_report_sale4" name="รายงานใบสั่งขายตามรหัสสินค้า" parent="menu_report_sale2" action="action_open_crm_by_prod_wizard" sequence="5"/>
+    <menuitem id="menu_js_report_sale5" name="รายงานใบสั่งขายตามรหัสสินค้า (No Grouping)" parent="menu_report_sale2" action="action_open_crm_by_prod2_wizard" sequence="7"/>
+    <menuitem id="menu_js_report_sale6" name="สรุปยอดขายตามพนักงาน" parent="menu_report_sale2" action="action_open_crm_by_emp_wizard" sequence="11"/>
+    <menuitem id="menu_js_report_sale7" name="สรุปยอดขายตามประเภทสินค้า" parent="menu_report_sale2" action="action_open_crm_wizard" sequence="13"/>
+    <menuitem id="menu_js_report_sale8" name="รายงานใบงานตามประเภทเรื่อง" parent="menu_report_sale2" action="action_open_crm_by_topic_wizard" sequence="15"/>
+    <menuitem id="menu_js_report_sale9" name="รายงานใบเสนอราคา/ใบสั่งขายรออนุมัติ" parent="menu_report_sale2" action="action_open_crm_by_approval_wizard" sequence="17"/>
+    <menuitem id="menu_js_report_sale10" name="รายงานใบสั่งขาย" parent="menu_report_sale2" action="action_open_crm_wizard" sequence="15"/>
+    <menuitem id="menu_js_report_sale11" name="รายงานใบเสนอราคาตามวันที่แก้ไข" parent="menu_report_sale2" action="action_open_crm_by_write_date_wizard" sequence="17"/>
+    <menuitem id="menu_js_report_sale12" name="รายงานใบเสนอราคาตามวันที่ยกเลิก" parent="menu_report_sale2" action="action_open_crm_by_cancel_date_wizard" sequence="21"/> -->
+
+
+
+</odoo>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_cheque_bay">
+        <t t-call="web.html_container">
+            <div class="article">
+                <div class="page" style="font-family: Tahoma; font-size: 20px;">
+                    <t t-foreach="docs" t-as="o">
+                        <!-- Display the Cheque Date -->
+                        <div style="margin-left: 5in; margin-top: 0.8in;">
+                            <span t-out="str(o.check_date.day).zfill(2)[0]" />
+                            <span t-out="str(o.check_date.day).zfill(2)[1]" />
+                            <span t-out="str(o.check_date.month).zfill(2)[0]" />
+                            <span t-out="str(o.check_date.month).zfill(2)[1]" />
+                            <span t-out="str(o.check_date.year).zfill(4)[0]" />
+                            <span t-out="str(o.check_date.year).zfill(4)[1]" />
+                            <span t-out="str(o.check_date.year).zfill(4)[2]" />
+                            <span t-out="str(o.check_date.year).zfill(4)[3]" />
+                        </div>
+                        <br />
+
+                        <!-- Display the Payee information -->
+                        <div style="margin-left: 1.7in; margin-top: 0.1in;">
+                            <span t-out="o.cheque_payee" />
+                        </div>
+                        <div style="margin-left: 1.7in; margin-top: 0.1in;">
+                            <span>**<t t-out="o.currency_id.with_context({'lang': 'th_TH'}).amount_to_text(o.amount)" />**</span>
+                        </div>
+                        <!-- Display the amount -->
+                        <div style="margin-left: 4.5in; margin-top: 0.15in;">
+                            <span>**<t t-out="'{:,.2f}'.format(o.amount)"/>**</span>
+                        </div>
+                        <p style="page-break-before:always;" />
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

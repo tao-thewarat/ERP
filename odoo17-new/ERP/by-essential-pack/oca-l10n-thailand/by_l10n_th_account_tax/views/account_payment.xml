@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wht_move_partner_upload_wizard_form" model="ir.ui.view">
+        <field name="name">wht.move.partner.upload.wizard.form</field>
+        <field name="model">wht.move.partner.upload.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Withholding Moves Partner Upload">
+                <group>
+                    <field name="file_data" filename="filename" />
+                    <field name="filename" invisible="1" />
+                </group>
+                <footer>
+                    <button string="Import" type="object" name="import_file" class="btn-primary" />
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    
+    <record id="action_account_payment_wht_move_partner_xlsx_upload_wizard" model="ir.actions.act_window">
+        <field name="name">Withholding Moves Partner Upload</field>
+        <field name="res_model">wht.move.partner.upload.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- <record id="by_l10n_th_account_tax_view_account_payment_form_inherited" model="ir.ui.view">
+        <field name="name">view.by.l10n.th.account.tax.payment.form.inherited</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='tax_invoice']/field[@name='tax_invoice_ids']/tree/field[@name='tax_invoice_number']" position="before">
+                <field name="print_partner_display_name" string="Taxpayer" readonly="1" />
+            </xpath>
+            <xpath expr="//page[@name='tax_invoice']/field[@name='tax_invoice_ids']/tree" position="inside">
+                <button name="action_open_tax_invoice" type="object" icon="fa-arrow-right" />
+            </xpath>
+            <xpath expr="//group[@id='by_wht_move']" position="replace">
+                <group id="by_wht_move">
+                    <header>
+                        <div class="d-flex">
+                            <button type="action" 
+                                name="by_l10n_th_account_tax.action_report_account_payment_wht_move_partner_xlsx" 
+                                string="Export" 
+                                class="btn btn-secondary mx-2" />
+                            <button type="action"
+                                name="by_l10n_th_account_tax.action_account_payment_wht_move_partner_xlsx_upload_wizard"
+                                string="Import"
+                                class="btn btn-secondary"
+                                context="{'payment_id': id}" />
+                        </div>
+                    </header>
+                    <field colspan="2" invisible="payment_type != 'outbound'" name="wht_move_ids" nolabel="1">
+                        <tree create="0" delete="0" editable="bottom">
+                            <field column_invisible="1" name="date" />
+                            <field column_invisible="1" name="calendar_year" />
+                            <field name="partner_id" readonly="1" />
+                            <field name="wht_cert_income_type" />
+                            <field name="wht_cert_income_desc" optional="show"
+                                style="white-space: normal;" />
+                            <field name="partner_vendor_title" optional="show" />
+                            <field name="partner_vendor_firstname" optional="show" />
+                            <field name="partner_vendor_lastname" optional="show" />
+                            <field name="partner_vendor_name_company" optional="show" />
+                            <field name="partner_vendor_vat" optional="show" />
+                            <field name="partner_vendor_branch" optional="hide"/>
+                            <field name="partner_vendor_address_street" optional="hide" />
+                            <field name="partner_vendor_address_street2" optional="hide" />
+                            <field name="partner_vendor_address_zip" optional="hide" />
+                            <field name="partner_vendor_address_city" optional="hide" />
+                            <field name="partner_vendor_address_state_id" optional="hide" />
+                            <field name="partner_vendor_address_country_id" optional="hide" />
+                            <field name="partner_vendor_is_company" optional="hide" />
+                            <field name="partner_vendor_display_name" optional="hide" />
+                            <field name="amount_income" optional="show" />
+                            <field name="amount_wht" optional="show" />
+                            <field name="is_pit" optional="hide" />
+                        </tree>
+                    </field>
+                </group>
+            </xpath>
+            
+        </field>
+    </record> -->
+</odoo>

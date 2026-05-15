@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_account_payment_register_form_inherited" model="ir.ui.view">
+        <field name="name">account.payment.register.form.inherited</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account_check_date.view_account_payment_register_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='check_date']" position="replace">
+            </xpath>
+            <xpath expr="//field[@name='payment_method_line_id']" position="after">
+                <field
+                    name="check_date"
+                    string="Cheque Date"
+                    invisible="payment_method_code not in ['check_printing','check_received']"
+                    required="payment_method_code in ['check_printing','check_received']"
+                />
+                <field name="cheque_expire_date" invisible="payment_method_code != 'check_received'" />
+                <field name="cheque_number" invisible="payment_method_code != 'check_received'" />
+                <field name="bank_id" invisible="payment_method_code != 'check_received'" />
+                <field name="bank_branch" invisible="payment_method_code != 'check_received'" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

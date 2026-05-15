@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="view_import_products_wizard_form_inventory" model="ir.ui.view">
+        <field name="name">view.import.products.wizard.form</field>
+        <field name="model">import.products.wizard.inventory</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        	<label for="data_file" ></label>
+                            <div>
+                                <field name="data_file" style="width: 25%;" filename="file_name" />
+                                <field name="file_name" invisible="1" />
+                            </div>
+                            <field name="skipped" />
+                    </group>
+                    <footer>
+                        <button string="Set Zero" name='import_products' type="object" class="btn-primary"/>
+                        <button string="Apply Quantity" name='my_import_products' type="object" class="btn-primary"/>
+   
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+
+        <record id="act_import_products_wizard_form_inventory" model="ir.actions.act_window">
+            <field name="name">Import Products</field>
+            <field name="res_model">import.products.wizard.inventory</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_import_products_wizard_form_inventory"/>
+            <field name="target">new</field>
+
+        </record>
+
+
+
+
+</odoo>

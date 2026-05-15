@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_inherit_secondary_uom" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.secondary.uom</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+
+
+           <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_uom'][1]" position="replace" />
+
+
+            <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_qty']" position="before">
+                <field name="product_uom" readonly="state != 'draft' and not additional" options="{'no_open': True, 'no_create': True}" string="Unit" groups="uom.group_uom"/>
+            </xpath>
+
+            <!-- <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_uom_qty']" position="before">
+                <field name="secondary_product_uom_qty" string="QTY" force_save="1" />
+            </xpath> -->
+
+            <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='quantity']" position="after">
+                <field name="is_secondary_readonly" column_invisible="1"/>
+                <field name="secondary_product_uom_qty" string="QTY" force_save="1" />
+                <field name="secondary_product_uom_id" 
+                    string="UoMs"
+                    domain="[('id', 'in', secondary_uom_ids)]" 
+                    options="{'no_create': True, 'no_open': True}"
+                    force_save="1" 
+                    on_change="1"/>
+                <field name="ratio" readonly="is_secondary_readonly == False"/>
+                <field name="secondary_uom_ids"  column_invisible="1"/>
+                 <field name="price_unit"  groups="base.group_no_one" optional="hide" />
+            </xpath>
+
+            <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='quantity']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+
+
+
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,47 @@
+# -*- coding: utf-8 -*-
+{
+    'name': 'lnw Purchase',
+    'summary': 'Customized Purchase',
+    'version': '17.0.1.0.0',
+    'description': """
+      Customized Purchase for Princ
+    """,
+    'author': 'Backyard',
+    'website': 'https://www.lnwodoo.com',
+    'application': False,
+    'installable': True,
+    'category': 'Inventory/Purchase',
+    'depends': [
+        # # 'base_princ_customizations', 
+        'purchase',
+        'purchase_stock',
+        # # 'by_contact',
+        # # 'report_xlsx',
+        # # 'product',
+        # # 'by_product',
+        'oi_jasper_report',
+        # # 'by_doc_control',
+        # # 'by_partner_stage',
+        # # 'by_partner_tier_validation',
+        'by_account',
+        # # 'purchase_deposit',
+
+    ],
+    'data': [
+        # # 'report/purchase_reports.xml',
+        'data/remove_report.xml',
+        'data/jasperreports.xml',
+        # # 'data/mail_templates_data.xml',
+        # # 'views/res_partner_views.xml',
+        'views/purchase_order_views.xml',
+        # # 'views/res_config_settings_views.xml',
+        # # 'views/pharmaco_group_view.xml',
+        # # 'views/account_move_views.xml',
+        # # 'views/account_billing.xml',
+        # # 'report/purchase_change_history_views.xml',
+        # # 'security/ir.model.access.csv',
+        # # 'wizard/purchase_change_history_wizard_view.xml',
+    ],
+    'license': 'OPL-1',
+    'module_type': 'official',
+}

@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--============================ Supplier/Vendor ========================-->
+    <record id="view_invoice_tree" model="ir.ui.view">
+        <field name="name">account_thai.view_invoice_tree</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree" />
+        <field name="arch" type="xml">
+
+            <field name="currency_id" position="replace">
+                <field name="amount_tax" string="Tax" sum="Total" optional="hide"/>
+                <field name="amount_total" string="Total" sum="Total" optional="show"/>
+                <field name="amount_residual" string="Amount Due" sum="Amount Due" optional="show"/>
+                <field name="currency_id" />    
+            </field>
+
+        </field>
+    </record>
+    <record id="invoice_supplier_form_inherit" model="ir.ui.view">
+        <field name="name">account.invoice.supplier.form.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//group[@id='header_left_group']/field[@name='invoice_vendor_bill_id']" position="after">
+
+                    <div class="o_td_label" invisible = "move_type not in ('entry')"> 
+                        <label for="partner_id" string="Partner" style="font-weight:bold;" />
+                    </div>
+                    <field name="partner_id" widget="res_partner_many2one" nolabel="1"
+                            domain="[('type', '!=', 'private'), ('company_id', 'in', (False, company_id))]"
+                            options='{"always_reload": True, "no_quick_create": True}'
+                            invisible = "move_type not in ('entry')" />
+
+                </xpath>
+
+               <!-- <xpath expr="//div[@name='button_box']" position="after">
+                    <field name="cancel_reason_id" invisible="1" />
+                    <widget name="web_ribbon" title="Canceled " bg_color="bg-danger"
+                    invisible = "cancel_reason_id == False" />
+                </xpath> -->
+                <header position="inside">
+                       <button name="confirm_post" string="Post" class="oe_highlight"
+                                type="object" groups="base.group_no_one" data-hotkey="q"
+                                context="{'validate_analytic': True}"
+                                invisible="hide_post_button or move_type == 'entry' or display_inactive_currency_warning"/>
+                </header> 
+                 <xpath expr="//group[@id='header_left_group']" position="inside">
+                      <field name="invoice_name" string="Receipt/Tax" invisible="move_type not in ('in_invoice', 'in_receipt', 'in_refund')"/>
+                     
+                  </xpath>
+
+                <xpath expr="//page[@id='aml_tab']" position="after">
+                    <page string="Taxes" name="taxes">
+                        <group string="VAT" col="4">
+                            <field name="vat_lines" nolabel="1" colspan="4" context="
+                                        {'date':invoice_date
+                                        ,'partner_id':partner_id
+                                        ,'type_tax_use':'purchase'
+                                        ,'company_id':company_id
+                                        ,'tree_view_ref':'ap_account_thai.view_default_vat_line_tree2'
+                                        ,'form_view_ref':'ap_account_thai.view_default_vat_line_form'
+                                }" />
+                            <div class="row mt16 o_settings_container">
+                                <div class="col-xs-12 col-md-6 o_setting_box">
+                                    <div class="o_setting_left_pane">
+                                        <field name="manual_vat"/>
+                                    </div>
+                                    <div class="o_setting_right_pane">
+                                        <label for="manual_vat" string='Manual VAT'/>
+                                    </div>
+                                </div>
+                            </div>
+                        </group>
+                        <group string="WHT" col="4">
+                            <field name="wht_lines" nolabel="1" colspan="4" context="
+                                        {'date':invoice_date
+                                        ,'partner_id':partner_id
+                                        ,'type_tax_use':'purchase'
+                                        ,'company_id':company_id
+                                        ,'tree_view_ref':'ap_account_thai.view_default_wht_line_tree'
+                                        ,'form_view_ref':'ap_account_thai.view_default_wht_line_form'
+                                }" />
+                            <div class="row mt16 o_settings_container">
+                                <div class="col-xs-12 col-md-6 o_setting_box">
+                                    <div class="o_setting_left_pane">
+                                        <field name="manual_wht"/>
+                                    </div>
+                                    <div class="o_setting_right_pane">
+                                        <label for="manual_wht" string='Manual WHT'/>
+                                    </div>
+                                </div>
+                            </div>
+                        </group>
+                    </page>
+                </xpath>
+
+                <field name="invoice_date" position="after" >
+                    <label for="date_due_bill_issue" string="Bill Issue Date" />
+                    <div name="date_due_bill_issue" class="o_row">
+                        <field name="date_due_bill_issue" readonly="0"  />
+                    </div>
+                </field>
+            </data>
+        </field>
+    </record>
+
+
+    <record id="view_account_move_doc_filter" model="ir.ui.view">
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter" />
+        <field name="arch" type="xml">
+            <!-- commend for odoo15 -->
+            <!-- <field name="name" position="replace"> -->
+            <!-- <field name="name" string="Invoice" filter_domain="[ -->
+            <!-- '|', '|' , '|', '|', -->
+            <!-- ('name', 'ilike', self), ('invoice_name', 'ilike', self), -->
+            <!-- ('invoice_origin', 'ilike', self), ('invoice_payment_ref', 'ilike', self), -->
+            <!-- ('partner_id', 'child_of', self)]"/> -->
+            <!-- </field> -->
+            <filter name="salesperson" position="after">
+                <filter string="Bill Doc Type" name="purchase_type" context="{'group_by':'purchase_type_id'}"/>
+                <filter string="Invoice Doc Type" name="sale_type" context="{'group_by':'sale_type_id'}"/>
+                <!-- commend for odoo15 -->
+                <!-- <filter string="Payment Referencce" name="payment_ref" context="{'group_by':'invoice_payment_ref'}"/> -->
+
+            </filter>
+        </field>
+    </record>
+
+
+    <!-- VERSION 17 -->
+    <record id="view_account_move_filter_inherit" model="ir.ui.view">
+        <field name="name">account.move.search.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_move_filter"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//filter[last()]" position="after">
+                    <filter string="Journal Enties Group by" domain="[('journal_id.type', '=', 'receipt')]" name="receipt" context="{'default_journal_type': 'receipt'}"/>
+                </xpath>
+                <xpath expr="//group/filter[last()]" position="after">
+                    <filter string="Type" name="movetype" domain="[]" context="{'group_by': 'move_type'}"/>
+                </xpath>
+            </data>
+        </field>
+    </record>
+    <record id="view_account_move_line_filter_inherit" model="ir.ui.view">
+        <field name="name">account.move.line.search.inherit</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_account_move_line_filter"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//filter[last()]" position="after">
+                    <filter string="Receipt Journal Enties" domain="[('journal_id.type', '=', 'receipt')]" name="receipt" context="{'default_journal_type': 'receipt'}"/>
+                    <filter string="Payment Journal Enties" domain="[('journal_id.type', '=', 'payment')]" name="payment" context="{'default_journal_type': 'payment'}"/>
+                </xpath>
+            </data>
+        </field>
+    </record>
+    <record id="action_move_journal_inherit" model="ir.actions.act_window">
+        <field name="name">Journal Entries by</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="view_id" ref="account.view_move_tree"/>
+        <field name="search_view_id" ref="account.view_account_move_filter"/>
+        <field name="context">{'default_move_type': 'entry', 'view_no_maturity': True}</field>
+        <field name="domain">[('move_type', '=', 'entry')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+            Create a journal entry
+            </p>
+            <p>
+            A journal entry consists of several journal items, each of
+            which is either a debit or a credit transaction.
+            </p>
+        </field>
+    </record>
+    <record id="action_account_moves_journal_rv_entry" model="ir.actions.act_window">
+        <field name="context">{'journal_type':'receipt', 'search_default_group_by_move': 1, 'search_default_posted':1, 'search_default_receipt':1, 'name_groupby':1, 'expand': 1}</field>
+        <field name="name">RV / Journal Enties</field>
+        <field name="res_model">account.move.line</field>
+        <field name="domain">[('display_type', 'not in', ('line_section', 'line_note'))]</field>
+        <field name="view_id" ref="account.view_move_line_tree_grouped_misc"/>
+        <field name="view_mode">tree,pivot,graph,kanban</field>
+    </record>
+    <record id="action_account_moves_journal_pv_entry" model="ir.actions.act_window">
+        <field name="context">{'journal_type':'payment', 'search_default_group_by_move': 1, 'search_default_posted':1, 'search_default_payment':1, 'name_groupby':1, 'expand': 1}</field>
+        <field name="name">PV / Journal Enties</field>
+        <field name="res_model">account.move.line</field>
+        <field name="domain">[('display_type', 'not in', ('line_section', 'line_note'))]</field>
+        <field name="view_id" ref="account.view_move_line_tree_grouped_misc"/>
+        <field name="view_mode">tree,pivot,graph,kanban</field>
+    </record>
+
+
+    <record id="view_move_form_move_view" model="ir.ui.view">
+        <field name="name">account.move.form</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <form string="Account Entry" js_class="account_move_form">
+                <field name="line_ids" >
+                    <tree>
+              
+                        <field name="account_id"/>
+                        <field name="journal_id" optional="hide" />
+                        <field name="partner_id" optional="hide" />
+                        <field name="name" column_invisible="True"/>
+                        <field name="amount_currency" column_invisible="True"/>
+                        <field name="company_currency_id" column_invisible="True"/>
+                        <field name="company_id" column_invisible="True"/>
+                        <field name="currency_id"/>
+                        <field name="debit" sum="Total Debit"/>
+                        <field name="credit" sum="Total Credit"/>
+                    </tree>
+                </field>
+            </form>
+        </field>
+    </record>
+
+
+
+
+</odoo>

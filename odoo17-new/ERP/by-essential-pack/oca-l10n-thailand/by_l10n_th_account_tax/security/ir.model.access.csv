@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_account_withholding_tax_form_sequence,account.withholding.tax.form.sequence,model_account_withholding_tax_form_sequence,account.group_account_invoice,1,1,1,1
+access_account_withholding_tax_form_sequence_user,account.withholding.tax.form.sequence.user,model_account_withholding_tax_form_sequence,base.group_user,1,0,0,0
+access_wht_move_partner_upload_wizard,wht.move.partner.upload.wizard,model_wht_move_partner_upload_wizard,account.group_account_invoice,1,1,1,1
+l10n_th_account_tax.access_withholding_tax_cert,withholding.tax.cert,model_withholding_tax_cert,account.group_account_invoice,1,1,1,0
+l10n_th_account_tax.access_account_move_tax_invoice_invoice,account.move.tax.invoice invoice,model_account_move_tax_invoice,account.group_account_invoice,1,1,1,1

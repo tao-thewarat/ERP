@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record model="ir.ui.view" id="view_account_asset_asset_purchase_account_thai_tree">
+            <field name="name">account.asset.asset.purchase.account.tree</field>
+            <field name="model">account.asset.asset</field>
+            <field name="arch" type="xml">
+                <tree string="Assets" decoration-info="(state == 'draft')" decoration-muted="(state in ('close','dispose'))" decoration-danger="(state == 'cancel')">
+                    <field name="date_purchase"/>
+                            <field name="code" string="Code" />
+                    <field name="number" invisible="1"/>
+                    <field name="name"/>
+                    <field name="category_id"/>
+                    <field name="asset_type"/>
+                    <field name="partner_id" string="Vendor"/>
+                    <field name="department_id" string="Department" options="{'no_create': True}" />
+                    <field name="branch_id" string="Branch" options="{'no_create': True}" />
+                    <field name="value_component" sum="Gross Value View" attrs="{'invisible': [('asset_type', '!=','view')]}"/>
+                    <field name="value_normal" sum="Gross Value" attrs="{'invisible': [('asset_type', '=','view')]}"/>
+                    <!--<field name="value" sum="Gross Value"/>-->
+                    <field name="price_purchase_component" invisible = '1'/>
+                    <field name="currency_id" groups="base.group_multi_currency"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_account_asset_asset_form_ac_thai" model="ir.ui.view">
+            <field name="name">account.asset.asset.form.ac.thai</field>
+            <field name="model">account.asset.asset</field>
+            <field name="inherit_id" ref="om_account_asset.view_account_asset_asset_form" />
+            <field name="arch" type="xml">
+                <xpath expr="//form/header" position="replace">
+                    <header>
+                        <field name="entry_count" invisible ='1'/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,open,close,dispose,cancel"/>
+                        <button name="do_register" states="draft" string="Register" type="object" class="oe_highlight"/>
+                        <button name="button_cancel" string="Cancel" type="object" states="draft,open" groups="account.group_account_manager" />
+                        <button class="oe_highlight" name="button_get_sell" string ="Sell" type="object" states="open" context="{'action_id':active_id}" />
+                        <button class="oe_highlight" name="button_get_dispose" string ="Dispose" type="object" states="open" context="{'action_id':active_id}" />
+                    </header>
+                </xpath>
+                <xpath expr="//form/sheet" position="replace">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button" name="open_entries" type="object" icon="fa-pencil">
+                                <field string="Items" name="entry_count" widget="statinfo" />
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <label for="name" class="oe_edit_only"/>
+                            <h1>
+                                <field name="name" placeholder="e.g. Laptop iBook"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="required_type" invisible ='1'/>
+                                        <field name="code" string="Code" />
+         
+                                <field name="number" invisible = '1'/>
+                                <field name="category_id" domain="[('type', '=', 'purchase')]" context="{'type': 'purchase'}" help="Category of asset"/>
+                                <field name="date_purchase" string ='Purchase Date' attrs="{'required':['|',('required_type','=','purchase'),('type','=','purchase')]}" help="Date of Purchase"/>
+
+                                <field name="purchase_id" string="Purchase" invisible="1" options="{'no_create': True}" />
+                                <field name="invoice_id" string="Invoice" invisible="1" options="{'no_create': True}" />
+
+                                <field name="purchase_number" placeholder="PO.." />
+                                <field name="invoice_number" placeholder="INV.." />
+                                <field name="date_invoice" string="Invoice Date" attrs='{"invisible":[("invoice_id","=",False)]}'/>
+
+                                <field name="date" help="Date of asset" invisible="1"/>
+                                <field name="type" invisible="1"/>
+                            </group>
+                            <group>
+                                <field name="currency_id" groups="base.group_multi_currency"/>
+                                <field name="company_id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                                <field name="asset_type" attrs="{'required':[('required_type','=','purchase')]}" context="{'required_type': 'purchase'}"/>
+                                <field name="parent_id" attrs='{"invisible":[("asset_type","=","view")]}' domain="[('asset_type','=','view'),('fixed_asset_account_id','=',fixed_asset_account_id)]" />
+                                <field name="value" widget="monetary" options="{'currency_field': 'currency_id'}" help="Gross value of asset"/>
+                                <field name="price_purchase_component" invisible = '1' />
+                                <field name="value_residual" widget="monetary" options="{'currency_field': 'currency_id'}" invisible = '1'/>
+                                <field name="partner_id" string="Vendor" domain="[('supplier', '=', True)]"/>
+
+           
+                                <field name="move_id" string="Journal Entries" options="{'no_create': True}" attrs='{"invisible":[("move_id","=",False)]}'/>
+                            </group>
+                        </group>
+
+                        <notebook colspan="4">
+
+                            <page string="Depreciation/ Accounting" attrs='{"invisible":[("asset_type","=","view")]}' name ="accounting">
+                                <group cor ="2">
+                                    <group>
+                                        <field name="date_begin" attrs="{'required':['|',('required_type','=','purchase'),('type','=','purchase'),('asset_type','!=','view')]}"/>
+                                        <field name="balance_begin" attrs="{'readonly':[('asset_type','=','view')]}"/>
+                                        <field name ="date_actual_start" attrs="{'required':['|',('required_type','=','purchase'),('type','=','purchase'),('asset_type','!=','view')]}"/>
+
+
+                                        <field name="num_diff" string="Cumulate Days" />
+                                        <field name="price_computed" Attrs="{'readonly':[('asset_type','=','view')],'required':['|',('required_type','=','purchase'),('type','=','purchase'),('asset_type','!=','view')]}"/>
+                                        <field name="salvage_value" attrs="{'readonly':[('asset_type','=','view')]}"/>
+                                    </group>
+                                    <group>
+                                        <field name="method" readonly ='1'/>
+                                        <field name="actual_computed" invisible="1" />
+
+                                        <field name="dep_rate" attrs="{'required':['|',('required_type','=','purchase'),('type','=','purchase'),('asset_type','!=','view')]}" readonly="1"/>
+                                        <field name="duration" string ="duration (Year)" attrs="{'required':['|',('required_type','=','purchase'),('type','=','purchase'),('asset_type','!=','view')]}" readonly="1"/>
+                                    </group>
+                                </group>
+                                <separator colspan="4" style ='border-bottom: 0.5px solid #e5e0e0'/>
+                                <group cor = '2'>
+                                    <group>
+                                        <field name="amount_depr"/>
+                                        <field name="remaining_value" string ="Residual"/>
+                                        <field name="total_day"/>
+                                    </group>
+                                    <group>
+                                        <field name="amount_depr_accum"/>
+                                        <field name="depr_per_day" invisible ='1'/>
+                                        <field name="num_days"/>
+
+
+                                    </group>
+                                </group>
+                                <button name="button_compute" string="Compute" type="object" class="oe_highlight" attrs='{"invisible":[("state","!=","draft")]}' />
+                                <separator colspan="4" style ='border-bottom: 0.5px solid #e5e0e0' string = 'Depreciation by Month'/>
+                                <field name="acc_periods" count="10" nolabel="1">
+                                    <tree>
+                                        <field name="compute_type" invisible="1"/>
+                                        <field name="date_from"/>
+                                        <field name="date_to" string = 'End Date'/>
+                                        <field name="num_of_day" style="width:10%"/>
+                                        <field name="amount" sum="1" string ="Depreciation"/>
+                                        <!-- <field name="amount2" sum="1" string ="Depreciation"/> -->
+                                        <!-- <field name="amount_per_day2" style="width:10%"/> -->
+                                        <field name="depreciated_value"/>
+                                        <field name="remaining_value" string = "Residual"/>
+                                        <field name="move_id"/>
+                                        <field name="move_check" widget="deprec_lines_toggler" attrs="{'invisible': [('parent_state', '!=', 'open')]}"/>
+                                        <field name="move_posted_check" invisible="1"/>
+                                        <field name="parent_state" invisible="1"/>
+                                    </tree>
+                                </field>
+                                <group form_layout='stacked'>
+                                </group>
+                                <newline/>
+                                <separator string="Summary"/>
+                                <group cor='2'>
+                                    <group>
+                                        <field name="book_val" span='2' string = 'Residual Value'/>
+                                        <field name="accum_dep_val" span='2' string = 'Cumulative Depr. Value'/>
+                                    </group>
+                                    <group>
+                                        <field name="last_dep" span='2'/>
+                                        <field name="date_stop" invisible="1" span="2"/>
+                                        <field name="date_stop_actual" span="2"/>
+                                    </group>
+                                </group>
+                            </page>
+
+
+                            <page string="Information">
+                                <group string='Accounting' cor ="2">
+                                    <group>
+                                        <field name="fixed_asset_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" attrs="{'required':['|',('required_type','=','purchase'),('type','=','purchase')]}"/>
+                                        <field name="accum_dep_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                                        <field name="dep_exp_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" />
+                                        <field name="fixed_asset_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" invisible = '1'/>
+                                        <field name="accum_dep_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" invisible = '1'/>
+                                        <field name="dep_exp_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" invisible = '1' />
+                                        <field name="tax_id" string ="Output Vat" invisible = '1' />
+                                        <field name="account_analytic_id"/>
+                                    </group>
+                                    <group>
+                                        <!--<field name="account_profit_id" string ="Gain from Asset Account" options="{'no_create': True}" domain="[('deprecated', '=', False)]" attrs="{'required':['|',('required_type','=','purchase'),('type','=','purchase')]}"/>-->
+                                        <!--<field name="account_loss_id" string ="Loss from Asset Account" options="{'no_create': True}" domain="[('deprecated', '=', False)]" attrs="{'required':['|',('required_type','=','purchase'),('type','=','purchase')]}"/>-->
+                                        <!--<field name="invoice_id"/>-->
+                                        <field name="account_profit_id" string ="Gain from Asset Account" options="{'no_create': True}" domain="[('deprecated', '=', False)]" invisible = '1'/>
+                                        <field name="account_loss_id" string ="Loss from Asset Account" options="{'no_create': True}" domain="[('deprecated', '=', False)]" invisible = '1'/>
+                                        <field name="account_analytic_tag" widget="many2many_tags"/>
+                                    </group>
+                                </group>
+                                <separator colspan="4" style ='border-bottom: 0.5px solid #e5e0e0'/>
+                                <group name ='otherinfo' string='Other Info'  cor ="2">
+                                    <group>
+                                        <field name="qty" attrs="{'readonly':[('asset_type','=','view')]}"/>
+                                        <field name="partner_id"/>
+                                        <!--<field name="out_invoice_id"/>-->
+                                    </group>
+                                    <group>
+                                        <field name="serial_number"/>
+                                        <field name="reference"/>
+                                    </group>
+                                </group>
+                                <separator colspan="4" style ='border-bottom: 0.5px solid #e5e0e0'/>
+                                <group cor = '2' string = "Location/Responsible">
+                                    <group>
+                                        <field name="location_id"/>
+                                        <field name="department_id" string="Department" options="{'no_create': True}" />
+                                        <field name="branch_id" string="Branch" options="{'no_create': True}" />
+                                    </group>
+                                    <group>
+                                        <field name="employee_id"/>
+                                    </group>
+                                </group>
+                                <separator colspan="4" style ='border-bottom: 0.5px solid #e5e0e0'/>
+                                <!-- <group cor ="2" string='Sale' attrs="{'invisible':['|',('state','!=','close')]}"> -->
+                                <group cor ="2" string='Sale'>
+                                    <group>
+                                        <field name="out_invoice_id" />
+                                        <field name="ref_sale" />
+                                        <field name="customer_id" />
+                                    </group>
+                                    <group>
+                                        <field name="date_sale"/>
+                                        <field name="amount_sale"/>
+                                        <field name="depreciated_value"/>
+                                        <field name="amount_gain_loss"/>
+                                    </group>
+                                </group>
+                                <!-- <group cor ="2" string='Dispose' attrs="{'invisible':['|',('state','!=','dispose')]}"> -->
+                                <group cor ="2" string='Dispose'>
+                                    <group>
+                                        <field name="date_dispose" />
+                                        <field name="move_id_dispose"/>
+                                    </group>
+                                    <group>
+                                        <field name="depreciated_value" />
+                                        <field name="amount_gain_loss" />
+                                    </group>
+                                </group>
+                                <group>
+                                    <field name="description" string = 'Note'/>
+                                </group>
+                            </page>
+
+
+
+                            <page string="Depreciation/ Tax" attrs='{"invisible":[("asset_type","=","view")]}' name ="tax">
+                                <group cor ="2">
+                                    <group>
+                                        <field name ="date_tax_actual_start" attrs="{'required':['|',('required_type','=','purchase'),('type','=','purchase'),('asset_type','!=','view')]}" />
+                                        <field name="tax_balance_begin" attrs="{'readonly':[('asset_type','=','view')]}"/>
+                                        <field name="tax_price_computed" attrs="{'readonly':[('asset_type','=','view')]}"/>
+                                        <field name="tax_salvage_value" attrs="{'readonly':[('asset_type','=','view')]}"/>
+                                    </group>
+                                    <group>
+                                        <field name="tax_method" readonly = '1'/>
+                                        <field name="tax_dep_rate" attrs="{'required':['|',('required_type','=','purchase'),('type','=','purchase'),('asset_type','!=','view')]}" readonly="1"/>
+                                        <field name="tax_duration" readonly="1"/>
+                                    </group>
+                                </group>
+                                <separator colspan="4" style ='border-bottom: 0.5px solid #e5e0e0'/>
+                                <group cor = '2'>
+                                    <group>
+                                        <field name="tax_amount_depr"/>
+                                        <field name="tax_remaining_value" string ="Residual"/>
+                                        <field name="tax_total_day"/>
+                                    </group>
+                                    <group>
+                                        <field name="tax_amount_depr_accum"/>
+                                        <field name="tax_depr_per_day" invisible ='1'/>
+                                        <field name="tax_num_days"/>
+                                    </group>
+                                </group>
+                                <button name="button_compute_tax" string="Compute Tax" type="object" class="oe_highlight" attrs='{"invisible":[("state","!=","draft")]}' />
+                                <separator colspan="4" style ='border-bottom: 0.5px solid #e5e0e0' string ='Tax Depreciation by Month'/>
+                                <field name="tax_periods" count="10" nolabel="1">
+                                    <tree>
+                                        <field name="compute_type" invisible="1"/>
+                                        <field name="date_from"/>
+                                        <field name="date_to" string = 'End Date'/>
+                                        <field name="num_of_day" style="width:10%"/>
+                                        <field name="amount" sum="1" string ="Depreciation"/>
+                                        <field name="depreciated_value"/>
+                                        <field name="remaining_value" string ="Residual"/>
+                                        <field name="move_id" invisible ="1"/>
+                                        <!--<field name="amount"/>-->
+                                        <!--<field name="move_id" invisible="1"/>-->
+                                    </tree>
+                                </field>
+                                <separator string="Summary"/>
+                                <group cor='2'>
+                                    <group>
+                                        <field name="tax_book_val" span='2' string = 'Tax Residual Value'/>
+                                        <field name="tax_accum_dep_val" span='2' string = 'Tax Cumulative Depr. Value'/>
+                                    </group>
+                                    <group>
+                                        <field name="tax_last_dep" span='2'/>
+                                        <field name="tax_date_stop" span="2"/>
+                                    </group>
+                                </group>
+
+                            </page>
+                            <page string="Component" attrs='{"invisible":[("asset_type","!=","view")]}'>
+                                <field name="child_ids" count="10" nolabel="1">
+                                    <tree default_order='number'>
+                                        <!--<field name="sell_component"/>-->
+                                        <field name="number"/>
+                                        <field name="name"/>
+                                        <field name="category_id"/>
+                                        <field name="asset_type"/>
+                                        <field name="fixed_asset_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                                        <field name="date_purchase" />
+                                        <field name="value"/>
+                                        <field name="accum_dep_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                                        <field name="dep_exp_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" />
+                                        <field name="salvage_value"/>
+                                        <field name="state"/>
+                                    </tree>
+                                </field>
+                            </page>
+
+                        </notebook>
+                    </sheet>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="action_account_asset_asset_form_ac_thai" model="ir.actions.act_window">
+            <field name="name">Fixed Assets</field>
+            <field name="res_model">account.asset.asset</field>
+            <field name="view_mode">tree,kanban,form</field>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'tree', 'view_id': ref('view_account_asset_asset_purchase_account_thai_tree')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('view_account_asset_asset_form_ac_thai')})]"/>
+            <!--<field name="view_id" ref="view_account_asset_asset_purchase_account_thai_tree"/>-->
+            <field name="domain">[('category_id.type', '=', 'purchase')]</field>
+            <field name="context">{'default_type': 'purchase'}</field>
+        </record>
+
+        <record model="ir.actions.act_window" id="om_account_asset.action_account_asset_asset_form">
+            <field name="name">Assets</field>
+            <field name="res_model">account.asset.asset</field>
+            <field name="view_mode">tree,kanban,form</field>
+            <!--<field name="view_id" ref="view_account_asset_asset_purchase_tree"/>-->
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'tree', 'view_id': ref('om_account_asset.view_account_asset_asset_purchase_tree')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('om_account_asset.view_account_asset_asset_form')})]"/>
+            <field name="domain">[('category_id.type', '=', 'purchase')]</field>
+        </record>
+
+        <menuitem id="menu_asset_main" name="Fixed Asset" parent="account.menu_finance" sequence="4"/>
+        <menuitem id="menu_asset" name ="Fixed Asset" parent="menu_account_other" sequence="105"/>
+        <menuitem id="menu_account_asset" parent="menu_asset" sequence="10" action="action_account_asset_asset_form_ac_thai" groups="account.group_account_user"/>
+
+        <record model="ir.ui.menu" id="account.menu_finance_entries">
+            <field name="sequence">110</field>
+            <!-- <field name="name">ข้อมูลสาเหตุสูญเสียลูกค้า</field> -->
+            <field name="parent_id" ref="menu_account_other" />
+            <!-- <field name="groups_id" eval="[(6,0, [ref('base.group_user')])]"/> -->
+        </record>
+
+        <!-- <menuitem parent="ac_account_thai.menu_hidden" id="account_asset.menu_action_account_asset_asset_form"/> -->
+		
+		
+		<record id="model_account_asset_action_compute_asset" model="ir.actions.server">
+            <field name="name">Compute Asset</field>
+            <field name="model_id" ref="ap_account_thai.model_account_asset_asset"/>
+            <field name="binding_model_id" ref="ap_account_thai.model_account_asset_asset"/>
+            <field name="binding_view_types">form,list</field>
+            <field name="state">code</field>
+            <field name="code">action = records.action_compute_asset()</field>
+        </record>
+    </data>
+</odoo>
+

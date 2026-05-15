@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+
+    <record id="view_default_bank_move_tree" model="ir.ui.view">
+        <field name="name">bank.move.tree</field>
+        <field name="model">account.bank.move</field>
+        <field name="type">tree</field>
+        <field name="arch" type="xml">
+            <tree string="Transfer" editable="top" decoration-info="state == 'draft'" decoration-muted="state == 'canceled'">
+                <field name="type"/>
+                <field name="bank_account_id" />
+                <field name="bank_id" invisible="1"/>
+                <field name="branch" invisible="1"/>
+                <field name="account_id" options="{'no_create': True}" domain="[('company_id', '=', company_id),('deprecated', '=', False)]"/>
+                <field name="subtype" invisible="1"/>
+                <field name="analytic_account_id" domain="[('company_id','=',company_id)]" groups="analytic.group_analytic_accounting" />
+                <field name="fee_amount"/>
+                <field name="amount"/>
+                <field name="journal_id" invisible="1"/>
+                <field name="state" invisible="1"/>
+                <field name="branch_id" options="{'no_create': True}" />
+                <field name="company_id" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_bank_move_tree" model="ir.ui.view">
+        <field name="name">bank.move.tree</field>
+        <field name="model">account.bank.move</field>
+        <field name="type">tree</field>
+        <field name="arch" type="xml">
+            <tree string="Transfer" decoration-info="state == 'draft'" decoration-muted="state == 'canceled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="origin"/>
+                <field name="bank_account_id" />
+                <field name="type"/>
+                <field name="amount_paid" invisible="1"/>
+                <field name="fee_amount" sum="Fee"/>
+                <field name="amount" sum="Amount"/>
+                <field name="state"/>
+                <field name="branch_id" options="{'no_create': True}" />
+
+            </tree>
+        </field>
+    </record>
+
+
+</odoo>

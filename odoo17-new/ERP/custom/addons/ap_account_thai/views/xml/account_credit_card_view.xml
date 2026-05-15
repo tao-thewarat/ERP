@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--view {{{-->
+    <record id="view_account_credit_card_form" model="ir.ui.view">
+        <field name="name">account.credit.card.form</field>
+        <field name="model">account.credit.card</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Credit Card">
+                <header>
+                    <field name="state" widget="statusbar" nolabel="1" statusbar_visible="H,P,C"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <field name="credit_card_move_id" invisible="1"/>
+                        <button class="oe_stat_button" name="button_get_credit_card_move"
+                            attrs="{'invisible': [('credit_card_move_id', '=', False)]}"
+                            string="Credit Card Honor" type="object"
+                             icon="fa-bars"/>
+                    </div>
+                    <group col="2">
+                        <group string="General">
+                            <field name="name" attrs="{'readonly':[('move_id','!=',False)]}"/>
+                            <field name="type" invisible="1"/>
+                        </group>
+                        <group string="Bank Info">
+                            <field name="bank_account_id" domain="[('type', '=', 'bank')]" widget="selection" attrs="{'readonly':[('move_id','!=',False)],'required': [('type', '=', 'out')]}"/>
+                            <field name="bank_id" widget="selection" attrs="{'readonly':[('move_id','!=',False)]}"/>
+                            <field name="branch" attrs="{'readonly':[('move_id','!=',False)]}"/>
+                        </group>
+                        <group string="Credit Card Info">
+                            <field name="number" attrs="{'readonly':[('state','!=','H')]}"/>
+                            <field name="date_credit_card" attrs="{'readonly':[('state','!=','H')]}"/>
+                            <field name="partner_id"  attrs="{'readonly':[('move_id','!=',False)]}" domain="[(type=='in' and 'customer' or 'supplier','=', True)]"/>
+                            <field name="partner_name" attrs="{'readonly':[('move_id','!=',False)]}"/>
+                            <field name="amount" attrs="{'readonly':[('move_id','!=',False)]}"/>
+                        </group>
+                        <group string="Other Info">
+                        <!--<field name="account_id" options="{'no_create': True}" domain="[('type','!=','view'),('deprecated', '=', False)]" attrs="{'readonly':[('move_id','!=',False)]}"/>-->
+                            <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" attrs="{'readonly':[('move_id','!=',False)]}"/>
+                            <field name="company_id" widget="selection" attrs="{'readonly':[('state','!=','H')]}"/>
+                            <field name="currency_id" readonly="1"/>
+                            <field name="currency_rate" readonly="1"/>
+                            <field name="move_id" readonly="1" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers" groups="base.group_user"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_account_credit_card_tree" model="ir.ui.view">
+        <field name="name">account.credit.card.tree</field>
+        <field name="model">account.credit.card</field>
+        <field name="type">tree</field>
+        <field name="arch" type="xml">
+            <tree string="Credit Card" decoration-info="state == 'H'" decoration-muted="state == 'C'">
+                <field name="name"/>
+                <field name="number"/>
+                <field name="date_credit_card"/>
+                <field name="bank_account_id"/>
+                <field name="partner_name"/>
+                <field name="amount"/>
+                <!--<field name="account_id" options="{'no_create': True}" domain="[('type','!=','view'),('deprecated', '=', False)]"/>-->
+                <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_credit_card_move_tree" model="ir.ui.view">
+        <field name="name">account.credit.card.move.tree</field>
+        <field name="model">account.credit.card.move</field>
+        <field name="type">tree</field>
+        <field name="arch" type="xml">
+            <tree string="Credit Card Transactions" decoration-info="state == 'draft'" decoration-muted="state == 'canceled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="bank_account_id"/>
+                <field name="state"/>
+                <field name="company_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_credit_card_move_form" model="ir.ui.view">
+        <field name="name">account.credit.card.move.form</field>
+        <field name="model">account.credit.card.move</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Post" class="oe_highlight" name="button_post" type="object" states="draft" confirm="Are you sure you want to Post?"/>
+                    <button class="oe_highlight" name="button_preview" string ="Preview Journal" type="object" context="{'action_id':active_id}" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+
+                   <button name="%(act_credit_card_move_move_to_bank_charge)d"                                                                                             type="action"                                                                                                                                   states="posted"                                                                                                                                 string="Create Bank Charge"
+                           groups="base.group_no_one"
+                           attrs="{'invisible':['|',('type','!=','PP')]}"/>
+
+                    <button string="Cancel" name="button_cancel" type="object" states="draft,posted" confirm="Are you sure you want to Cancel?"/>
+                    <button string="To Draft" name="button_draft" type="object" states="canceled"  groups="base.group_no_one" />
+                    <field name="state" widget="statusbar" nolabel="1" statusbar_visible="draft,posted,cancelled"/>
+                </header>
+                <sheet>
+                    <h1 class="mt0">
+                        <label string="Credit Card Honor" attrs="{'invisible': [('state','!=','draft')]}"/>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_bank_move"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-pencil-square-o"
+                                attrs="{'invisible': [('bank_move_count', '=', 0)]}">
+                                <field name="bank_move_count" widget="statinfo" string="Bank Charges"/>
+                            </button>
+                        </div>
+                        <div>
+                            <field name="name" class="oe_inline" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                        </div>
+                    </h1>
+
+                    <group col="2">
+                        <group>
+                            <field name="date" attrs="{'readonly':[('state','!=','draft')]}"/>
+                            <field name="type" attrs="{'readonly':[('state','!=','draft')]}" readonly="1"/>
+                            <field name="partner_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="company_id" on_change="onchange_company_id(company_id,type)" attrs="{'readonly':[('state','!=','draft')]}"/>
+                            <field name="bank_account_id" on_change="onchange_bank_account(type,bank_account_id,subtype)" domain="[('company_id','=',company_id),('type', '=', 'bank')]" attrs="{'readonly':[('state','!=','draft')]}"/>
+                            <field name="fee_amount" attrs="{'invisible':[('type','!=','RP')],'readonly':[('state','!=','draft')]}"/>
+                        </group>
+                        <notebook colspan="4">
+                            <page string="Details">
+                                <field name="credit_card_ids" invisible="1"/>
+                                <field name="lines" colspan="4" nolabel="1">
+                                    <tree string="Credit Card">
+                                        <field name="credit_card_id"/>
+                                        <field name="bank_account_id"/>
+                                        <field name="credit_card_date"/>
+                                        <field name="credit_card_state"/>
+                                        <field name="amount" sum="Amount"/>
+                                        <field name="fee_amount" invisible="1"/>
+                                        <field name="currency_rate" />
+                                        <field name="name"/>
+                                    </tree>
+                                    <form string="Credit Card">
+                                        <field name="credit_card_date" invisible="1"/>
+                                        <field name="fee_amount" invisible="1"/>
+                                        <field name="amount" invisible="1"/>
+                                        <field name="currency_rate" invisible="1"/>
+                                        <group cols='2'>
+                                            <group>
+                                                <field name="credit_card_id"
+                                                    domain="[('type','=',parent.type=='RP' and 'in' or 'out'),
+                                                        ('id','not in',parent.credit_card_ids),
+                                                        ('state','=','H'),('payment_id.move_id','!=',False)]"/>
+                                            </group>
+                                            <group>
+                                                <field name="name"/>
+                                            </group>
+                                        </group>
+                                    </form>
+                                </field>
+                                <group col="2">
+                                    <group>
+                                        <field name="description" colspan="4" attrs="{'readonly':[('state','!=','draft')]}"/>
+                                    </group>
+                                    <group class="oe_subtotal_footer oe_right">
+                                        <field name="amount_vat" attrs="{'invisible': [('type', '=','PP')]}"/>
+                                        <field name="amount_wht" attrs="{'invisible': [('type', '=','PP')]}"/>
+                                        <field name="amount_charge" attrs="{'invisible': [('type', '=','PP')]}"/>
+                                        <field name="amount_credit_card"/>
+                                        <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                                    </group>
+                                </group>
+                            </page>
+                            <page string="Taxes" attrs="{'invisible':[('type','!=','RP')]}">
+                                <group string="VAT">
+                                    <field name="vat_lines" nolabel="1" colspan="8"
+                                        context="
+                                            {'date':date
+                                            ,'partner_id':partner_id
+                                            ,'company_id':company_id
+                                            ,'type_tax_use':type in ('out_invoice', 'out_refund') and 'sale' or 'purchase'
+                                            ,'tree_view_ref':'ac_account_thai.view_default_vat_line_tree'
+                                            ,'form_view_ref':'ac_account_thai.view_default_vat_line_form'}"
+                                    />
+                                </group>
+                                <group string="WHT">
+                                    <field name="wht_lines" nolabel="1" colspan="8"
+                                        context="
+                                            {'date':date
+                                            ,'partner_id':partner_id
+                                            ,'company_id':company_id
+                                            ,'type_tax_use':type in ('out_invoice', 'out_refund') and 'sale' or 'purchase'
+                                            ,'tree_view_ref':'ac_account_thai.view_default_wht_line_tree'
+                                            ,'form_view_ref':'ac_account_thai.view_default_wht_line_form'}"
+                                    />
+                                </group>
+                            </page>
+                            <page string="GL">
+                                <group>
+                                    <group>
+                                    <!--<field name="from_account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id', '=', company_id),('deprecated', '=', False)]" attrs="{'readonly':[('state','!=','draft')]}"/>-->
+                                    <!--<field name="to_account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id', '=', company_id),('deprecated', '=', False)]"  attrs="{'readonly':[('state','!=','draft')]}"/>-->
+                                    <!--<field name="fee_account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id', '=', company_id),('deprecated', '=', False)]" attrs="{'readonly':[('state','!=','draft')]}"/>-->
+                                    <!--<field name="other_account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id', '=', company_id),('deprecated', '=', False)]" attrs="{'readonly':[('state','!=','draft')]}"/>-->
+                                        <field name="from_account_id" options="{'no_create': True}" domain="[('company_id', '=', company_id),('deprecated', '=', False)]" attrs="{'readonly':[('state','!=','draft')]}"/>
+                                        <field name="to_account_id" options="{'no_create': True}" domain="[('company_id', '=', company_id),('deprecated', '=', False)]"  attrs="{'readonly':[('state','!=','draft')]}"/>
+                                        <field name="fee_account_id" options="{'no_create': True}" domain="[('company_id', '=', company_id),('deprecated', '=', False)]" attrs="{'readonly':[('state','!=','draft')]}"/>
+                                        <field name="other_account_id" options="{'no_create': True}" domain="[('company_id', '=', company_id),('deprecated', '=', False)]" attrs="{'readonly':[('state','!=','draft')]}"/>
+                                    </group>
+                                    <group>
+                                        <field name="company_id" on_change="onchange_company_id(company_id,type)" attrs="{'readonly':[('state','!=','draft')]}"/>
+                                        <field name="journal_id" attrs="{'required':[('type','in',['RP','PP'])]}"/>
+                                        <field name="move_id"/>
+                                    </group>
+                                </group>
+                            </page>
+                        </notebook>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!--}}}-->
+
+    <!--action {{{-->
+    <record id="act_credit_card_receipt" model="ir.actions.act_window">
+        <field name="name">Received Credit Card</field>
+        <field name="res_model">account.credit.card</field>
+        <field name="domain">[('type','=','in')]</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">tree,form</field>
+        <!--<field name="search_view_id" ref="account_cheque_in_search" />-->
+        <field name="context">{'type':'in'}</field>
+    </record>
+
+    <record id="act_credit_card_payment" model="ir.actions.act_window">
+        <field name="name">Paid Credit Card</field>
+        <field name="res_model">account.credit.card</field>
+        <field name="domain">[('type','=','out')]</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">tree,form</field>
+        <!--<field name="search_view_id" ref="account_cheque_out_search" />-->
+        <field name="context">{'type':'out'}</field>
+    </record>
+
+    <record id="act_credit_card_receipt_honor" model="ir.actions.act_window">
+        <field name="name">Credit Card Honor (Received)</field>
+        <field name="res_model">account.credit.card.move</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">tree,form</field>
+        <field eval="False" name="view_id"/>
+        <field name="domain">[('type','=','RP')]</field>
+        <field name="context">{'type':'RP'}</field>
+        <!--<field name="search_view_id" ref="account_cheque_move_in_search"/>-->
+    </record>
+
+    <record id="act_credit_card_payment_honor" model="ir.actions.act_window">
+        <field name="name">Credit Card Honor (Payment)</field>
+        <field name="res_model">account.credit.card.move</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">tree,form</field>
+        <field eval="False" name="view_id"/>
+        <field name="domain">[('type','=','PP')]</field>
+        <field name="context">{'type':'PP'}</field>
+        <!--<field name="search_view_id" ref="account_cheque_move_out_search"/>-->
+    </record>
+    <!--}}}-->
+
+    <!--Menu {{{-->
+        <menuitem id="menu_credit_card_receipt_" parent="menu_finance_bank_and_cash" sequence="2" name="Credit Card Receipt"/>
+            <menuitem id="menu_credit_card_receipt" parent="menu_credit_card_receipt_" sequence="1" action="act_credit_card_receipt"/>
+            <!--<menuitem id="menu_credit_card_receipt_trans" parent="menu_credit_card_receipt_" sequence="1" name="Credit Card Transactions (Received)"/>-->
+            <menuitem id="menu_credit_card_receipt_honor" parent="menu_credit_card_receipt_" sequence="2" action="act_credit_card_receipt_honor"/>
+
+        <menuitem id="menu_credit_card_payment_" parent="menu_finance_bank_and_cash" sequence="2" name="Credit Card Payment"/>
+            <menuitem id="menu_credit_card_payment" parent="menu_credit_card_payment_" sequence="1" action="act_credit_card_payment"/>
+            <!--<menuitem id="menu_credit_card_payment_trans" parent="menu_credit_card_payment_" sequence="1" name="Credit Card Transactions (Payment)"/>-->
+            <menuitem id="menu_credit_card_payment_honor" parent="menu_credit_card_payment_" sequence="2" action="act_credit_card_payment_honor"/>
+    <!--}}}-->
+</odoo>

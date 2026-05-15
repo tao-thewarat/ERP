@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_report_tax_form" model="ir.ui.view">
+            <field name="name">wizard.report.tax</field>
+            <field name="model">wizard.report.tax</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                    <!--<field name="branch_id"/>-->
+                    <!--<newline/>-->
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="output_type"/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+    <record id="actions_report_tax" model="ir.actions.act_window">
+        <field name="name">Tax Report</field>
+        <field name="res_model">wizard.report.tax</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="account.menu_account_report" name="Tax Report" action="actions_report_tax" sequence="13"
+        parent="menu_report_tax" groups="account.group_account_manager,account.group_account_user"/>
+
+
+    <report id="wizard_report_tax"
+        string="Tax Report"
+        model="wizard.report.tax"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_tax"
+        name="ac_account_thai.report_tax"
+        paperformat="ac_account_thai.paperformat_print_form_portrait"
+        />
+
+    <report id="wizard_xlsx_tax"
+        string="Tax Report"
+        model="wizard.report.tax"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_tax"
+        file="Tax Report"
+        paperformat="ac_account_thai.paperformat_print_form_portrait"
+        />
+
+    <template id="report_tax">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" style="font-family: loma;color: black;">
+                    <table style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th colspan="10">
+                                    <div class="text-center" style="font-size: 18px;font-weight: bold;">
+                                        <strong> Tax Report </strong><br/>
+                                        <t t-if="data['date_from']">
+                                            <strong>From </strong>
+                                            <span t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                        </t>
+                                        <t t-if="data['date_to']">
+                                            <strong> To </strong>
+                                            <span t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                        </t>
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th colspan="10">
+                                    <div class="text-left" style="font-size: 15px;font-weight: bold;">
+                                        <t t-if="data['branch_id']">
+                                            <strong>สาขา : </strong>
+                                            <strong t-esc="data['branch_id'][1]"/><br/>
+                                        </t>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th style="border:1px solid; padding: 5px;">Sale</th>
+                                <th style="border:1px solid; padding: 5px;" class="text-right">Base Amount</th>
+                                <th style="border:1px solid; padding: 5px;" class="text-right">Tax Amount</th>
+                            </tr>
+                            <tr t-foreach="[line for line in lines if line.get('group') == 'sale']" t-as="line">
+                                <td style="border:1px solid; padding: 5px;"><span t-esc="line.get('tax_id').name"/></td>
+                                <td class="text-right" style="border:1px solid; padding: 5px;">
+                                    <span t-att-style="style" t-esc="line.get('base')"
+                                        t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                                </td>
+                                <td class="text-right" style="border:1px solid; padding: 5px;">
+                                    <span t-att-style="style" t-esc="line.get('amount')"
+                                        t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                                </td>
+                            </tr>
+                            <tr><td colspan="3"><br/></td></tr>
+                            <tr>
+                                <th style="border:1px solid; padding: 5px;">Purchase</th>
+                                <th style="border:1px solid; padding: 5px;" class="text-right">Base Amount</th>
+                                <th style="border:1px solid; padding: 5px;" class="text-right">Tax Amount</th>
+                            </tr>
+                            <tr t-foreach="[line for line in lines if line.get('group') == 'purchase']" t-as="line">
+                                <td style="border:1px solid; padding: 5px;"><span t-esc="line.get('tax_id').name"/></td>
+                                <td class="text-right" style="border:1px solid; padding: 5px;">
+                                    <span t-att-style="style" t-esc="line.get('base')"
+                                        t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                                </td>
+                                <td class="text-right" style="border:1px solid; padding: 5px;">
+                                    <span t-att-style="style" t-esc="line.get('amount')"
+                                        t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

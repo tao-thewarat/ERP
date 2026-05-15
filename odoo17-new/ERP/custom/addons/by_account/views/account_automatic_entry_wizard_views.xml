@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="by_account_automatic_entry_wizard_form_inherit" model="ir.ui.view">
+            <field name="name">account.automatic.entry.wizard.form.inherit</field>
+            <field name="model">account.automatic.entry.wizard</field>
+            <field name="inherit_id" ref="account.account_automatic_entry_wizard_form" />
+            <field name="arch" type="xml">
+                <xpath expr="//label[@for='total_amount']" position="before">
+                    <field name="quantity" readonly="1" />
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

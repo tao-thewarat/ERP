@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Report POS-->
+        <record id="report_crm_1" model="jasper.report">
+            <field name="name">crm Report_1</field>
+            <field name="report_path">/crm/crm_by</field>
+            <field name="multi">True</field>
+            <field name="preview">True</field>
+            <field name="model_id" ref="oi_account_report.model_wizard_crm_report"/>
+        </record>
+
+        <record id="report_crm_2" model="jasper.report">
+            <field name="name">crm Report_2</field>
+            <field name="report_path">/crm/crm_by</field>
+            <field name="multi">True</field>
+            <field name="preview">True</field>
+            <field name="model_id" ref="oi_account_report.model_wizard_crm_report"/>
+        </record>
+
+        <record id="report_crm_3" model="jasper.report">
+            <field name="name">crm Report_3</field>
+            <field name="report_path">/crm/crm_by</field>
+            <field name="multi">True</field>
+            <field name="preview">True</field>
+            <field name="model_id" ref="oi_account_report.model_wizard_crm_report"/>
+        </record>
+
+        <record id="report_crm_4" model="jasper.report">
+            <field name="name">crm Report_4</field>
+            <field name="report_path">/crm/crm_by</field>
+            <field name="multi">True</field>
+            <field name="preview">True</field>
+            <field name="model_id" ref="oi_account_report.model_wizard_crm_report"/>
+        </record>
+
+        <record id="report_crm_5" model="jasper.report">
+            <field name="name">crm Report_5</field>
+            <field name="report_path">/crm/crm_by</field>
+            <field name="multi">True</field>
+            <field name="preview">True</field>
+            <field name="model_id" ref="oi_account_report.model_wizard_crm_report"/>
+        </record>
+
+        <record id="report_crm_6" model="jasper.report">
+            <field name="name">crm Report_6</field>
+            <field name="report_path">/crm/crm_by</field>
+            <field name="multi">True</field>
+            <field name="preview">True</field>
+            <field name="model_id" ref="oi_account_report.model_wizard_crm_report"/>
+        </record>
+
+
+
+
+    </data>
+</odoo>

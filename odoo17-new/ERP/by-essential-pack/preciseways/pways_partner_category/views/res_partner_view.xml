@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+
+        <record id="view_res_partner_filter_inherit" model="ir.ui.view">
+            <field name="name">res.partner.view.search</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_res_partner_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//search" position="inside"> 
+                    <field name="partner_category_id"/>
+                    <filter string="Category" name="category" domain="[]" context="{'group_by': 'partner_category_id'}"/>
+                    <separator/>
+                    <searchpanel> 
+                        <field string="Partner Category" name="partner_category_id" icon="fa-users"/>
+                    </searchpanel>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

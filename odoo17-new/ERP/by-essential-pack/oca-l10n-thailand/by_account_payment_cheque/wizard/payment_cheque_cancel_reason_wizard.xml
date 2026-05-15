@@ -1,0 +1,18 @@
+<?xml version="1.0" ?>
+<odoo>
+    <record id="payment_cheque_cancelled_reason_view" model="ir.ui.view">
+        <field name="name">Cheque Cancelled Reason</field>
+        <field name="model">account.payment.cheque.cancelled.reason.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cheque Cancelled Reason">
+                <group>
+                    <field name="cheque_cancelled_reason"/>
+                </group>
+                <footer>
+                    <button name="cheque_cancel" string="Save" type="object" class="oe_highlight" />
+                    <button string="Cancel" class="btn btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

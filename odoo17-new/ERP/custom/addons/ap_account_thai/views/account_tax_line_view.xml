@@ -1,0 +1,552 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="view_tax_group_form_inherit" model="ir.ui.view">
+        <field name="name">account.tax.group.form</field>
+        <field name="model">account.tax.group</field>
+        <field name="type">form</field>
+        <field name="inherit_id" ref="account.view_tax_group_form" />
+        <field name="arch" type="xml">
+                <field name="preceding_subtotal" position="after">      
+                    <field name="tax_type" />
+                </field>
+        </field>
+    </record>
+
+
+    <!--{{{ VAT-->
+    <record id="view_default_vat_line_tree" model="ir.ui.view">
+        <field name="name">view.default.vat.line.tree</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">tree</field>
+        <field name="arch" type="xml">
+            <tree string="VAT Lines">
+                <field name="branch_id" options="{'no_create': True}" optional="hide"/>
+                <field name="department_id" options="{'no_create': True}" optional="hide"/>
+                <field name="project_id" options="{'no_create': True}" optional="hide"/>
+                <field name="type_tax_use" optional="hide"/>
+                <field name="tax_group" optional="hide"/>
+                <field name="tax_id"/>
+                <field name="base"/>
+                <field name="amount"/>
+                <field name="ref" string="Tax Invoice No"/>
+                <field name="base_ref" string="Base Document" optional="hide"/>
+                <field name="date" string="Tax Invoice Date" />
+                <field name="partner_name" column_invisible="True"/>
+                <field name="partner_id" column_invisible="True"/>
+                <field name="wht_type" column_invisible="True"/>
+                <field name="tax_id_no" required = "type_tax_use =='purchase'"  column_invisible="context.get('type_tax_use') != 'purchase'" /> 
+                <field name="assessable_type" column_invisible="True"/>
+                <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                <field name="gov_move_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'open'" decoration-info="state == 'draft'" optional="show"/>
+                <field name="move_state" readonly="1" />
+                <field name="move_id" optional="show"/>
+                <button name="action_open_tax_edit" icon="fa-bars" string="Edit" type="object"/>
+
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="view_default_vat_line_tree2" model="ir.ui.view">
+        <field name="name">view.default.vat.line.tree</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">tree</field>
+        <field name="arch" type="xml">
+            <tree string="VAT Lines">
+                <field name="branch_id" options="{'no_create': True}" optional="hide"/>
+                <field name="department_id" options="{'no_create': True}" optional="hide"/>
+                <field name="project_id" options="{'no_create': True}" optional="hide"/>
+                <field name="type_tax_use" column_invisible="True"/>
+                <field name="tax_group" />
+                <field name="tax_id"/>
+                <field name="base"/>
+                <field name="amount"/>
+                <field name="tax_id_no" required = "type_tax_use =='purchase'"  column_invisible="context.get('type_tax_use') != 'purchase'" /> 
+                <field name="ref" string="Tax Invoice No"/>
+                <field name="base_ref" string="Base Document" column_invisible="True"/>
+                <field name="date" string="Tax Invoice Date" column_invisible="True"/>
+                <field name="partner_name" column_invisible="True"/>
+                <field name="partner_id" column_invisible="True"/>
+                <field name="wht_type" column_invisible="True"/>
+                
+                <field name="assessable_type" column_invisible="True"/>
+                <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                <field name="gov_move_id" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-success="state == 'open'" decoration-info="state == 'draft'" optional="show"/>
+                <field name="move_state" readonly="1" />
+                <field name="move_id" optional="show"/>
+                <button name="action_open_tax_edit" icon="fa-bars" string="Edit" type="object"/>
+
+            </tree>
+        </field>
+    </record>
+
+
+
+    <record id="view_default_vat_line_form" model="ir.ui.view">
+        <field name="name">view.default.vat.line.form</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">form</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="VAT Line">
+                    <group>
+                        <group>
+                            <field name="type_tax_use" invisible="0"/>
+                            <!--<field name="tax_id" domain="[('tax_group_id.tax_type','=','vat')]"/>-->
+                            <field name="tax_id" domain="[('tax_group','=','vat'),('type_tax_use','=',type_tax_use)]"/>
+                            <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                            <field name="company_id" invisible="1" required="0"/>
+
+                            <separator string="" colspan="4"/>
+                            <field name="ref" string="Tax Invoice No"/>
+                            <field name="base_ref" string="Base Document" invisible="0"/>
+                            <field name="date" string="Tax Invoice Date"/>
+                            <field name="base"/>
+                            <field name="amount"/>
+
+                        </group>
+                        <group>
+
+                            <separator string="" colspan="4"/>
+                            <field name="partner_name" required="0" invisible="1"/>
+                            <field name="partner_id" required="0"/>
+                            <field name="move_id"/>
+                            <field name="move_date"/>
+                            <field name="branch_id" options="{'no_create': True}" />
+                            <field name="gov_move_id"/>
+                            <field name="gov_date"/>
+                            <field name="state" readonly="1" />
+                            <field name="move_state" readonly="1" />
+
+                        </group>
+                    </group>
+
+            </form>
+        </field>
+    </record>
+
+    <record id="view_default_vat_line_form2" model="ir.ui.view">
+        <field name="name">view.default.vat.line.form</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">form</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="VAT Line">
+                <group col="4">
+                    <field name="type_tax_use" invisible="0"/>
+
+                    <field name="tax_id" domain="[('tax_group','=','vat'),('type_tax_use','=',type_tax_use)]"/>
+                    <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                    <field name="company_id" invisible="1" required="0"/>
+
+                    <separator string="" colspan="4"/>
+                    <field name="ref" string="Tax Invoice No"/>
+                      <field name="base_ref" string="Base Document" invisible="0"/>
+                    <field name="date" string="Tax Invoice Date"/>
+                    <field name="base"/>
+                    <field name="amount"/>
+
+                    <separator string="" colspan="4"/>
+                    <field name="partner_name" required="0" invisible="1"/>
+                    <field name="partner_id" required="0"/>
+                    <field name="move_id"/>
+                    <field name="move_date"/>
+                    <field name="gov_move_id"/>
+                    <field name="gov_date"/>
+                    <field name="branch_id" options="{'no_create': True}" />
+                    <field name="state" readonly="1" />
+                    <field name="move_state" readonly="1" />
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_vat_line" model="ir.actions.act_window">
+        <field name="name">VAT Lines</field>
+        <field name="domain">[('tax_group', '=', 'vat')]</field>
+        <!--<field name="domain">[('tax_group', '=', 'vat'), ('move_id','!=',False)]</field>-->
+        <field name="res_model">account.tax.line</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'tax_group':'vat'}</field>
+    </record>
+
+    <menuitem id="menu_vat_line" parent="menu_report_tax" action="action_vat_line" sequence="10" name="Vat Lines"/>
+
+    <!--{{{ WHT-->
+    <record id="view_default_wht_line_tree" model="ir.ui.view">
+        <field name="name">view.default.wht.line.tree</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">tree</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree string="WHT Lines">
+                <field name="type_tax_use" optional="hide"/>
+                <field name="tax_id" domain="[('tax_group','!=','vat'),('type_tax_use','=',type_tax_use)]"/>
+                <field name="name"/>
+                <field name="base"/>
+                <field name="amount"/>
+                <field name="ref" string="Tax Invoice No"/>
+                <field name="base_ref" string="Base Document" column_invisible="True"/>
+                <field name="date" string="Tax Invoice Date" column_invisible="True"/>
+                <field name="partner_name" column_invisible="True"/>
+                <field name="partner_id" column_invisible="True"/>
+                <field name="wht_type" column_invisible="True"/>
+                <field name="tax_id_no" required = "type_tax_use =='purchase'"  column_invisible="context.get('type_tax_use') != 'purchase'" /> 
+                <field name="assessable_type" column_invisible="True"/>
+                <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                <field name="gov_move_id" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-success="state == 'open'" decoration-info="state == 'draft'" optional="show"/>
+                <field name="move_state" readonly="1" />
+                <field name="move_id" optional="show"/>
+                <button name="action_open_tax_edit" icon="fa-bars" string="Edit" type="object"/>
+                <field name="move_state" readonly="1" column_invisible="True"/>
+
+
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="view_default_wht_line_form" model="ir.ui.view">
+        <field name="name">view.default.wht.line.form</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">form</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="WHT Line">
+                <group>
+                    <group>
+                        <field name="type_tax_use" invisible="0"/>
+                        <field name="tax_group" invisible="1"/>
+                        <!--<field name="tax_id" domain="[('tax_group_id.tax_type','=','wht')]"/>-->
+                        <!-- <field name="tax_id" domain="[('tax_group_id.tax_type','=','wht'),('type_tax_use','=',type_tax_use)]"/> -->
+                        <field name="tax_id" domain="[('tax_group','!=','vat'),('type_tax_use','=',type_tax_use)]"/>
+                        <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="branch_id"/>
+                        <field name="name" required="1"/>
+                        <field name="wht_type" required = "type_tax_use =='purchase'"  invisible = "type_tax_use =='sale'" />
+                        <separator string="" colspan="4"/>
+                        <field name="ref" string="Doc No"/>
+                        <field name="date" string="Date"/>
+                        <field name="base"/>
+                        <field name="amount"/>
+
+
+                    </group>
+
+                    <group>
+                        <field name="partner_name" required="0" readonly="1"/>
+                        <field name="tax_id_no" required = "type_tax_use =='purchase'" readonly="1" invisible="1"/>
+                        <field name="partner_id" required="0"/>
+                        <separator string="" colspan="4" invisible = "type_tax_use =='sale'" />
+                        <field name="branch_id" options="{'no_create': True}" />
+
+                        <field name="state" readonly="1" />
+                        <field name="move_state" readonly="1" />
+                        <field name="assessable_type" colspan="4" invisible = "1" />
+                        <field name="wht_cert_income_type" required = "type_tax_use =='purchase'"  invisible = "type_tax_use =='sale' or  tax_group == 'vat'" />
+                        <field name="wht_cert_income_desc" />
+                    </group>
+                </group>
+
+
+            </form>
+        </field>
+    </record>
+
+
+
+    <record id="view_default_wht_line_form_edit" model="ir.ui.view">
+        <field name="name">view.default.wht.line.form</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="WHT Line">
+                <group>
+                    <group>
+                        <field name="type_tax_use" invisible="0"/>
+                        <field name="tax_group" invisible="1"/>
+                        <!--<field name="tax_id" domain="[('tax_group_id.tax_type','=','wht')]"/>-->
+                        <!-- <field name="tax_id" domain="[('tax_group_id.tax_type','=','wht'),('type_tax_use','=',type_tax_use)]"/> -->
+                        <field name="tax_id" domain="[('tax_group','!=','vat'),('type_tax_use','=',type_tax_use)]"/>
+                        <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="branch_id"/>
+                        <field name="name" required="1"/>
+                        <field name="wht_type" required = "type_tax_use =='purchase'"  invisible = "type_tax_use =='sale'" />
+                        <separator string="" colspan="4"/>
+                        <field name="ref" string="Doc No"/>
+                        <field name="date" string="Date"/>
+                        <field name="base"/>
+                        <field name="amount"/>
+
+
+                    </group>
+
+                    <group>
+                        <field name="partner_name" required="0" readonly="1"/>
+                        <field name="tax_id_no" required = "type_tax_use =='purchase'" readonly="1" invisible="1"/>
+                        <field name="partner_id" required="0"/>
+                        <separator string="" colspan="4" invisible = "type_tax_use =='sale'" />
+                        <field name="branch_id" options="{'no_create': True}" />
+
+                        <field name="state" readonly="1" />
+                        <field name="move_state" readonly="1" />
+                        <field name="assessable_type" colspan="4" invisible = "1" />
+                        <field name="wht_cert_income_type" required = "type_tax_use =='purchase'"  invisible = "type_tax_use =='sale' or  tax_group == 'vat'" />
+                        <field name="wht_cert_income_desc" />
+                    </group>
+                </group>
+
+
+                <footer class="oe_edit_only">
+                    <button string="Confirm" special="save" class="oe_highlight"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+
+            </form>
+        </field>
+    </record>
+
+
+
+
+
+
+    <record id="view_default_wht_line_form2" model="ir.ui.view">
+        <field name="name">view.default.wht.line.form</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">form</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="WHT Line">
+                <group col="4">
+                    <field name="type_tax_use" invisible="0"/>
+                    <field name="tax_group" invisible="1"/>
+                    <field name="tax_id" domain="[('tax_group','!=','vat'),('type_tax_use','=',type_tax_use)]"/>
+                    <!--<field name="tax_id" domain="[('tax_group_id.tax_type','=','wht'),('type_tax_use','=',type_tax_use)]"/>-->
+                    <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="name" required="1"/>
+                    <field name="wht_type" required = "type_tax_use =='purchase'" />
+                    <separator string="" colspan="4"/>
+                    <field name="ref" string="Doc No"/>
+                    <field name="date" string="Date"/>
+                    <field name="base"/>
+                    <field name="amount"/>
+
+                    <field name="partner_name" required="0" readonly="1"/>
+                    <field name="branch_id" options="{'no_create': True}" />
+                    <field name="tax_id_no" required = "type_tax_use =='purchase'"  readonly="1" invisible="1"/>
+                    <field name="partner_id" required="0"/>
+                    <separator string="" colspan="4" invisible = "type_tax_use =='sale'" />
+                     <field name="state" readonly="1" />
+                    <field name="assessable_type" colspan="4" invisible="1" />
+
+                    <field name="wht_cert_income_type" required = "type_tax_use =='purchase'"  invisible = "type_tax_use =='sale' or  tax_group == 'vat'" />
+                    <field name="wht_cert_income_desc" />
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wht_line" model="ir.actions.act_window">
+        <field name="name">WHT Lines</field>
+        <!--<field name="domain">[('tax_group', '=', 'wht'), ('move_id','!=',False), ('payment_id','!=',False)]</field>-->
+        <field name="domain">[('tax_group', '!=', 'vat')]</field>
+        <field name="res_model">account.tax.line</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'tax_group':'wht'}</field>
+    </record>
+
+    <menuitem id="menu_wht_line" parent="menu_report_tax" action="action_wht_line" sequence="1" name="WHT Lines"/> 
+
+
+    <!--{{{ account.tax.line -->
+    <record id="view_tax_line_tree" model="ir.ui.view">
+        <field name="name">view.tax.line.tree</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">tree</field>
+        <field name="priority" eval="1"/>
+        <field name="arch" type="xml">
+            <tree string="Tax Lines">
+                 <field name="type_tax_use"/>
+                <field name="tax_id"/>
+                <field name="ref" optional="hide" />
+                <field name="name"/>
+                <field name="tax_type"/>
+                <field name="base"/>
+                <field name="amount"/>
+                <field name="payment_id"/>
+                <field name="move_id"/>
+                <field name="move_date"/>
+
+                <field name="date"/>
+                <field name="date_report"/>
+                 <field name="partner_id"  />
+                <field name="partner_name" optional="hide" />
+                <field name="branch_id" optional="hide" />
+
+                <field name="state"/>
+                <button name="action_open_tax_edit" icon="fa-bars" string="Modify" type="object"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_tax_line_form" model="ir.ui.view">
+        <field name="name">view.tax.line.form</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">form</field>
+        <field name="priority" eval="1"/>
+        <field name="arch" type="xml">
+            <form string="Tax Line">
+                <header>
+                    <field name="state" widget="statusbar" nolabel="1" clickable="1" statusbar_visible="draft,open,hold,done,obsolete,canceled"/>
+                    <button invisible = "state != 'open'" string="Cancel" name="button_cancel" type="object" confirm="Are you sure you want to cancel?" icon="gtk-cancel"/>
+                    <button invisible = "state != 'draft'" string="Post" name="posted" type="object" confirm="Are you sure you want to post Open Journal ?" icon="fa-pencil"/>
+                </header>
+                <sheet>
+                    <group col="4">
+                        <separator string="" colspan="4"/>
+                        <field name="name" placeholder="Name.." required = "manual ==True"  />
+
+                        <field name="tax_group" invisible="0"/>
+                        <field name="type_tax_use" invisible="1"/>
+                        <field name="manual" invisible="0"/>
+
+                        <field name="tax_id" readonly="0" options="{'no_create': True}" />
+                        <field name="account_id" readonly="0" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                        <field name="date_report" invisible = "tax_group == 'wht'" />
+
+                        <field name="company_id" invisible="1"/>
+                        <field name="manual"/>
+
+                        <separator string="" colspan="4"/>
+                        <field name="ref"/>
+                        <field name="date" invisible = "tax_group == 'wht'"  />
+                        <field name="date" string ="Date" invisible = "tax_group == 'vat'"  />
+
+                        <field name="base" readonly="0"/>
+                        <field name="amount" readonly="0"/>
+
+                        <field name="partner_id" readonly="0" options="{'no_create': True}" />
+                        <field name="partner_name" readonly="1"/>
+
+                        <field name="tax_id_no" readonly="1"/>
+                        <field name="wht_type" invisible = "type_tax_use =='sale' or tax_group == 'vat'" />
+
+                        <separator string="" colspan="4"/>
+                        <field name="assessable_type" invisible = "type_tax_use =='sale' or tax_group == 'vat'" />
+                        <field name="wht_cert_income_type" required = "type_tax_use =='purchase'"  invisible = "type_tax_use =='sale' or  tax_group == 'vat'" />
+                        <field name="wht_cert_income_desc" />
+
+                        <separator colspan="4"/>
+                        <field name="invoice_id" invisible = "invoice_id ==False" />
+                        <field name="payment_id" invisible = "payment_id ==False" />
+                        <field name="move_id"/>
+                        <field name="move_date"/>
+                        <field name="department_id" options="{'no_create': True}" />
+                        <field name="branch_id" options="{'no_create': True}" />
+
+                    </group>
+
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+
+    <record id="view_tax_line_form_edit" model="ir.ui.view">
+        <field name="name">view.tax.line.form.edit</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">form</field>
+        <field name="priority" eval="2"/>
+        <field name="arch" type="xml">
+            <form string="Tax Line">
+                <header>
+                    <field name="state" widget="statusbar" nolabel="1" clickable="1" statusbar_visible="draft,open,hold,done,obsolete,canceled"/>
+                    <button invisible = "state !='open'" string="Cancel" name="button_cancel" type="object" confirm="Are you sure you want to cancel?" icon="gtk-cancel"/>
+                </header>
+                <sheet>
+                    <group col="4">
+                        <field name="tax_group" invisible="1"/>
+                        <field name="type_tax_use" invisible="1"/>
+
+                        <field name="tax_id" readonly="0"/>
+                        <field name="account_id" readonly="0" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                        <field name="date_report"  invisible = "tax_group =='wht'" />
+
+                        <field name="company_id" invisible="1"/>
+
+                        <separator string="" colspan="4"/>
+                        <field name="ref"/>
+                        <field name="date" invisible = "tax_group =='wht'" />
+                        <field name="date" string ="Date" invisible = "tax_group =='vat'" />
+
+                        <field name="base" readonly="0"/>
+                        <field name="amount" readonly="0"/>
+
+                        <field name="partner_id" />
+                        <field name="partner_name" readonly="0"/>
+
+                        <field name="tax_id_no" readonly="0"/>
+                        <field name="wht_type" invisible = "type_tax_use =='sale' or  tax_group == 'vat'" />
+
+                        <separator string="" colspan="4"/>
+                        <field name="assessable_type" invisible = "1"/>
+                        <field name="wht_cert_income_type" required = "type_tax_use =='purchase'"  invisible = "type_tax_use =='sale' or  tax_group == 'vat'" />
+                        <field name="wht_cert_income_desc" />
+
+                        <separator colspan="4"/>
+                        <field name="invoice_id" invisible = "invoice_id ==False"/>
+                        <field name="payment_id" invisible = "payment_id ==False" />
+                        <field name="move_id"/>
+                        <field name="department_id" options="{'no_create': True}" />
+                        <field name="branch_id" options="{'no_create': True}" />
+
+                    </group>
+
+                </sheet>
+
+                <footer class="oe_edit_only">
+                    <button string="Confirm" special="save" class="oe_highlight"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wht_line_tree" model="ir.ui.view">
+        <field name="name">view.tax.line.tree</field>
+        <field name="model">account.tax.line</field>
+        <field name="type">tree</field>
+        <field name="priority" eval="1"/>
+        <field name="arch" type="xml">
+            <tree string="Tax Lines">
+
+                <field name="type_tax_use"/>
+
+                <field name="tax_id"/>
+                <field name="name"/>
+                <field name="base"/>
+                <field name="amount"/>
+                <field name="ref" string='Invoice No.'/>
+                <field name="payment_id"/>
+                <!--<field name="ref" string='WHT No.'/>-->
+                <field name="date"/>
+                <field name="partner_name"/>
+                <!--<field name="partner_name"/>-->
+                <field name="branch_id"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,73 @@
+.o_report_rd_withholding_tax_report_pnd3 {
+    .wht_line_desc {
+        margin-top: 6px;
+        box-sizing: content-box;
+        width: 172px;
+        height: 21px;
+        white-space: nowrap; 
+        overflow: hidden; 
+        text-overflow: ellipsis;
+    }
+    .wht_line_percent {
+        margin-top: 6px;
+        box-sizing: content-box;
+        text-align: right;
+        width: 33px;
+        height: 21px;
+    }
+    .wht_line_base {
+        margin-top: 6px;
+        margin-left: 2px;
+        box-sizing: content-box;
+        text-align: right;
+        width: 139px;
+        height: 21px;
+    }
+    .wht_line_amount {
+        margin-top: 6px;
+        margin-left: 2px;
+        box-sizing: content-box;
+        text-align: right;
+        width: 146px;
+        height: 21px;
+    }
+}
+.o_report_rd_withholding_tax_report_pnd53 {
+    .wht_line_first {
+        height: 24px;
+    }
+    .wht_line_desc {
+        margin-top: 2px;
+        margin-left: 8px;
+        box-sizing: content-box;
+        width: 172px;
+        height: 14px;
+        white-space: nowrap; 
+        overflow: hidden; 
+        text-overflow: ellipsis;
+    }
+    .wht_line_percent {
+        margin-top: 2px;
+        margin-left: 3px;
+        box-sizing: content-box;
+        text-align: right;
+        width: 30px;
+        height: 14px;
+    }
+    .wht_line_base {
+        margin-top: 2px;
+        margin-left: 3px;
+        box-sizing: content-box;
+        text-align: right;
+        width: 141px;
+        height: 14px;
+    }
+    .wht_line_amount {
+        margin-top: 2px;
+        margin-left: 3px;
+        box-sizing: content-box;
+        text-align: right;
+        width: 145px;
+        height: 14px;
+    }
+}

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_hidden" name="Hidden" sequence="999" groups="base.group_no_one"/>
+</odoo>

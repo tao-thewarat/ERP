@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="utf-8"?>
+<openerp>
+    <data>
+
+        <record id="pure_paper_wht" model="report.paperformat">
+            <field name="name">With Holding Tax</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">35</field>
+            <field name="margin_bottom">25</field>
+            <field name="margin_left">15</field>
+            <field name="margin_right">15</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">15</field>
+            <field name="dpi">600</field>
+        </record>
+
+        <template id="pure_wht_external_layout">
+            <t t-if="o and 'company_id' in o">
+                <t t-set="company" t-value="o.company_id"></t>
+            </t>
+            <t t-if="not o or not 'company_id' in o">
+                <t t-set="company" t-value="res_company"></t>
+            </t>
+            <t t-call="ac_account_thai.pure_wht_external_layout_header"/>
+            <t t-raw="0"/>
+            <t t-call="ac_account_thai.pure_wht_external_layout_footer"/>
+        </template>
+
+        <template id="pure_wht_external_layout_header">
+            <div class="header">
+                <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta.2/css/bootstrap.min.css"/>
+                <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"></script>
+                <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta.2/js/bootstrap.min.js"></script>
+                <div >
+                    <h7>
+                        <strong>ฉบับที่ 1</strong> (สำหรับผู้ถูกหักภาษี ณ ที่จ่าย ใช้แนบพร้อมกับแบบแสดงรายการภาษี)
+                    </h7>
+                </div>
+                <div >
+                    <strong>ฉบับที่ 2</strong> (สำหรับผู้ถูกหักภาษี ณ ที่จ่าย เก็บไว้เป็นหลักฐาน)
+                </div>
+                <div style="width:  100%;
+                            background-color:transparent;
+                            font-size: 14px;
+                            border: 1px solid black;">
+                    <div style="font-size: 24px;">
+                        <center>หนังสือรับรองการหักภาษี ณ ที่จ่าย</center>
+                    </div>
+                    <div style="font-size: 18px;">
+                        <center>ตามมาตรา 50 ทวิแห่งประมวลรัษฎากร</center>
+                    </div>
+                    <div style="
+                        position: absolute;
+                        top: 50px;
+                        left:750px;
+                                ">
+                        <div >เล่มที่</div>
+                        <div ></div>
+                        <div>เลขที่                            <span t-field="o.name" />
+                        </div>
+                    </div>
+                </div>
+                <div style="
+                                top:500;left:10;
+                                border-radius: 10px;
+                                border: 1px solid black;
+                                background-color:transparent;
+                                padding: 5px;
+                               width: 100%;
+                                height: 120px;">
+                    <table style="font-size: 11px; width: 100%; max-width: 100%;">
+                        <tbody>
+                            <t t-set="line_no" t-value="1"/>
+                            <tr >
+
+                                <td>
+                                    <div style="font-size: 16px;font-weight: bold;">ผู้มีหน้าที่หักภาษี ณ ที่จ่าย</div>
+
+                                </td>
+                                <td>
+                                    <div >
+                                        <p></p>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-size: 14px;font-weight: bold;
+                                   position: absolute;
+                                    left:500px;
+                                    ">เลขประจำตัวผู้เสียภาษีอากร 13 หลัก *                                                                                                                            <!--<span t-field ="o.company_id.tin" />--></div>
+                                </td>
+
+                            </tr>
+                        </tbody>
+
+                    </table>
+                    <div style="font-size: 14px;font-weight: bold;
+                                    ">ชื่อ                        <span t-field="o.company_id.name" />
+                    </div>
+                    <div style="font-size: 12px;font-weight: italic;
+                                    ">(ให้ระบุว่าเป็น บุคคล นิติบุคคล บริษัท สมาคม หรือคณะบุคคล)</div>
+                    <div style="font-size: 14px;font-weight: bold;
+                                    ">ที่อยู่                                                                         <!--<span t-field="o.company_full_address" />--></div>
+                    <div style="font-size: 12px;font-weight: italic;
+                                    ">(ให้ระบุ ชื่ออาคาร/หมู่บ้าน ห้องเลขที่ ชั้นที่ เลขที่ ตรอก/ซอย หมู่ที่ ถนน ตำบล/แขวง อำเภอ/เขต จังหวัด)</div>
+                </div>
+
+                <div style="  position:relative;
+                                border-radius: 10px;
+                                border: 1px solid black;
+                                padding: 5px;
+                                width: 865px;
+                                height: 200px;">
+                    <table style="font-size: 11px; width: 100%; max-width: 100%;">
+                        <tbody>
+                            <t t-set="line_no" t-value="1"/>
+                            <tr >
+
+                                <td>
+                                    <div style="font-size: 16px;font-weight: bold;">ผู้ถูกหักภาษี ณ ที่จ่าย</div>
+
+                                </td>
+                                <td>
+                                    <div >
+                                        <p></p>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-size: 14px;font-weight: bold;
+                                   position: absolute;
+                                    left:500px;
+                                    ">เลขประจำตัวผู้เสียภาษีอากร 13 หลัก *                                                                                                                            <!--<span t-field ="o.partner_vat_no" />--></div>
+                                </td>
+
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </div>
+        </template>
+
+        <template id="pure_wht_external_layout_footer">
+            <div class="footer">
+                <div >หมายเหตุ เลขประจำตัวผู้เสียภาษีอากร (13 หลัก)* หมายถึง</div>
+                <div class="container">
+                    <div >1. กรณีบุคคลธรรมดาไทย ให้ใช้เลขประจำตัวประชาชนของกรมการปกครอง</div>
+                    <div >2. กรณีนิติบุคคล ให้ใช้เลขทะเบียนนิติบุคคลของกรมพัฒนาธุรกิจการค้า</div>
+                    <div >3. กรณีอื่นๆ นอกเหนือจาก 1. และ 2. ให้ใช้เลขประจำตัวผู้เสียภาษีอากร (13 หลัก) ของกรมสรรพากร</div>
+                </div>
+            </div>
+        </template>
+
+
+
+        <template id="pure_report_wht_document">
+            <t t-call="web.external_layout">
+                <t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})" />
+                <div class="page">
+                    <div class="oe_structure"/>
+
+                </div>
+            </t>
+        </template>
+
+
+
+
+
+
+        <template id="pure_report_wht_document_x">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+
+                    <!--<div style="position:absolute;top:375;
+                                width: 950px;
+                                height: 650px;
+                                border-radius: 10px;
+                                border: 1px solid black;
+                                padding: 10px;
+                                font-size: 14px;
+                                font-weight: bold;
+                                text-align: center;
+
+
+                                ">
+                            <div style="position:absolute;top:5px;
+                                    left:0;
+                                    width:950;height:50px;
+                                    border-bottom: 1px solid black;">
+                                <div style="position:absolute;top:5px;left:0px;
+                                            text-align: center;
+                                            width:400px;">ประเภทเงินได้พึงประเมินที่จ่าย</div>
+                                <div style="position:absolute;top:5px;left:412px;
+                                        text-align: center;
+                                        width:150px;">วัน เดือน <br/>หรือปีภาษีที่จ่าย</div>
+                                <div style="position:absolute;top:5px;left:562px;
+                                            text-align: center;
+                                            width:200px;">จำนวนเงินที่จ่าย</div>
+                                <div style="position:absolute;top:5px;left:763px;
+                                text-align: center;
+                                        width:183px;
+                                        ">ภาษีที่หัก<br/>และนำส่งไว้</div>
+                            </div>
+                        <div style="position:absolute;top:55px;
+                                    font-size: 13px;
+                                    font-weight: normal;
+                                    text-align: left;
+                                    left:10px;
+                                    width:864px;
+                                    ">
+                            <div style="position:absolute;left:0px;width:416px;background-color: silver; ">
+                                <div style="position:absolute;left:0px;top:0px;width:416px;">1. เงินเดือน ค่าจ้าง เบี้ยเลี้ยง โบนัส ฯลฯ ตามมาตรา 40 (1)</div>
+                                <div style="position:absolute;left:0px;top:20px;width:416px;">2. ค่าธรรมเนียม ค่านายหน้า ฯลฯ ตามมาตรา 40 (2)</div>
+                                <div style="position:absolute;left:0px;top:40px;width:416px;">3. ค่าแห่งลิขสิทธิ์ ฯลฯ ตามมาตรา 40 (3)</div>
+                                <div style="position:absolute;left:0px;top:60px;width:416px;">4. (ก) ดอกเบี้ย ฯลฯ ตามมาตรา 40 (4) ก</div>
+                                <div style="position:absolute;left:15px;top:80px;width:416px;">(ข) เงินปันผล เงินส่วนแบ่งกำไร ฯลฯ ตามมาตรา 40 (4) ข</div>
+                                <div style="position:absolute;left:25px;top:100px;width:416px;">(1) กรณีผู้ได้รับเงินปันผลได้รับเครดิตภาษี โดยจ่ายจากกำไรสุทธิ ของกิจการที่ต้องเสียภาษีเงินได้นิติบุคคลในอัตราดังนี้</div>
+                                <div style="position:absolute;left:35px;top:140px;width:416px;">(1.1) อัตราร้อยละ 30 ของกำไรสุทธิ</div>
+                                <div style="position:absolute;left:35px;top:160px;width:416px;">(1.2) อัตราร้อยละ 25 ของกำไรสุทธิ</div>
+                                <div style="position:absolute;left:35px;top:180px;width:416px;">(1.3) อัตราร้อยละ 20 ของกำไรสุทธิ</div>
+                                <div style="position:absolute;left:35px;top:200px;width:416px;">(1.4) อัตราอื่น ๆ (ระบุ) .......................... ของกำไรสุทธิ</div>
+                                <div style="position:absolute;left:25px;top:220px;width:416px;">(2) กรณีผู้ได้รับเงินปันผลไม่ได้รับเครดิตภาษี เนื่องจากจ่ายจาก</div>
+                                <div style="position:absolute;left:35px;top:240px;width:416px;">(2.1) กำไรสุทธิของกิจการที่ได้รับยกเว้นภาษีเงินได้นิติบุคคล</div>
+                                <div style="position:absolute;left:35px;top:260px;width:416px;">(2.2) เงินปันผลหรือเงินส่วนแบ่งของกำไรที่ได้รับยกเว้น ไม่ต้องนำมารวมคำนวณเป็นรายได้เพื่อเสียภาษีเงินได้นิติบุคคล</div>
+                                <div style="position:absolute;left:35px;top:300px;width:416px;">(2.3) กำไรสุทธิส่วนที่ได้หักผลขาดทุนสุทธิยกมาไม่เกิน 5 ปี ก่อนรอบระยะเวลาบัญชีปีปัจจุบัน</div>
+                                <div style="position:absolute;left:35px;top:340px;width:416px;">(2.4) กำไรที่รับรู้ทางบัญชีโดยวิธีส่วนได้เสีย (equity method)</div>
+                                <div style="position:absolute;left:35px;top:360px;width:416px;">(2.5) อื่นๆ (ระบุ) ......................................</div>
+                                <div style="position:absolute;left:0px;top:380px;width:416px;">5. การจ่ายเงินได้ที่ต้องหักภาษี ณ ที่จ่ายตามคำสั่งกรมสรรพากร ที่ออกตามมาตรา 3 เตรส เช่น รางวัล ส่วนลดหรือประโยชน์ใดๆ เนื่องจากการส่งเสริมการขาย รางวัลในการประกวด การแข่งขัน การชิงโชค ค่าแสดงของนักแสดงสาธารณะ ค่าจ้างทำของ ค่าโฆษณา ค่าเช่า ค่าขนส่ง ค่าบริการ ค่าเบี้ยประกันวินาศภัย ฯลฯ</div>
+                                <div style="position:absolute;left:0px;top:470px;width:416px;">6. อื่นๆ  (ระบุ)</div>
+                                <div style="position:absolute;left:100px;top:470px;width:300px;
+                                            border-bottom: 1px dashed black;height:20px;
+                                            " t-if="o.line_ids.wht_type_id.id == 15"><strong><p t-field="o.line_ids.note" /></strong>
+                                </div>
+                            </div>
+
+                            <div style="position:absolute;
+                                        left:400px;
+                                        top:455px;
+                                        width:150px;
+                                        text-align: center;
+                                        font-size: 16px;
+                                        ">
+                                <div style="position:absolute;left:0px;top:0px;width:138px;">
+                                    <p t-if="o.line_ids.wht_type_id.id == 15"><p t-field="o.line_ids.date_doc" /></p>
+                                </div>
+                                <div style="position:absolute;left:150px;top:0px;width:200px;text-align: right;">
+                                    <p t-if="o.line_ids.wht_type_id.id == 15"><p t-field="o.line_ids.base_amount" /></p>
+                                </div>
+                                <div style="position:absolute;left:357px;top:0px;width:180px;text-align: right;">
+                                    <p t-if="o.line_ids.wht_type_id.id == 15"><p t-field="o.line_ids.tax" /></p>
+                                </div>
+                            </div>
+                        </div >
+
+                         <div style="position:absolute;top:0px;left:0px;
+                                    width:950px;height:550;
+                                    border-bottom: 1px solid black;">
+                            <div style="position:absolute;top:0;left:0;
+                                    border-right: 1px solid black;
+                                    width:414;height:100%;"></div>
+                            <div style="position:absolute;top:0;left:414;
+                                    border-right: 1px solid black;
+                                    width:150;height:100%;"></div>
+                            <div style="position:absolute;top:0;left:564;
+                                    border-right: 1px solid black;
+                                    width:200;height:100%;"></div>
+                            <div style="position:absolute;top:0;left:714;
+                                    width:150;height:100%;"></div>
+                        </div>
+
+                        <div style="position:absolute;top:550px;left:0px;width:865px; ">
+                             <div style="width:486px;height:40px;">
+                                <div style="position:absolute;
+                                        left:20px;
+                                        font-size: 16px;font-weight: bold;
+                                        text-align: right;
+                                        padding-top: 10;
+                                        padding-right: 20;
+                                        width:564;height:100%;">
+                                    รวมเงินที่จ่ายและภาษีที่หักนำส่ง
+                                </div>
+                                 <div style="position:absolute;top:0;left:590px;
+                                    font-size: 16px;font-weight: bold;
+                                    text-align: right;
+                                    padding-top: 10;
+                                    padding-right: 10;
+                                    border-bottom: 1px double black;
+                                    width:180px;height:100%;
+                                    ">
+                                <p t-field="o.base_amount" />
+                                </div>
+                                <div style="position:absolute;top:0;left:720px;
+                                        font-size: 16px;font-weight: bold;
+                                        text-align: right;
+                                        padding-top: 10;
+
+                                        border-bottom: 1px double black;
+                                        width:226px;height:100%;">
+                                    <p t-field="o.tax" />
+                                </div>
+                             </div>
+                            <div style="  position:absolute;top:27px;left:50px;">
+                                <div style="  position:absolute;top:27px;left:30px;
+                                    text-align: left;  height:30px;width:400px;font-size: 16px;
+                                    ">
+                                    รวมเงินภาษีที่หักนำส่ง (ตัวอักษร)
+                                </div>
+                                <div style="    position:absolute;top:27px;left:280px;
+                                width:580px; border: none;
+                                background-color: silver;  height:30px;font-size: 16px;
+                                     ">  <p t-field="o.tax_text" />
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                    <div style="position:absolute;top:1025px;
+                                border-radius: 10px;
+                                border: 1px solid black;
+                                padding: 5px;
+                                width: 950px;
+                                height: 35px;">
+                        <div style="font-size: 12px;">
+                           <strong>เงินที่จ่ายเข้า</strong> กบข./กสจ./กองทุนสงเคราะห์ครูโรงเรียนเอกชน.....................บาท กองทุนประกันสังคม.....................บาท กองทุนสำรองเลี้ยงชีพ.....................บาท
+                        </div>
+                    </div>
+
+                    
+                    <div style="position:absolute;top:1060.5px;
+                                left:15px;
+                                border-radius: 10px;
+                                border: 1px solid black;
+                                padding: 5px;
+                                width: 950px;
+                                height: 35px;">
+
+                        <div style="position:absolute;width:100px;">ผู้จ่ายเงิน</div>
+                        
+                        <div style="position:absolute;left:75px;width:20px;height:20px;border:1px solid black;padding-left: 5px;">
+                            <p t-if="o.wht_payment == 'pm1'">X</p>
+                        </div>
+                        <div style="position:absolute;left:100px;width:180px;">(1) หัก ณ ที่จ่าย</div>
+                        
+                        <div style="position:absolute;left:255px;width:20px;height:20px;border:1px solid black;padding-left: 5px;">
+                            <p t-if="o.wht_payment == 'pm2'">X</p>
+                        </div>
+                        <div style="position:absolute;left:280px;width:180px;">(2) ออกให้ตลอดไป</div>
+                        
+                        <div style="position:absolute;left:435px;width:20px;height:20px;border:1px solid black;padding-left: 5px;">
+                            <p t-if="o.wht_payment == 'pm3'">X</p>
+                        </div>
+                        <div style="position:absolute;left:460px;width:180px;">(3) ออกให้ครั้งเดียว</div>
+                        
+                        <div style="position:absolute;left:615px;width:20px;height:20px;border:1px solid black;padding-left: 5px;">
+                            <p t-if="o.wht_payment == 'pm4'">X</p>
+                        </div>
+                        <div style="position:absolute;left:640px;width:215px;">(4) อื่นๆ...................................</div>
+                    </div>
+                    
+                    <div style="position:absolute;top:1110px;
+                                left:15px;
+                                border-radius: 10px;
+                                border: 1px solid black;
+                                padding: 5px;
+                                width: 389px;
+                                height: 150px;">
+                        <strong>คำเตือน</strong><br/>ผู้มีหน้าที่ออกหนังสือรับรองการหักภาษี ณ ที่จ่าย ฝ่าฝืนไม่ปฏิบัติตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร ต้องรับโทษทางอาญาตามมาตรา 35 แห่งประมวลรัษฎากร
+                    </div>
+                    <div style="position:absolute;top:1110px;
+                                left:430px;
+                                border-radius: 10px;
+                                border: 1px solid black;
+                                text-align: center;
+                                padding-top: 5px;
+                                width: 530px;
+                                height: 150px;">
+                        <div>ขอรับรองว่าข้อความและตัวเลขดังกล่าวข้างต้นถูกต้องตรงกับความจริงทุกประการ</div>
+                        <div style="position:absolute;top:50px;width:100%;"><center>ลงชื่อ.........................................................ผู้จ่ายเงิน</center></div>
+                        <div style="position:absolute;top:72px;width:100%;"><center><p t-field="o.date_doc"/></center></div>
+                        <div style="position:absolute;top:35px;left:415px;
+                                    font-size: 10px;">ประทับตรา<br/>นิติบุคคล<br/>(ถ้ามี)</div>
+                    </div>
+
+                    <div class="oe_structure"/>-->
+                </div>
+            </t>
+        </template>
+
+
+        <!--<t t-call="web.basic_layout">-->
+        <!--t-lang="o.partner_id.lang"-->
+
+        <!-- 
+        <record id="pure_report_wht" model="ir.actions.report">
+            <field name="paperformat_id" ref="ac_account_thai.pure_paper_wht"/>
+        </record> -->
+
+
+
+
+        <template id="pure_report_wht_template">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="ac_account_thai.pure_report_wht_document" t-lang="doc.partner_id.lang"/>
+                </t>
+            </t>
+        </template>
+
+
+        <report string="Pure - With Holding Tax" id="pure_report_wht" model="account.payment" report_type="qweb-pdf" name="ac_account_thai.pure_report_wht_template" file="ac_account_thai.pure_report_wht_template" />
+
+
+
+
+    </data>
+</openerp>

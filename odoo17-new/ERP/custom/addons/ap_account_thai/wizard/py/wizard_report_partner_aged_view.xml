@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_report_partner_aged_form" model="ir.ui.view">
+            <field name="name">wizard.report.partner_aged</field>
+            <field name="model">wizard.report.partner_aged</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id"/>-->
+                        <newline/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="type_compute"/>
+                        <field name="date_compute"/>
+                        <field name="invoice_type"/>
+                        <field name="range"/>
+                        <field name="aging_type"/>
+                        <field name="output_type"/>
+                    </group>
+                    <group colspan="2">
+                        <field name="partner_ids" options="{'no_create': True}"/>
+                        <field name="category_ids" options="{'no_create': True}"/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <record id="actions_report_partner_aged" model="ir.actions.act_window">
+        <field name="name">Partner Aged Report</field>
+        <field name="res_model">wizard.report.partner_aged</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_report_partner_aged" parent="account.menu_finance_legal_statement" 
+        action="actions_report_partner_aged" sequence="18"/>
+
+
+    <report id="wizard_report_partner_aged"
+        string="Partner Aged Report"
+        model="wizard.report.partner_aged"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_partner_aged"
+        name="ac_account_thai.report_partner_aged"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_xlsx_partner_aged"
+        string="Partner Aged Report"
+        model="wizard.report.partner_aged"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_partner_aged"
+        file="Partner Aged Report"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+
+    <template id="report_partner_aged">
+    <t t-call="web.external_layout">
+    <!--<div class="article">-->
+        <!--<t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})" />-->
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="oe_structure"/>
+                <body>
+                    <div style="font-size: 13px;font-weight: bold;">
+                        <table style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th colspan="13">
+                                        <div class="text-center" style="font-size: 18px;font-weight: bold;">
+                                            <strong>Partner Aged Report</strong><br/>
+                                            <t t-if="data['date_compute']">
+                                                <strong> Compute Date </strong>
+                                                <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_compute'],'%Y-%m-%d'))"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="13">
+                                        <div class="text-left" style="font-size: 15px;font-weight: bold;">
+                                            <t t-if="data['branch_id']">
+                                                <strong>สาขา : </strong><strong t-esc="data['branch_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="4">
+                                        <div style="font-size: 15px;font-weight: bold; padding-bottom: 10px;">
+                                            <t t-if="data['date_from']">
+                                                <strong> Start Date </strong>
+                                                <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                            </t>
+                                            <t t-if="data['date_to']">
+                                                <strong> End Date </strong>
+                                                <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                    <th colspan="2">
+                                        <div style="font-size: 15px;font-weight: bold; padding-bottom: 10px;">
+                                            <strong>ประเภทคู่ค้า : </strong>
+                                            <t t-if="data['invoice_type'] == 'rec'">Receivable</t>
+                                            <t t-if="data['invoice_type'] == 'pay'">Payable</t>
+                                        </div>
+                                    </th>
+                                    <th colspan="4">
+                                        <div style="font-size: 15px;font-weight: bold; padding-bottom: 10px;">
+                                            <strong>ประเภทวันครบกำหนด : </strong>
+                                            <t t-if="data['type_compute'] == 'due'">Invoice Due Date</t>
+                                            <t t-if="data['type_compute'] == 'bill'">Bill Issue Due Date</t>
+                                        </div>
+                                    </th>
+                                    <th colspan="3">
+                                        <div style="font-size: 15px;font-weight: bold; padding-bottom: 10px;">
+                                            <strong>ประเภท : </strong>
+                                            <t t-if="data['aging_type'] == 'aging'">Invoice Aging</t>
+                                            <t t-if="data['aging_type'] == 'over'">Over Due</t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">วันที่</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:120px;">รายละเอียด</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">วันครบกำหนด</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">อายุหนี้<br/>(วัน)</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">เกินกำหนด<br/>(วัน)</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">จำนวนเงิน</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">ยังไม่ครบกำหนด</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">ยอดคงค้าง</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">
+                                        <t t-esc="data['range1']"/>
+                                    </th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">
+                                        <t t-esc="data['range2']"/>
+                                    </th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">
+                                        <t t-esc="data['range3']"/>
+                                    </th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">
+                                        <t t-esc="data['range4']"/>
+                                    </th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">
+                                        <t t-esc="data['range5']"/>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="lines" t-as="sub">
+                                    <t t-if="sub.get('count') > 0">
+                                    <tr>
+                                        <th colspan="3" style="padding: 5px; border-bottom:1px dotted">
+                                            <t t-if="sub.get('partner_id').ref">
+                                                <strong>[<t t-esc="sub.get('partner_id').ref"/>] </strong>
+                                            </t>
+                                            <strong><t t-esc="sub.get('partner_id').name"/></strong>
+                                        </th>
+                                        <th colspan="3" style="padding: 5px; border-bottom:1px dotted">
+                                            <strong>เครดิตเทอม : </strong>
+                                            <strong><t t-esc="sub.get('payment_term_id').name"/></strong>
+                                        </th>
+                                    </tr>
+                                    <tr t-foreach="sub.get('values')" t-as="line">
+                                        <td class="text-center" style="padding:5px; width:100px;">
+                                            <span t-if="line.get('date_invoice')" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.get('date_invoice'),'%Y-%m-%d'))"/>
+                                        </td>
+                                        <td class="text-left" style="padding:5px; width:120px;"><span t-esc="line.get('number')"/></td>
+                                        <td class="text-center" style="padding:5px; width:100px;">
+                                            <span t-if="line.get('date_tmp')" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.get('date_tmp'),'%Y-%m-%d'))"/>
+                                        </td>
+                                        <td class="text-center" style="padding:5px; width:100px;"><span t-esc="line.get('aged_now')"/></td>
+                                        <td class="text-center" style="padding:5px; width:100px;"><span t-esc="line.get('aged_over')"/></td>
+                                        <td class="text-right" style="padding:5px; width:100px;">
+                                            <t t-set="amount" t-value="line.get('residual')"/>
+                                            <t t-if="amount != 0" t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="padding:5px; width:100px;">
+                                            <t t-set="amount" t-value="line.get('down')"/>
+                                            <t t-if="0 >= line.get('aged_over') and line.get('date_tmp')" t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="padding:5px; width:100px;">
+                                            <t t-set="amount" t-value="line.get('over')"/>
+                                            <t t-if="line.get('aged_over') > 0 or not line.get('date_tmp')" t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="padding:5px; width:100px;">
+                                            <t t-set="amount" t-value="line.get('range1')"/>
+                                            <t t-if="line.get('column') == 1" t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="padding:5px; width:100px;">
+                                            <t t-set="amount" t-value="line.get('range2')"/>
+                                            <t t-if="line.get('column') == 2" t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="padding:5px; width:100px;">
+                                            <t t-set="amount" t-value="line.get('range3')"/>
+                                            <t t-if="line.get('column') == 3" t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="padding:5px; width:100px;">
+                                            <t t-set="amount" t-value="line.get('range4')"/>
+                                            <t t-if="line.get('column') == 4" t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="padding:5px; width:100px;">
+                                            <t t-set="amount" t-value="line.get('range5')"/>
+                                            <t t-if="line.get('column') == 5" t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th style="padding: 5px; border-top:1px solid; border-bottom:2px solid;"></th>
+                                        <th class="text-left" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;" colspan="2">
+                                            จำนวน  <t t-esc="sub.get('count')"/> รายการ
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;" colspan="2">ยอดรวม</th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-set="subtotal" t-value="sum(line.get('residual') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-set="subtotal" t-value="sum(line.get('down') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-set="subtotal" t-value="sum(line.get('over') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-set="subtotal" t-value="sum(line.get('range1') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-set="subtotal" t-value="sum(line.get('range2') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-set="subtotal" t-value="sum(line.get('range3') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-set="subtotal" t-value="sum(line.get('range4') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px;border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-set="subtotal" t-value="sum(line.get('range5') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                    </tr>
+                                    <tr><td><br/></td></tr>
+                                    </t>
+                                </t>
+                                <tr>
+                                    <td>
+                                        <br/>
+                                        <t t-set="total" t-value="0"/>
+                                        <t t-set="down" t-value="0"/>
+                                        <t t-set="over" t-value="0"/>
+                                        <t t-set="range1" t-value="0"/>
+                                        <t t-set="range2" t-value="0"/>
+                                        <t t-set="range3" t-value="0"/>
+                                        <t t-set="range4" t-value="0"/>
+                                        <t t-set="range5" t-value="0"/>
+                                    </td>
+                                </tr>
+                                <t t-foreach="lines" t-as="sub">
+                                    <t t-set="total" t-value="total + sum(line.get('residual') for line in sub.get('values'))"/>
+                                    <t t-set="down" t-value="down + sum(line.get('down') for line in sub.get('values'))"/>
+                                    <t t-set="over" t-value="over + sum(line.get('over') for line in sub.get('values'))"/>
+                                    <t t-set="range1" t-value="range1 + sum(line.get('range1') for line in sub.get('values'))"/>
+                                    <t t-set="range2" t-value="range2 + sum(line.get('range2') for line in sub.get('values'))"/>
+                                    <t t-set="range3" t-value="range3 + sum(line.get('range3') for line in sub.get('values'))"/>
+                                    <t t-set="range4" t-value="range4 + sum(line.get('range4') for line in sub.get('values'))"/>
+                                    <t t-set="range5" t-value="range5 + sum(line.get('range5') for line in sub.get('values'))"/>
+                                </t>
+                                    <tr>
+                                        <th style="padding: 5px; border-top:1px solid; border-bottom:2px solid;"></th>
+                                        <th class="text-left" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;" colspan="2">
+                                            จำนวน  <t t-esc="sum(o['count'] for o in lines)"/> รายการ
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;" colspan="2">ยอดรวมทั้งหมด</th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(down)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(over)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(range1)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(range2)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(range3)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(range4)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px;border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(range5)"/>
+                                        </th>
+                                    </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </body>
+            </div>
+            <!--</div>-->
+        </t>
+    </template>
+
+
+
+</odoo>
+

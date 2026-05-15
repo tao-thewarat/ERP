@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="by_account_view_account_payment_tree_inherited" model="ir.ui.view">
+        <field name="name">view.by.account.payment.tree.inherited</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="partner_bank_name" string="Company Bank"
+                    column_invisible="context.get('default_partner_type') != 'customer' or context.get('default_payment_type') != 'inbound'"
+                    optional="hide"/>
+                <field name="partner_bank_branch" string="Company Bank Branch"
+                    column_invisible="context.get('default_partner_type') != 'customer' or context.get('default_payment_type') != 'inbound'"
+                    optional="hide"/>
+                <field name="partner_bank_acc_number" string="Company Account Number"
+                    column_invisible="context.get('default_partner_type') != 'customer' or context.get('default_payment_type') != 'inbound'"
+                    optional="hide"/>
+                <field name="partner_bank_name" string="Vendor Bank"
+                    column_invisible="context.get('default_partner_type') != 'supplier' or context.get('default_payment_type') != 'outbound'"
+                    optional="hide"/>
+                <field name="partner_bank_branch" string="Vendor Bank Branch"
+                    column_invisible="context.get('default_partner_type') != 'supplier' or context.get('default_payment_type') != 'outbound'"
+                    optional="hide"/>
+                <field name="partner_bank_acc_number" string="Vendor Account Number"
+                    column_invisible="context.get('default_partner_type') != 'supplier' or context.get('default_payment_type') != 'outbound'"
+                    optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="payment_date" optional="hide"/>
+                <field name="je_remark" optional="hide"/>
+                <field name="payment_description" optional="hide"/>
+                <field name="create_uid" string="Create By" widget="many2one_avatar" optional="hide"/>
+                <field name="create_date" string="Create Date" optional="hide"/>
+                <field name="approved_by" widget="many2one_avatar" optional="hide"/>
+                <field name="approved_date" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='date']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="by_account_view_account_payment_form_inherited" model="ir.ui.view">
+        <field name="name">view.by.account.payment.form.inherited</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date']" position="before">
+                <field name="payment_date" readonly="state != 'draft'"/>
+            </xpath>
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="payment_description" readonly="state != 'draft'" />
+            </xpath>
+            <xpath expr="//group[@name='group2']" position="inside">
+                <field name="je_remark" readonly="state != 'draft'" />
+                <field name="create_uid" string="Create By" widget="many2one_avatar"/>
+                <field name="create_date" string="Create Date"/>
+                <field name="approved_by" widget="many2one_avatar" options="{'no_create': True}" />
+                <field name="approved_date" />
+            </xpath>
+            <xpath expr="//group[@id='wht_move']" position="replace">
+            </xpath>
+            <xpath expr="//notebook[@invisible='not tax_invoice_ids']" position="replace">
+            </xpath>
+            <xpath expr="//group[@name='main_group']" position="after">
+                <notebook>
+
+                    <page name="move_tab" string="Invoices">
+                        <!-- <field name="lines" nolabel="1" context="{'default_branch_id': branch_id , 'default_department_id': department_id, 'default_project_id': project_id}"> -->
+                        <field name="lines" nolabel="1" >
+                            <tree>
+                                <field name="invoice_id"/>
+                                <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                                <field name="currency_id" invisible = '1'/>
+                                <!-- <field name="branch_id" readonly="0" options="{'no_create': True}" />
+                                <field name="department_id" readonly="0" options="{'no_create': True}" />
+                                <field name="project_id" readonly="0" options="{'no_create': True}" /> -->
+                                <!-- <field name="account_analytic_id" options="{'no_create': True}" /> -->
+                                <field name="amount_untaxed" sum="Untaxed" />
+                                <field name="amount_total"/>
+                                <field name="amount_remain"/>
+                                <field name="amount" sum="Amount" />
+                            </tree>
+                        </field>
+                    </page>
+
+
+
+
+                    <page string="Payment Summary">
+                        <group col="6">
+                            <group colspan="4">
+                                <group string="Open Amount">
+                                    <field name="amount_inv"/>
+                                </group>
+                                <group col="4" string="Taxes">
+                                    <field name="amount_wht"/>
+                                    <field name="amount_wht_income"/>
+                                    <field name="amount_vat"/>
+                                    <field name="amount_vatsus"/>
+                                </group>
+                                <group>
+
+                                    <field name="amount_to_pay"/>
+                                </group>
+                            </group>
+                            <group colspan="2">
+                                <group string="Paid">
+                                    <field name="paid_cash"/>
+                                    <field name="paid_cheque"/>
+                                    <!-- <field name="paid_credit_card"/> -->
+                                    <field name="paid_transfer"/>
+                                    <field name="amount_fee"/>
+                                    <field name="paid_total"/>
+                                </group>
+                            </group>
+                        </group>
+                        <group string="Payment Difference" invisible="payment_difference == 0.0">
+                            <label for="payment_difference"/>
+                            <div>
+                                <field name="payment_difference" readonly="state != 'draft'"/>
+                                <!-- Odoo15 code commented out -->
+                                <!-- <field name="payment_difference_handling" widget="radio" nolabel="1" readonly="state != 'draft'"/> -->
+                            </div>
+                            <!-- Odoo15 code commented out -->
+                            <!-- <field name="writeoff_account_id" string="Post Difference In"
+                                    invisible="payment_difference_handling == 'open'"
+                                    readonly="state != 'draft'"/> -->
+                        </group>
+
+                    </page>
+                    <page string="Taxes">
+                        <group string="VAT">
+                            <field name="vat_lines" nolabel="1" colspan="8"
+                                readonly="state != 'draft'"
+                                context="{
+                                        'partner_id': partner_id,
+                                        'type_tax_use': partner_type == 'customer' and 'sale' or 'purchase',
+                                        'company_id': company_id,
+                                        'tree_view_ref': 'by_account.view_default_vat_line_tree',
+                                        'form_view_ref': 'by_account.view_default_vat_line_form'
+                                }"/>
+                            <div class="row mt16 o_settings_container">
+                                <div class="col-xs-12 col-md-6 o_setting_box">
+                                    <div class="o_setting_left_pane">
+                                        <field name="manual_vat"/>
+                                    </div>
+                                    <div class="o_setting_right_pane">
+                                        <label for="manual_vat" string="Manual VAT"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </group>
+                        <group string="WHT">
+                            <field name="wht_lines" nolabel="1" colspan="8"
+                                readonly="state != 'draft'"
+                                context="{
+                                        'partner_id': partner_id,
+                                        'type_tax_use': partner_type == 'customer' and 'sale' or 'purchase',
+                                        'company_id': company_id,
+                                        'tree_view_ref': 'by_account.view_default_wht_line_tree',
+                                        'form_view_ref': 'by_account.view_default_wht_line_form'
+                                }"/>
+                            <div class="row mt16 o_settings_container">
+                                <div class="col-xs-12 col-md-6 o_setting_box">
+                                    <div class="o_setting_left_pane">
+                                        <field name="manual_wht"/>
+                                    </div>
+                                    <div class="o_setting_right_pane">
+                                        <label for="manual_wht" string="Manual WHT"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </group>
+                       <button string='Compute Taxes' name="btn_compute_taxes" invisible="state != 'draft'" type="object" class="btn-primary"/>
+                    </page>
+                    <page string="Payment" name = 'payment'>
+
+                        <field name="pay_type" invisible ='1'/>
+                        <group string="Cash">
+                            <!-- context สามารถใส่ได้เหมือนเดิมถ้าต้องการ -->
+                                <!-- context="{
+                                'type':pay_type, 
+                                'amount':(amount_to_pay &lt; 0 and amount_to_pay * -1 or amount_to_pay) - paid_total,
+                                'company_id':company_id,
+                                'tree_view_ref':'by_account.view_default_cash_move_tree',
+                                'form_view_ref':'by_account.view_default_cash_move_form'}" -->
+
+                            <field name="cash_moves" nolabel="1"
+                                readonly="state != 'draft'"
+                                
+                                
+                                >
+                                <tree string="Cash" editable="bottom">
+                                    <field name="type"/>
+                                    <!-- <field name="fund_id"
+                                        invisible="parent.payment_type != 'outbound'"/> -->
+                                    <field name="amount"/>
+                                    <field name="account_id"
+                                        options="{'no_create': True}"
+                                        domain="[('company_id', '=', company_id), ('deprecated', '=', False)]"/>
+                                    <field name="company_id"/>
+                                </tree>
+                            </field>
+                        </group>
+                        <group string="Transfer">
+								<field name="bank_moves" nolabel="1" />
+                        </group>
+
+                        <!-- <group string="Cheques">
+								<field name="cheques" nolabel="1" context="{
+                                        'form_view_ref':'by_account.view_account_cheque_form',
+                                        'tree_view_ref':'by_account.view_account_cheque_tree',
+                                        
+                                        'partner_id':partner_id,
+                                        'amount':(amount_to_pay &lt; 0 and amount_to_pay * -1 or amount_to_pay) - paid_total,
+                                        'currency_rate':currency_rate,
+                                        'currency_id':currency_id,
+                                        'type': pay_type,
+                                        }" />
+                        </group>
+                        <group string="Credit Card">
+
+                        </group> -->
+                    </page>
+                    <page string="Other Info">
+                        <!--
+                        
+                            <group>
+                                <field name="employee_id" readonly="1"/>
+                                <field name="move_id" required="0"/>
+                                <field name="company_id"/>
+                            </group>
+
+                            <group string="Rate">
+                                <group>
+                                    <field name="amount_inv_thb"/>
+                                    <field name="amount_to_pay_thb"/>
+                                    <field name="amount_diff_currency" invisible="amount_diff_currency == 0"/>
+                                </group>
+                                <group>
+                                    <field name="currency_rate_invert"/>
+                                    <field name="currency_rate"/>
+                                    <field name="debit_exchange_rate_account_id"/>
+                                    <field name="credit_exchange_rate_account_id"/>
+                                </group>
+                                <group string="Petty Cash" invisible="partner_type == 'customer'">
+                                    <field name="fund_id"/>
+                                    <field name="pay_received"/>
+                                </group>
+                            </group>   
+                        
+                          -->
+                    </page>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    <page id="journal_tab" name="journal_tab" string="Journal Item">
+                        <field name="account_move_line_ids">
+                            <tree create="0" edit="0" string="Journal Items" default_order="sequence, id">
+                            <!-- Displayed fields -->
+                                <field name="account_id" />
+                                <field name="partner_id" />
+                                <field name="name" widget="section_and_note_text" optional="show"/>
+                                <field name="analytic_distribution" widget="analytic_distribution" groups="analytic.group_analytic_accounting" optional="show" />
+                                <field name="date_maturity" optional="hide" />
+                                <field name="amount_currency" groups="base.group_multi_currency" optional="hide"/>
+                                <field name="currency_id" options="{'no_create': True}" optional="hide" groups="base.group_multi_currency" />
+                                <field name="tax_ids" widget="autosave_many2many_tags" optional="hide" />
+                                <field name="debit" sum="Total Debit" />
+                                <field name="credit" sum="Total Credit" />
+                                <field name="company_currency_id" column_invisible="True"/>
+                                <field name="company_id" column_invisible="True"/>
+                                <field name="sequence" column_invisible="True"/>
+                                <field name="id" column_invisible="True"/>
+                                
+                            </tree>
+                        </field>
+                    </page>
+                    <page string="Payment To" name="payment_to_tab">
+                        <group id="payment_to_group">
+                            <group name="payment_to_left_col">
+                                <field name="vendor_id"
+                                    context="{'res_partner_search_mode': False, 'show_address': 0, 'show_vat': False, 'show_branch': False}"
+                                    options="{'no_create': True}"
+                                />
+                                <field name="payment_to" />
+                                <field name="address" />
+                                <field name="tax_id" />
+                                <field name="tax_branch" />
+                                <field name="email" />
+                            </group>
+                            <group name="payment_to_right_col">
+                                <field name="bank_name" widget="many2one" />
+                                <field name="bank_code" />
+                                <field name="branch_name" />
+                                <field name="branch_code" />
+                                <field name="bank_account_number" />
+                            </group>
+                        </group>
+                    </page>
+                    <page name="tax_invoice" string="Tax Invoice" invisible="not tax_invoice_ids">
+                        <field name="tax_invoice_ids">
+                            <tree create="0" delete="1" editable="bottom">
+                                <field column_invisible="1" name="to_clear_tax" />
+                                <field name="account_id" optional="hide" />
+                                <field name="partner_id" optional="hide" />
+                                <field name="tax_invoice_number" readonly="to_clear_tax == False" />
+                                <field name="tax_invoice_date" readonly="to_clear_tax == False" />
+                                <field name="report_late_mo" optional="show"
+                                    readonly="to_clear_tax == False" />
+                                <field name="report_date" optional="show" />
+                                <field name="tax_base_amount" />
+                                <field name="balance" sum="Total Tax" />
+                                <button icon="fa-files-o" invisible="to_clear_tax == False"
+                                    name="copy" string="Split" type="object" />
+                            </tree>
+                        </field>
+                    </page>
+                    <page string="Withholding Moves" name="wht_move_tab" invisible="not wht_move_ids or payment_type != 'outbound'">
+                        <group id="by_wht_move">
+                            <field colspan="2" invisible="payment_type != 'outbound'" name="wht_move_ids" nolabel="1">
+                                <tree create="0" delete="0" editable="bottom">
+                                    <field column_invisible="1" name="date" />
+                                    <field column_invisible="1" name="calendar_year" />
+                                    <field name="partner_id" readonly="1" />
+                                    <field name="wht_cert_income_type" />
+                                    <field name="wht_cert_income_desc" optional="show"
+                                        style="white-space: normal;" />
+                                    <field name="amount_income" />
+                                    <field name="amount_wht" />
+                                    <field name="is_pit" />
+                                </tree>
+                            </field>
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+
+            <button name="button_open_invoices" position="after">
+                <button name="button_open_ref_invoices" type="object" class="oe_stat_button" icon="fa-bars" invisible="reconciled_invoices_count != 0 or reconciled_bills_count != 0 or reference_invoice_count == 0">
+                    <div class="o_form_field o_stat_info">
+                        <span class="o_stat_text">
+                            <field name="reference_invoice_count"/>
+                            <field name="reference_invoices_type" invisible="1"/>
+                            <span invisible="reference_invoices_type != 'invoice'"> Invoice</span>
+                            <span invisible="reference_invoices_type != 'credit_note'"> Credit Note</span>
+                            <span invisible="reference_invoices_type != 'refund'"> Refund</span>
+                            <span invisible="reference_invoices_type != 'bill'"> Bill</span>
+                        </span>
+                    </div>
+                </button>
+            </button>
+            
+        </field>
+    </record>
+
+    <record id="view_account_payment_search_inherit" model="ir.ui.view">
+        <field name="name">account.payment.search.inherit</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='reconciled']" position="after">
+                <separator/>
+                <filter string="Withholding tax" name="withholding_tax" domain="[('wht_move_ids', '!=', False)]"/>
+                <filter string="To Create Withholding tax certs"
+                    name="to_create_withholding_tax_certs"
+                    domain="[('wht_move_ids', '!=', False), ('wht_cert_ids', '=', False), ('state', '=', 'posted')]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

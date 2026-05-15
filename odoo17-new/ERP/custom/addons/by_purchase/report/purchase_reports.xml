@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_report_xlsx_edi_purchase_order" model="ir.actions.report">
+            <field name="name">XLSX EDI Purchase Order</field>
+            <field name="model">purchase.order</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">by_purchase.report_xlsx_edi_purchase_order</field>
+            <field name="report_file">xlsx_edi_purchase_report</field>
+            <field name="print_report_name">
+                (object.state in ('draft', 'sent') and 'Request for Quotation - %s' % (object.name) or
+                'Purchase Order - %s' % (object.name))</field>
+            <field name="binding_model_id" ref="model_purchase_order"/>
+            <field name="binding_type">report</field>
+            <field name='groups_id' eval="[(4, ref('base.group_no_one'))]"/>
+        </record>
+    </data>
+</odoo>

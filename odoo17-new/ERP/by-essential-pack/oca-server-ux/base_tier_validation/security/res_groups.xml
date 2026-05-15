@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+
+        <record id="group_tier_approval" model="res.groups">
+            <field name="name">User Approver</field>
+        </record>
+
+    </data>
+
+
+</odoo>

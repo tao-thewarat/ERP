@@ -1,0 +1,149 @@
+
+<odoo>
+    <!-- New menus Advance and Expense under My Reports -->
+    <record id="action_my_hr_advance_sheet" model="ir.actions.act_window">
+        <field name="name">Advances</field>
+        <field name="res_model">hr.expense.sheet</field>
+        <field name="view_mode">tree,kanban,form,pivot,graph,activity</field>
+        <field name="search_view_id" ref="hr_expense.hr_expense_sheet_view_search"/>
+        <field name="domain">[('state', '!=', 'cancel'), ('is_advance', '=', True)]</field>
+        <field name="context">{'search_default_my_reports': 1, 'default_is_advance': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No advance report found. Let's create one!
+            </p>
+            <p>
+                Once you have created your advance, submit it to your manager who will validate it.
+            </p></field>
+    </record>
+    <record id="action_my_hr_expense_sheet" model="ir.actions.act_window">
+        <field name="name">Expenses</field>
+        <field name="res_model">hr.expense.sheet</field>
+        <field name="view_mode">tree,kanban,form,pivot,graph,activity</field>
+        <field name="search_view_id" ref="hr_expense.hr_expense_sheet_view_search"/>
+        <field name="domain">[('state', '!=', 'cancel'), ('is_advance', '=', False)]</field>
+        <field name="context">{'search_default_my_reports': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No expense report found. Let's create one!
+            </p>
+            <p>
+                Once you have created your expense, submit it to your manager who will validate it.
+            </p></field>
+    </record>
+    <menuitem action="action_my_hr_advance_sheet" id="menu_my_hr_advance_sheet" name="Advances" parent="hr_expense.menu_hr_expense_sheet_my_reports" sequence="1"/>
+    <menuitem action="action_my_hr_expense_sheet" id="menu_my_hr_expense_sheet" name="Expenses" parent="hr_expense.menu_hr_expense_sheet_my_reports" sequence="2"/>
+    <!-- End new menus -->
+    <record id="hr_expense_view_search" model="ir.ui.view">
+        <field name="name">hr.expense.view.search</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_search"/>
+        <field name="arch" type="xml">
+            <separator position="after">
+                <filter domain="[('is_advance', '=', True)]" name="is_advance" string="Advance"/>
+                <filter domain="[('is_advance', '=', False)]" name="is_expense" string="Expense"/>
+            </separator></field>
+    </record>
+    <record id="hr_expense_sheet_view_search" model="ir.ui.view">
+        <field name="name">hr.expense.sheet.view.search</field>
+        <field name="model">hr.expense.sheet</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_sheet_view_search"/>
+        <field name="arch" type="xml">
+            <separator position="after">
+                <filter domain="[('is_advance', '=', True)]" name="advance_expense" string="Advance"/>
+                <filter domain="[('is_advance', '=', True), ('clearing_residual', '>', 0.0)]" name="advance_expense_uncleared" string="Advance (not cleared)"/>
+                <filter domain="[('advance_sheet_id', '!=', False)]" name="advance_clearing" string="Clearing"/>
+            </separator></field>
+    </record>
+    <record id="action_hr_expense_sheet_advance_clearing" model="ir.actions.act_window">
+        <field name="name">Advance Clearing</field>
+        <field name="res_model">hr.expense.sheet</field>
+        <field name="view_mode">form</field>
+        <field name="search_view_id" ref="hr_expense_sheet_view_search"/>
+        <field name="domain">[('employee_id.user_id', '=', uid), ('state', '!=', 'cancel')]</field>
+        <field name="context">{'search_default_my_reports': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new expense report
+            </p>
+            <p>
+                Once you have created your expense, submit it to your manager who will
+                validate it.
+            </p></field>
+    </record>
+    <record id="hr_expense_view_form" model="ir.ui.view">
+        <field name="name">hr.expense.view.form</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="arch" type="xml">
+            <h1 position="after">
+                <field force_save="1" invisible="not context.get('default_is_advance')" name="is_advance" readonly="1"/>
+                <label for="is_advance" invisible="not context.get('default_is_advance')"/>
+            </h1>
+            <field name="product_id" position="attributes">
+                <attribute name="readonly">is_advance == True</attribute>
+                <attribute name="force_save">
+                    1</attribute></field>
+            <field name="product_id" position="after">
+                <field invisible="is_advance == False" name="clearing_product_id" placeholder="Optional clearing product is used during clear advance"/></field>
+            <field name="analytic_distribution" position="attributes">
+                <attribute name="invisible">is_advance != False</attribute></field></field>
+    </record>
+    <record id="view_hr_expense_sheet_tree" model="ir.ui.view">
+        <field name="name">hr.expense.sheet.tree</field>
+        <field name="model">hr.expense.sheet</field>
+        <field name="inherit_id" ref="hr_expense.view_hr_expense_sheet_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="advance_sheet_id" optional="show"/></field>
+            <field name="total_amount" position="after">
+                <field name="clearing_residual" optional="show"/></field></field>
+    </record>
+    <record id="view_hr_expense_sheet_form" model="ir.ui.view">
+        <field name="name">hr.expense.sheet.form</field>
+        <field name="model">hr.expense.sheet</field>
+        <field name="inherit_id" ref="hr_expense.view_hr_expense_sheet_form"/>
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <button class="oe_highlight" invisible="is_advance == False or state != 'done' or clearing_residual == 0.0" name="open_clear_advance" string="Clear Advance" type="object"/>
+                <button context="{'hr_return_advance': True}" groups="account.group_account_user" invisible="is_advance == False or state != 'done' or clearing_residual == 0.0" name="action_register_payment" string="Return Advance" type="object"/></field>
+            <h1 position="after">
+                <field force_save="1" invisible="is_advance == False" name="is_advance" readonly="1"/>
+                <label for="is_advance" invisible="is_advance == False"/>
+            </h1>
+            <xpath expr="/form/sheet/group/group" position="after">
+                <group>
+                    <field invisible="1" name="id"/>
+                    <field force_save="1" invisible="is_advance == True" name="advance_sheet_id" readonly="id != False and state not in ('draft', 'submit', 'approve')"/>
+                    <field invisible="is_advance == False" name="clearing_residual"/>
+                    <field invisible="advance_sheet_id == False" name="advance_sheet_residual"/>
+                </group>
+            </xpath>
+            <xpath expr="//field[@name='expense_line_ids']/tree/field[@name='name']" position="after">
+                <field invisible="1" name="employee_id"/>
+                <field invisible="1" name="payment_mode"/>
+                <field invisible="1" name="is_advance"/>
+                <field invisible="1" name="product_id"/>
+                <field invisible="1" name="product_uom_id"/>
+                <field invisible="1" name="product_uom_category_id"/>
+                <field column_invisible="parent.is_advance == False" name="clearing_product_id"/>
+                <field invisible="1" name="av_line_id"/>
+            </xpath>
+            <xpath expr="//field[@name='expense_line_ids']" position="attributes">
+                <attribute name="context">
+                    {'default_is_advance': is_advance, 'search_default_is_advance': is_advance, 'search_default_is_expense': not is_advance, 'form_view_ref' : 'hr_expense.hr_expense_view_form_without_header', 'default_company_id': company_id, 'default_employee_id': employee_id}</attribute>
+                <attribute name="readonly">id == False and advance_sheet_id != False</attribute>
+                <attribute name="force_save">
+                    True</attribute>
+            </xpath>
+            <xpath expr="//field[@name='expense_line_ids']/tree/field[@name='price_unit']" position="attributes">
+                <attribute name="force_save">
+                    True</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" icon="fa-file-text-o" invisible="is_advance == False" name="action_open_clearings" type="object">
+                    <field name="clearing_count" string="Clearings" widget="statinfo"/>
+                </button>
+            </xpath></field>
+    </record>
+</odoo>

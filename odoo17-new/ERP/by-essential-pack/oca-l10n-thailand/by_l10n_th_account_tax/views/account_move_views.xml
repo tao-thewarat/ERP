@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="name">account.move.form</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@id='wht_move']" position="attributes">
+                <attribute name="invisible">not (wht_move_ids and move_type not in ['out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt'])</attribute>
+            </xpath>
+            <xpath expr="//page[@id='wht_move']/field[@name='wht_move_ids']/tree/field[@name='calendar_year']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@id='wht_move']/field[@name='wht_move_ids']/tree/field[@name='date']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@id='wht_move']/field[@name='wht_move_ids']/tree/field[@name='partner_id']" position="after">
+                <field name="move_state" column_invisible="1" />
+            </xpath>
+            <xpath expr="//page[@id='wht_move']/field[@name='wht_move_ids']/tree/field[@name='partner_id']" position="attributes">
+                <attribute name="readonly">move_state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//page[@id='tax_invoice']/field[@name='tax_invoice_ids']/tree/field[@name='tax_invoice_number']" position="before">
+                <field name="print_partner_display_name" string="Taxpayer" readonly="1" />
+            </xpath>
+            <xpath expr="//page[@id='tax_invoice']/field[@name='tax_invoice_ids']/tree" position="inside">
+                <button name="action_open_tax_invoice" type="object" icon="fa-arrow-right" />
+            </xpath>
+            <xpath expr="//page/field[@name='invoice_line_ids']/tree/field[@name='wht_tax_id']"
+                position="replace">
+                <field
+                    name="wht_tax_id"
+                    optional="show"
+                    options="{'no_create': True}"
+                    domain="[
+                        ('tax_type', '=?', parent.invoice_filter_type_domain),
+                        '|', '|', '|',
+                        '&amp;',
+                        ('start_date', '=', False),
+                        ('end_date', '=', False),
+                        '&amp;',
+                        ('start_date', '&lt;=', time.strftime('%Y-%m-%d')),
+                        ('end_date', '&gt;=', time.strftime('%Y-%m-%d')),
+                        '&amp;',
+                        ('start_date', '&lt;=', time.strftime('%Y-%m-%d')),
+                        ('end_date', '=', False),
+                        '&amp;',
+                        ('start_date', '=', False),
+                        ('end_date', '&gt;=', time.strftime('%Y-%m-%d'))
+                    ]"
+                />
+            </xpath>
+            <xpath expr="//page/field[@name='invoice_line_ids']/form//field[@name='wht_tax_id']"
+                position="replace">
+                <field name="wht_tax_id" optional="hide" options="{'no_create': True}" />
+                <field
+                    name="wht_tax_id"
+                    optional="hide"
+                    options="{'no_create': True}"
+                    domain="[
+                        ('tax_type', '=?', parent.invoice_filter_type_domain),
+                        '|', '|', '|',
+                        '&amp;',
+                        ('start_date', '=', False),
+                        ('end_date', '=', False),
+                        '&amp;',
+                        ('start_date', '&lt;=', time.strftime('%Y-%m-%d')),
+                        ('end_date', '&gt;=', time.strftime('%Y-%m-%d')),
+                        '&amp;',
+                        ('start_date', '&lt;=', time.strftime('%Y-%m-%d')),
+                        ('end_date', '=', False),
+                        '&amp;',
+                        ('start_date', '=', False),
+                        ('end_date', '&gt;=', time.strftime('%Y-%m-%d'))
+                    ]"
+                />
+            </xpath>
+            <xpath expr="//page/field[@name='line_ids']/tree/field[@name='wht_tax_id']"
+                position="replace">
+                <field
+                    name="wht_tax_id"
+                    optional="hide"
+                    options="{'no_create': True}"
+                    domain="[
+                        ('tax_type', '=?', parent.invoice_filter_type_domain),
+                        '|', '|', '|',
+                        '&amp;',
+                        ('start_date', '=', False),
+                        ('end_date', '=', False),
+                        '&amp;',
+                        ('start_date', '&lt;=', time.strftime('%Y-%m-%d')),
+                        ('end_date', '&gt;=', time.strftime('%Y-%m-%d')),
+                        '&amp;',
+                        ('start_date', '&lt;=', time.strftime('%Y-%m-%d')),
+                        ('end_date', '=', False),
+                        '&amp;',
+                        ('start_date', '=', False),
+                        ('end_date', '&gt;=', time.strftime('%Y-%m-%d'))
+                    ]"
+                />
+            </xpath>
+            <xpath expr="//page/field[@name='line_ids']/form//field[@name='wht_tax_id']"
+                position="replace">
+                <field
+                    name="wht_tax_id"
+                    optional="hide"
+                    options="{'no_create': True}"
+                    domain="[
+                        ('tax_type', '=?', parent.invoice_filter_type_domain),
+                        '|', '|', '|',
+                        '&amp;',
+                        ('start_date', '=', False),
+                        ('end_date', '=', False),
+                        '&amp;',
+                        ('start_date', '&lt;=', time.strftime('%Y-%m-%d')),
+                        ('end_date', '&gt;=', time.strftime('%Y-%m-%d')),
+                        '&amp;',
+                        ('start_date', '&lt;=', time.strftime('%Y-%m-%d')),
+                        ('end_date', '=', False),
+                        '&amp;',
+                        ('start_date', '=', False),
+                        ('end_date', '&gt;=', time.strftime('%Y-%m-%d'))
+                    ]"
+                />
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

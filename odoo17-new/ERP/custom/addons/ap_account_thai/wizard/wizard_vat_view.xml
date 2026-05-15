@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_vat_form" model="ir.ui.view">
+            <field name="name">wizard.vat</field>
+            <field name="model">wizard.vat</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <field name="branch_id" options="{'no_create': True}" />
+                        <newline/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="tax_type"/>
+                        <field name="suspend_type" />
+                        <field name="tax_id" />
+                        <field name="target_move"/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <report
+        id="wizard_vat"
+        string="VAT Report"
+        model="wizard.vat"
+        report_type="qweb-pdf"
+        file="ac_account_thai.vat_report"
+        name="ac_account_thai.vat_report"
+        paperformat="ac_account_thai.paperformat_vat_report_landscape"
+    />
+
+    <record id="act_wizard_vat" model="ir.actions.act_window">
+        <field name="name">VAT Report</field>
+        <field name="res_model">wizard.vat</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_wizard_vat" parent="menu_report_tax" action="act_wizard_vat" sequence="15" active="False" />
+
+</odoo>
+<!-- vim: set fdm=marker: -->
+

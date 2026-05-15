@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Rename Invoicing to Accounting -->
+    <record id="account.menu_finance" model="ir.ui.menu">
+        <field name="name">Accounting</field>
+        <field name="web_icon">ss_enterprise_theme,static/description/icon.png</field>
+    </record>
+</odoo>

@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<odoo>
+    <record id="payment_cheque_void_reason_view" model="ir.ui.view">
+        <field name="name">Void Cheque Reason</field>
+        <field name="model">account.payment.cheque.void.reason.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Void Cheque Reason">
+                <p>Please enter the void cheque reason.</p>
+                <group>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="void_cheque" string="Confirm" type="object" class="oe_highlight" />
+                    <button string="Cancel" class="btn btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

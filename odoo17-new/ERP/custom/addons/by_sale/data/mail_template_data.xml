@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <data noupdate="1">
+    <function name="write" model="ir.model.data">
+      <function name="search" model="ir.model.data">
+          <value eval="[('name', '=', 'email_template_edi_sale'), ('module', '=', 'sale')]" />
+      </function>
+      <value eval="{'noupdate': False}" />
+    </function>
+    <record id="sale.email_template_edi_sale" model="mail.template">
+      <field name="report_template_ids" eval="False"/>
+      <field name="jasper_report_ids" eval="[(4, ref('by_sale.jasper_report_sale_quotation_form'))]" />
+    </record>
+    <function name="write" model="ir.model.data">
+      <function name="search" model="ir.model.data">
+          <value eval="[('name', '=', 'email_template_edi_sale'), ('module', '=', 'sale')]" />
+      </function>
+      <value eval="{'noupdate': True}" />
+    </function>
+
+    <function name="write" model="ir.model.data">
+      <function name="search" model="ir.model.data">
+          <value eval="[('name', '=', 'mail_template_sale_confirmation'), ('module', '=', 'sale')]" />
+      </function>
+      <value eval="{'noupdate': False}" />
+    </function>
+    <record id="sale.mail_template_sale_confirmation" model="mail.template">
+      <field name="report_template_ids" eval="False"/>
+      <field name="jasper_report_ids" eval="[(4, ref('by_sale.jasper_report_sale_order_form'))]" />
+    </record>
+    <function name="write" model="ir.model.data">
+      <function name="search" model="ir.model.data">
+          <value eval="[('name', '=', 'mail_template_sale_confirmation'), ('module', '=', 'sale')]" />
+      </function>
+      <value eval="{'noupdate': True}" />
+    </function>
+
+    <function name="write" model="ir.model.data">
+      <function name="search" model="ir.model.data">
+          <value eval="[('name', '=', 'mail_template_sale_payment_executed'), ('module', '=', 'sale')]" />
+      </function>
+      <value eval="{'noupdate': False}" />
+    </function>
+    <record id="sale.mail_template_sale_payment_executed" model="mail.template">
+      <field name="report_template_ids" eval="False"/>
+      <field name="jasper_report_ids" eval="[(4, ref('by_sale.jasper_report_sale_order_form'))]" />
+    </record>
+    <function name="write" model="ir.model.data">
+      <function name="search" model="ir.model.data">
+          <value eval="[('name', '=', 'mail_template_sale_payment_executed'), ('module', '=', 'sale')]" />
+      </function>
+      <value eval="{'noupdate': True}" />
+    </function>
+  </data>
+</odoo>

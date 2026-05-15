@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_wht_statement_form" model="ir.ui.view">
+            <field name="name">wizard.wht.statement</field>
+            <field name="model">wizard.wht.statement</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id" domain="['|',('parent_id','=',company_id),('id','=',company_id)]"/>-->
+                        <newline/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="target_move"/>
+                        <field name="tax_type"/>
+                        <field name="wht_type" attrs="{'invisible': [('tax_type','=','sale')] , 'required':  [('tax_type','=','purchase')]}"/>
+                        <field name="output"/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <report
+        id="wizard_wht_statement"
+        string="WHT Statement"
+        model="wizard.wht.statement"
+        report_type="qweb-pdf"
+        file="ac_account_thai.wht_statement_report"
+        name="ac_account_thai.wht_statement_report"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+    />
+
+    <report
+        id="wizard_wht_statement_xls"
+        string="WHT Statement XLS"
+        model="wizard.wht.statement"
+        report_type="xlsx"
+        file="ac_account_thai.wht_statement_report_xls"
+        name="ac_account_thai.wht_statement_report_xls"
+    />
+
+    <record id="act_wizard_wht_statement" model="ir.actions.act_window">
+        <field name="name">WHT Statement</field>
+        <field name="res_model">wizard.wht.statement</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_wizard_wht_statement" parent="menu_report_tax" action="act_wizard_wht_statement" sequence="5"/>
+
+</odoo>
+<!-- vim: set fdm=marker: -->
+

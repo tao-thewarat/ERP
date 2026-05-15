@@ -1,0 +1,40 @@
+<odoo>
+
+    <record id="purchase_change_history_wizard_form" model="ir.ui.view">
+        <field name="name">purchase.change.history.report.wizard.form</field>
+        <field name="model">purchase.change.history.report.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group name="criteria">
+                    <group>
+                        <field name="company_ids" widget="many2many_tags" options="{'no_open': True, 'no_create': True}" domain="[('active', '=', True)]"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="order_ids" widget="many2many_tags" options="{'no_open': True, 'no_create': True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="button_view" string="View Report" type="object" class="oe_highlight" />
+                    <button string="Cancel" class="oe_link" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="purchase_change_history_action" model="ir.actions.act_window">
+        <field name="name">Purchase Order Change History</field>
+        <field name="res_model">purchase.change.history.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="po_change_history_menu" 
+        name="Purchase Order Change History" 
+        parent="purchase.purchase_report_main" 
+        action="purchase_change_history_action"
+        sequence="100" 
+    />
+
+</odoo>

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_report_petty_cash_form" model="ir.ui.view">
+            <field name="name">wizard.report.petty_cash</field>
+            <field name="model">wizard.report.petty_cash</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id"/>-->
+                        <newline/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="fund_id"/>
+                        <field name="output_type"/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <record id="actions_report_petty_cash" model="ir.actions.act_window">
+        <field name="name">Petty Cash Report</field>
+        <field name="res_model">wizard.report.petty_cash</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_report_petty_cash" parent="account.menu_finance_general_report" 
+        action="actions_report_petty_cash" sequence="1"/>
+
+
+    <report id="wizard_report_petty_cash"
+        string="Petty Cash Report"
+        model="wizard.report.petty_cash"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_petty_cash"
+        name="ac_account_thai.report_petty_cash"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_xlsx_petty_cash"
+        string="Petty Cash Report"
+        model="wizard.report.petty_cash"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_petty_cash"
+        file="Petty Cash Report"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <template id="report_petty_cash">
+    <t t-call="web.external_layout">
+    <!--<div class="article">-->
+        <!--<t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})" />-->
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="oe_structure"/>
+                <body>
+                    <div style="font-size: 13px;font-weight: bold;">
+                        <table style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th colspan="8">
+                                        <div class="text-center">
+                                            <div style="font-size: 18px;font-weight: bold; padding-bottom: 10px;">
+                                                <strong>ใบแสดงรายละเอียดเงินสดย่อย</strong><br/>
+                                                <strong>วงเงินสดย่อย : </strong>
+                                                <strong t-esc="data['fund_id'][1]"/><br/>
+                                                <t t-if="data['date_from']">
+                                                    <strong> วันที่เริ่มต้น </strong>
+                                                    <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                                </t>
+                                                <t t-if="data['date_to']">
+                                                    <strong> วันที่สิ้นสุด </strong>
+                                                    <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="8">
+                                        <div class="text-left" style="font-size: 15px;font-weight: bold;">
+                                            <t t-if="data['branch_id']">
+                                                <strong>สาขา : </strong>
+                                                <strong t-esc="data['branch_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">เลขที่เอกสาร</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">วันที่</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">เวลา</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">รายชื่อพนักงาน</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">รายละเอียด</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">รับ</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">จ่าย</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">คงเหลือ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="lines" t-as="line">
+                                    <td class="text-left" style="border:1px solid black; padding: 5px;"><span t-esc="line.get('name')"/></td>
+                                    <td class="text-center" style="border:1px solid black; padding: 5px;">
+                                        <t t-if="line.get('date') != ''">
+                                            <span t-esc="time.strftime('%d/%m/%Y',time.strptime(line.get('date'),'%Y-%m-%d'))"/>
+                                        </t>
+                                    </td>
+                                    <td class="text-center" style="border:1px solid black; padding: 5px;">
+                                        <t t-if="line.get('date_time') != ''">
+                                            <span t-esc="time.strftime('%d/%m/%Y %H:%M:%S',time.strptime(line.get('date_time'),'%Y-%m-%d %H:%M:%S'))"/>
+                                        </t>
+                                    </td>
+                                    <td class="text-left" style="border:1px solid black; padding: 5px;"><span t-esc="line.get('employee_id')"/></td>
+                                    <td class="text-left" style="border:1px solid black; padding: 5px;"><span t-esc="line.get('desc')"/></td>
+
+                                    <td class="text-right" style="border:1px solid black; padding: 5px;">
+                                        <t t-set="amount" t-value="line.get('amount_in')"/>
+                                        <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    </td>
+                                    <td class="text-right" style="border:1px solid black; padding: 5px;">
+                                        <t t-set="amount" t-value="line.get('amount_out')"/>
+                                        <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    </td>
+                                    <td class="text-right" style="border:1px solid black; padding: 5px;">
+                                        <t t-set="amount" t-value="line.get('blance')"/>
+                                        <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-right" style="border:1px solid; padding: 5px;" colspan="5">รวม</th>
+                                    <th class="text-right" style="border:1px solid; padding: 5px; width:100px;">
+                                        <t t-set="subtotal" t-value="sum(line.get('amount_in') for line in lines)"/>
+                                        <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                    </th>
+                                    <th class="text-right" style="border:1px solid; padding: 5px; width:100px;">
+                                        <t t-set="subtotal" t-value="sum(line.get('amount_out') for line in lines)"/>
+                                        <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                    </th>
+                                    <th class="text-right" style="border:1px solid; padding: 5px; width:100px;">
+                                        <t t-set="begin" t-value="sum(line.get('begin') for line in lines)"/>
+                                        <t t-set="amount_in" t-value="sum(line.get('amount_in') for line in lines)"/>
+                                        <t t-set="amount_out" t-value="sum(line.get('amount_out') for line in lines)"/>
+                                        <t t-set="blance" t-value="begin + (amount_in - amount_out)"/>
+                                        <t t-esc="'{0:,.2f}'.format(blance)"/>
+                                    </th>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </body>
+            </div>
+            <!--</div>-->
+        </t>
+    </template>
+
+
+
+</odoo>
+

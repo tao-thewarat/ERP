@@ -1,0 +1,83 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN""http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta name="generator" content="Fixed tree width one2many"/>
+    <title>Advanced List View and Form View</title>
+
+</head>
+<body>
+    <div class="oe_styling_v8">
+        <div class="oe_styling_v8">
+            <section class="oe_container" style="font-family:'Roboto'">
+                <h1 class="oe_slogan" style="font-weight:bold; text-align:center; font-size:40px">ULTIMATE ODOO VIEWS</h1>
+                <p style="font-size:16px; text-align:justify">Adds powerful new functionality to the default Odoo views. First of all, you can do a SplitView which means you can view side by side between List/Kanban View with the Form View. Adds powerful yet non intrusive in term of UI/UX of Search Filter on the ListView because the search function reside on column header and column cell. You can freeze column from left or right of ListView. Adds Auto-Save functionality to the Form View</p>
+                <p style="font-size:16px; text-align:justify">For developer, we expose the configuration that can easily be added in the XML files such as for setting Split View, freezing columns in Tree View, setting auto save in Form View, setting default column width in Tree View and make a grouping header in List View. More Info on the bottom of the page.</p>
+            </section>
+
+            <section class="oe_container" style="font-family:'Roboto'">
+                <div class="bg-light" style="border-radius:5px; padding:20px 15px">
+                    <h2 class="text-center mb16" style="font-size:28px"><div class="bg-dark" style="padding:10px 15px; border-radius:10px; color:#FFFFFF; display:inline-block">SPLIT VIEW</div></h2>
+                    <div class="mt16 mb16 bg-white" style="border-radius:15px; padding:20px">
+                        <ul style="font-size:16px">
+                            <li>The add-on introduces a split-screen interface, allowing users to simultaneously view a list of items and the detailed information of a selected item.</li>
+                            <li>Users can efficiently navigate between the list view and detail form view to manage and interact with data.</li>
+                            <li>Split screen works on List / Kanban View with the detailed information of Form View</li>
+                            <li>To activate it, there is a toggle button on the right of the view type selection</li>
+                            <li>The state of the toggle button SplitView is saved in the browser cache and will auto applied even if browser restarted</li>
+                        </ul>
+                    </div>
+
+                    <h2 class="text-center mb16" style="font-size:28px"><div class="bg-dark" style="padding:10px 15px; border-radius:10px; color:#FFFFFF; display:inline-block">SEARCH FILTER</div></h2>
+                    <div class="mt16 mb16 bg-white" style="border-radius:15px; padding:20px">
+                        <ul style="font-size:16px">
+                            <li>The add-on introduces a filter/search functionality that shown on each column header and on each column cell of ListView for better UX</li>
+                            <li>The filter options operator adapted automatically based on data type (string, numbers, date and relational data)</li>
+                            <li>To activate it, hover the column header to reveal to options button and click it to show the filter menu.</li>
+                            <li>You can also hover on the column cell to do quick filter based on the data shown in the column cell</li>
+                        </ul>
+                    </div>
+
+                    <h2 class="text-center mb16" style="font-size:28px"><div class="bg-dark" style="padding:10px 15px; border-radius:10px; color:#FFFFFF; display:inline-block">FREEZE COLUMN</div></h2>
+                    <div class="mt16 mb16 bg-white" style="border-radius:15px; padding:20px">
+                        <ul style="font-size:16px">
+                            <li>The add-on introduces a fixed and freeze column functionality Listview</li>
+                            <li>You can define the fixed and freeze column from the left side of the Listview or from the right side of the Listview</li>
+                            <li>To activate it, hover the column header to reveal to options button and click it to show the freeze menu.</li>
+                            <li>The state of freeze column is saved in the browser cache and will auto applied each time you view the ListView</li>
+                        </ul>
+                    </div>
+
+                    <h2 class="text-center mb16" style="font-size:28px"><div class="bg-dark" style="padding:10px 15px; border-radius:10px; color:#FFFFFF; display:inline-block">AUTO SAVE FORM VIEW</div></h2>
+                    <div class="mt16 mb16 bg-white" style="border-radius:15px; padding:20px">
+                        <ul style="font-size:16px">
+                            <li>The add-on introduces auto save functionality of Form View based on interval (default 30 seconds)</li>
+                            <li>To activate/deactivate it. Go to any Form View and click the action dropdown and toggle the auto save setting</li>
+                            <li>The state of auto save form is saved in the browser cache and will auto applied each time you view the Form View</li>
+                        </ul>
+                    </div>
+
+                    <h2 class="text-center mb16" style="font-size:28px"><div class="bg-dark" style="padding:10px 15px; border-radius:10px; color:#FFFFFF; display:inline-block">DEVELOPER FRIENDLY</div></h2>
+                    <div class="mt16 mb16 bg-white" style="border-radius:15px; padding:20px">
+                        <div>
+                            <h4>You can set split view in the XML Form view using attribute split_view="true"</h4>
+                        </div>
+                        <div class="mt-4">
+                            <h4>You can set freeze column on the treeview in the XML using attribute options="{'freeze': left}"</h4>
+                        </div>
+                        <div  class="mt-4">
+                            <h4>You can set default width of the column on the treeview in the XML using attribute ex width="100px"</h4>
+                        </div>
+                        <div  class="mt-4">
+                            <h4>You can set auto save form in the XML FormView using attribute auto_save="true" and auto_save_interval="20" for 20 seconds</h4>
+                        </div>
+                        <div  class="mt-4">
+                            <h4>You can add additional header in the Tree View / List View to group several header columns (Grouping Header) using attribute ex options="{'groupHeader': 'Contact Information'}"</h4>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</body>
+</html>

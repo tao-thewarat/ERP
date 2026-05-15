@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>DatetimeFilter App Description</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                margin: 20px;
+            }
+
+            h1 {
+                color: #333;
+            }
+
+            .description {
+                margin-top: 20px;
+            }
+
+            .steps {
+                margin-top: 20px;
+            }
+
+            .steps ol {
+                margin-left: 20px;
+            }
+
+            .highlight {
+                color: #0066cc;
+                font-weight: bold;
+            }
+
+            .note {
+                background-color: #f9f9f9;
+                border-left: 5px solid #ffcc00;
+                padding: 10px;
+                margin-top: 20px;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>DatetimeFilter App for Odoo</h1>
+
+        <div class="description">
+            <p>
+                The <strong>DatetimeFilter</strong> app for Odoo allows you to filter records based
+                on a selected date range. This feature adds a <strong>datetime panel</strong> to the
+                control panel, where you can easily pick a date range and filter records that fall
+                within that range. This tool is particularly useful for managing records with
+                datetime fields and improving data accessibility within Odoo.
+            </p>
+        </div>
+
+        <div class="steps">
+            <h2>How the DatetimeFilter Works:</h2>
+            <ol>
+                <li>
+                    <strong>Datetime Panel in the Control Panel:</strong> A datetime filter panel
+                    will appear in your Odoo control panel. This panel allows you to select a start
+                    and end date, specifying the date range you want to filter records by.
+                </li>
+                <li>
+                    <strong>Select Date Range:</strong> Use the panel to choose a date range. Once
+                    you select the start and end dates, the app will filter the records and display
+                    only those that fall within the specified range.
+                </li>
+                <li>
+                    <strong>Apply Filter to Records:</strong> After selecting the date range, the
+                    app will automatically filter all relevant records that match the datetime
+                    criteria. This helps you to narrow down your results and focus on the records
+                    you need.
+                </li>
+                <img src="datetime_picker.png" class="oe_picture oe_screenshot" />
+            </ol>
+        </div>
+
+        <div class="optional-settings">
+            <h2>Optional Context Action Settings:</h2>
+            <p>
+                In context actions, you can add the following code to customize the datetime filter:
+            </p>
+            <pre>
+            <field name="context">{default_dt_field: 'sign_date', search_by_field_date: ['sign_date', 'start_date', 'end_date']}</field>
+        </pre>
+            <ul>
+                <li>
+                    <strong>default_dt_field:</strong> This is the default datetime field to filter
+                    by (e.g., <code>'sign_date'</code>).
+                </li>
+                <li>
+                    <strong>search_by_field_date:</strong> This is an optional list of datetime
+                    fields you want to use for filtering (e.g.,
+                    <code>['sign_date', 'start_date', 'end_date']</code>). If not specified, all
+                    datetime fields will be available for filtering.
+                </li>
+            </ul>
+            <p>
+                By configuring these settings, you can fine-tune how the datetime filter applies to
+                your records, ensuring it works seamlessly with your data structure.
+            </p>
+        </div>
+
+        <div class="note">
+            <p>
+                <strong>Note:</strong> Make sure the selected datetime fields are properly
+                configured in your models for the filter to work correctly. If no datetime fields
+                are provided, the filter will apply to all datetime fields available in the records.
+            </p>
+        </div>
+    </body>
+</html>

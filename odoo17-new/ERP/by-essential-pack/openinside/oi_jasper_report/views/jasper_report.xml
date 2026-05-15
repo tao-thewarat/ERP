@@ -1,0 +1,65 @@
+<odoo>
+    <record id="ir_actions_server_view_jasper_form"  model="ir.ui.view">
+        <field name="name">ir.actions.server.view.form.inherit.sms</field>
+        <field name="model">ir.actions.server</field>
+        <field name="inherit_id" ref="base.view_server_action_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='link_field_id']" position="after">
+                 <field name='menu_active'/>
+            </xpath>
+        </field>
+    </record>
+
+	
+	<record id="view_jasper_report_form" model="ir.ui.view">
+		<field name="name">jasper.report.form</field>
+		<field name="model">jasper.report</field>
+		<field name="arch" type="xml">
+			<form>
+				<header>
+					<button name="action_create_action" string="Create Action" type="object" class="btn btn-primary" invisible="action_id"/>
+				</header>
+				<sheet>
+					<div class="oe_button_box" name="button_box">
+					
+					</div>
+					<widget name="web_ribbon" text="Archived" bg_color="bg-danger" invisible="active"/>
+					<group>
+						<group>
+							<field name="name"/>
+							<field name="filename_prefix"/>
+							<field name="report_path"/>
+							<field name="model_id" options="{'no_create' : 1}"/>
+							<field name="multi"/>
+							<field name="format_selection"/>
+							<field name="preview" invisible="format not in ['pdf']"/>
+						</group>
+						<group>
+							<field name="active"/>
+							<field name="format"/>
+							<field name="ignore_pagination"/>
+							<field name="one_page_per_sheet" invisible="format not in ['xls', 'xlsx']"/>
+							<field name="action_id"/>
+						</group>						
+					</group>
+				</sheet>
+			</form>
+		</field>
+	</record>
+	
+	<record id="view_jasper_report_tree" model="ir.ui.view">
+		<field name="name">jasper.report.tree</field>
+		<field name="model">jasper.report</field>
+		<field name="arch" type="xml">
+			<tree>
+				<field name="name"/>
+				<field name="filename_prefix"/>
+				<field name="report_path"/>
+				<field name="model_id"/>
+				<field name="action_id"/>
+			</tree>
+		</field>
+	</record>	
+		
+	
+</odoo>

@@ -1,0 +1,11 @@
+<odoo>
+  <record id="action_report_account_payment_wht_move_partner_xlsx" model="ir.actions.report">
+    <field name="name">Account Payment Withholding Move Partner XLSX</field>
+    <field name="model">account.payment</field>
+    <field name="report_type">xlsx</field>
+    <field name="report_name">by_l10n_th_account_tax.payment_wht_move_partner_xlsx</field>
+    <field name="report_file">by_l10n_th_account_tax.payment_wht_move_partner_xlsx</field>
+    <field name="binding_type">report</field>
+    <field name="attachment_use" eval="False"/>
+  </record>
+</odoo>

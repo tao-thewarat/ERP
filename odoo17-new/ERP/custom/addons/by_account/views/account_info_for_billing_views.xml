@@ -1,0 +1,53 @@
+<odoo>
+    <data>
+        <record id="view_info_for_billing_form" model="ir.ui.view">
+            <field name="name">account.info.for.billing.form</field>
+            <field name="model">account.info.for.billing</field>
+            <field name="arch" type="xml">
+                <form string="Info for Billing">
+                    <sheet>
+                        <group>
+                            <group id="left_group">
+                                <field name="name"/>
+                                <field
+                                    name="details"
+                                    placeholder="Enter details (up to 6 lines)"
+                                    widget="text"
+                                />
+                            </group>
+                            <group id="right_group">
+                                <field name="active" widget="boolean_toggle"/>
+                                <field name="company_id" options="{'no_create': True}"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_info_for_billing_tree" model="ir.ui.view">
+            <field name="name">account.info.for.billing.tree</field>
+            <field name="model">account.info.for.billing</field>
+            <field name="arch" type="xml">
+                <tree string="Info for Billing">
+                    <field name="name"/>
+                    <field name="company_id"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_info_for_billing" model="ir.actions.act_window">
+            <field name="name">Info for Billing</field>
+            <field name="res_model">account.info.for.billing</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem
+            id="menu_info_for_billing"
+            name="Info for Billing"
+            parent="base.menu_users"
+            action="action_info_for_billing"
+        />
+    </data>
+</odoo>

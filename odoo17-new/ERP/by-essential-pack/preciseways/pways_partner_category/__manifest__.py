@@ -1,0 +1,26 @@
+# -*- coding: utf-8 -*-
+{
+    'name': 'Partner Category',
+    'description': """When you select any catergory in customers or sales or purchases and invoices. In tree view records will be grouped in the based of selected partner category""",
+    'summary': """When you select any catergory in customer or sales or purchases and invoices.  In tree view records will be grouped in the based of selected partner category""",
+    'version': '16.0.0',
+    'category': 'Sales',
+    'author':"Preciseways",
+    'website':"https://preciseways.com",
+    'depends': ['sale', 'sale_management', 'purchase', 'stock'],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/res_partner_category_view.xml',
+        'views/res_partner_view.xml',
+        'views/account_move_view.xml',
+        'views/sale_order_view.xml',
+        'views/purchase_order_view.xml',
+        'views/stock_picking_view.xml',
+    ],
+    'application': True,
+    'installable': True,
+    'price': 15.0,
+    'currency': 'EUR',
+    'images':['static/description/banner.png'],
+    'license': 'OPL-1', 
+}

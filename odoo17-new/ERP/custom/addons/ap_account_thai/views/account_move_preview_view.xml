@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_move_preview_lines_tree" model="ir.ui.view">
+        <field name="name">account.move.preview.lines.tree</field>
+        <field name="model">account.move.preview.lines</field>
+        <field name="arch" type="xml">
+                    <tree>
+
+                    
+                        <field name="code"/>
+                        <field name="account_id"/>
+                        <field name="journal_id" optional="hide" />
+                        <field name="partner_id" optional="hide" />
+                        <field name="name" column_invisible="True"/>
+                        <field name="amount_currency" column_invisible="True"/>
+                        <field name="company_currency_id" column_invisible="True"/>
+                        <field name="company_id" column_invisible="True"/>
+                        <field name="currency_id"/>
+                        <field name="debit" sum="Total Debit"/>
+                        <field name="credit" sum="Total Credit"/>
+                    </tree>
+        </field>
+    </record>
+
+    <record id="view_account_move_preview_lines_form" model="ir.ui.view">
+        <field name="name">account.move.preview.form</field>
+        <field name="model">account.move.preview</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="line_ids" >
+                    <tree>
+                        <field name="code"/>
+                        <field name="account_id"/>
+                        <field name="journal_id" optional="hide" />
+                        <field name="partner_id" optional="hide" />
+                        <field name="name" column_invisible="True"/>
+                        <field name="amount_currency" column_invisible="True"/>
+                        <field name="company_currency_id" column_invisible="True"/>
+                        <field name="company_id" column_invisible="True"/>
+                        <field name="currency_id"/>
+                        <field name="debit" sum="Total Debit"/>
+                        <field name="credit" sum="Total Credit"/>
+                    </tree>
+                </field>
+                    <footer>
+                        <button string="Close" class="btn btn-secondary" special="cancel" data-hotkey="q"/>
+                    </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_account_preview_line" model="ir.actions.act_window">
+        <field name="name">Account Preview Lines</field>
+        <field name="res_model">account.move.preview</field>
+        <field name="view_mode">form</field>
+    </record>
+
+<!--
+    <act_window id="act_create_asset"
+                name="Preview Journal"
+                src_model="account.invoice"
+                res_model="account.move.preview.lines"
+                view_type="form"
+                view_mode="tree"
+                target="new"
+                context="{'action_id':active_id}"
+                domain ="[('invoice_id', '=', active_id)]"/>
+-->
+    <!--<menuitem id="menu_account_advance_clear" parent="menu_advance" sequence="30" action="action_account_preview"/>-->
+
+</odoo>

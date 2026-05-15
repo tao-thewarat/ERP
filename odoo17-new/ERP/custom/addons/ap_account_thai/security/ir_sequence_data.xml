@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+    <!-- account.advance
+        wht.purchase
+        advance.clearing
+        bank.income
+        bank.charge
+        bank.transfer.in
+        bank.transfer.out
+        bank.transfer
+
+        vendor.bill.issue
+        customer.bill.issue
+        cheque.honor.received
+        cheque.honor.payment
+        cheque.sale.received
+        account.cheque.transfer
+
+        credit card.honor.received
+        credit card.honor.payment
+
+        out_invoice
+        customer.invoices
+        in_invoice
+        vendor.bill
+        out_refund
+        customer.credit.note
+        in_refund
+        vendor.credit.note
+        out_charge
+        customer.debit.note
+        vendor.debit.note
+        out_deposit
+        customer.deposit
+        in_deposit
+        vendor.deposit
+        out_cash
+        cash.sales
+        in_cash
+
+
+        cn.tax.invoice
+        tax.invoice
+
+        account.payment.transfer
+        customer.receipt
+        account.payment.customer.refund
+        account.payment.supplier.refund
+        vendor.payment
+        petty.cash.payment
+        petty.cash.received
+
+        cash.vendor -->
+
+
+        <record id="seq_vendor_payment" model="ir.sequence">
+            <field name="name">vendor.payment</field>
+            <field name="code">vendor.payment</field>
+            <field name="prefix">vendor/payment/%(year)s%(month)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+
+        <record id="seq_account_adv" model="ir.sequence">
+            <field name="name">Account Advance</field>
+            <field name="code">account.advance</field>
+            <field name="prefix">ADV/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_wht_purchase" model="ir.sequence">
+            <field name="name">WHT Purchase</field>
+            <field name="code">wht.purchase</field>
+            <field name="prefix">WHT.P/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_advance_clearing" model="ir.sequence">
+            <field name="name">advance.clearing</field>
+            <field name="code">advance.clearing</field>
+            <field name="prefix">ADV.C/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_bank_income" model="ir.sequence">
+            <field name="name">bank.income</field>
+            <field name="code">bank.income</field>
+            <field name="prefix">BNK-I/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_bank_charge" model="ir.sequence">
+            <field name="name">bank.charge</field>
+            <field name="code">bank.charge</field>
+            <field name="prefix">BNK-CHG/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_bank_transfer_in" model="ir.sequence">
+            <field name="name">bank.transfer.in</field>
+            <field name="code">bank.transfer.in</field>
+            <field name="prefix">TRN-IN/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_bank_transfer_out" model="ir.sequence">
+            <field name="name">bank.transfer.out</field>
+            <field name="code">bank.transfer.out</field>
+            <field name="prefix">TRN-OUT/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_bank_transfer" model="ir.sequence">
+            <field name="name">bank.transfer</field>
+            <field name="code">bank.transfer</field>
+            <field name="prefix">BTRN/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_vendor_bill_issue" model="ir.sequence">
+            <field name="name">vendor.bill.issue</field>
+            <field name="code">vendor.bill.issue</field>
+            <field name="prefix">VBILLING/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_customer_bill_issue" model="ir.sequence">
+            <field name="name">customer.bill.issue</field>
+            <field name="code">customer.bill.issue</field>
+            <field name="prefix">SBILLING/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_cheque_honor_received" model="ir.sequence">
+            <field name="name">cheque.honor.received</field>
+            <field name="code">cheque.honor.received</field>
+            <field name="prefix">CQH-I/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_cheque_honor_payment" model="ir.sequence">
+            <field name="name">cheque.honor.payment</field>
+            <field name="code">cheque.honor.payment</field>
+            <field name="prefix">CQH-O/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_cheque_sale_received" model="ir.sequence">
+            <field name="name">cheque.honor.payment</field>
+            <field name="code">cheque.honor.payment</field>
+            <field name="prefix">CQS-I/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_cheque_transfer" model="ir.sequence">
+            <field name="name">account.cheque.transfer</field>
+            <field name="code">account.cheque.transfer</field>
+            <field name="prefix">CQ-TRN/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_cheque_transfer" model="ir.sequence">
+            <field name="name">account.cheque.transfer</field>
+            <field name="code">account.cheque.transfer</field>
+            <field name="prefix">CQ-TRN/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_credit_card_honor_received" model="ir.sequence">
+            <field name="name">credit card.honor.received</field>
+            <field name="code">credit card.honor.received</field>
+            <field name="prefix">CREDIT-I/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_credit_card_honor_payment" model="ir.sequence">
+            <field name="name">credit card.honor.payment</field>
+            <field name="code">credit card.honor.payment</field>
+            <field name="prefix">CREDIT-O/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_out_invoice" model="ir.sequence">
+            <field name="name">out_invoice</field>
+            <field name="code">out_invoice</field>
+            <field name="prefix">SO-IV/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_in_invoice" model="ir.sequence">
+            <field name="name">in_invoice</field>
+            <field name="code">in_invoice</field>
+            <field name="prefix">PO-IV/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_out_refund" model="ir.sequence">
+            <field name="name">out_refund</field>
+            <field name="code">out_refund</field>
+            <field name="prefix">out_refund/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_customer_credit_note" model="ir.sequence">
+            <field name="name">customer.credit.note</field>
+            <field name="code">customer.credit.note</field>
+            <field name="prefix">CRN/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_vendor_credit_note" model="ir.sequence">
+            <field name="name">vendor.credit.note</field>
+            <field name="code">vendor.credit.note</field>
+            <field name="prefix">DRN/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+        <record id="seq_in_refund" model="ir.sequence">
+            <field name="name">in_refund</field>
+            <field name="code">in_refund</field>
+            <field name="prefix">in_refund/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+        <record id="seq_out_charge" model="ir.sequence">
+            <field name="name">out_charge</field>
+            <field name="code">out_charge</field>
+            <field name="prefix">out_charge/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+
+        <record id="seq_customer_debit_note" model="ir.sequence">
+            <field name="name">customer.debit.note</field>
+            <field name="code">customer.debit.note</field>
+            <field name="prefix">DBNOTE/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_vendor_debit_note" model="ir.sequence">
+            <field name="name">vendor.debit.note</field>
+            <field name="code">vendor.debit.note</field>
+            <field name="prefix">DBNOTE-VND/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_out_deposit" model="ir.sequence">
+            <field name="name">out_deposit</field>
+            <field name="code">out_deposit</field>
+            <field name="prefix">out/deposit/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_customer_deposit" model="ir.sequence">
+            <field name="name">customer.deposit</field>
+            <field name="code">customer.deposit</field>
+            <field name="prefix">customer/deposit/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_vendor_deposit" model="ir.sequence">
+            <field name="name">vendor.deposit</field>
+            <field name="code">vendor.deposit</field>
+            <field name="prefix">vendor/deposit/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_out_cash" model="ir.sequence">
+            <field name="name">out_cash</field>
+            <field name="code">out_cash</field>
+            <field name="prefix">out/cash/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_cash_sales" model="ir.sequence">
+            <field name="name">cash.sales</field>
+            <field name="code">cash.sales</field>
+            <field name="prefix">cash/sales/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_in_sales" model="ir.sequence">
+            <field name="name">in_cash</field>
+            <field name="code">in_cash</field>
+            <field name="prefix">in/sales/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_cn_tax_invoice" model="ir.sequence">
+            <field name="name">stock.picking</field>
+            <field name="code">cn.tax.invoice</field>
+            <field name="prefix">cn/tax/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+        <record id="seq_tax_invoice" model="ir.sequence">
+            <field name="name">tax.invoice</field>
+            <field name="code">tax.invoice</field>
+            <field name="prefix">tax/iv/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_account_payment_transfer" model="ir.sequence">
+            <field name="name">account.payment.transfer</field>
+            <field name="code">account.payment.transfer</field>
+            <field name="prefix">payment/transfer/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_petty_cash_payment" model="ir.sequence">
+            <field name="name">petty.cash.payment</field>
+            <field name="code">petty.cash.payment</field>
+            <field name="prefix">petty/payment/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+        <record id="seq_petty_cash_received" model="ir.sequence">
+            <field name="name">petty.cash.received</field>
+            <field name="code">petty.cash.received</field>
+            <field name="prefix">petty/received/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+
+
+        <record id="seq_cash_vendor" model="ir.sequence">
+            <field name="name">cash.vendor</field>
+            <field name="code">cash.vendor</field>
+            <field name="prefix">cash/vendor/%(year)s</field>
+            <field name="padding">5</field>
+            <!-- <field name="company_id" eval="False"/> -->
+        </record>
+
+
+        <!-- Sequences for ชำระซื้อเงินสด -->
+        <record id="seq_payment_cash" model="ir.sequence">
+            <field name="name">Cash Vendor</field>
+            <field name="code">cash.vendor</field>
+            <field name="prefix">CSH/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Sequences for ใบแจ้งหนี้ซื้อ -->
+        <record id="seq_vendor_bill" model="ir.sequence">
+            <field name="name">Vendor Bill</field>
+            <field name="code">vendor.bill</field>
+            <field name="prefix">VB/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Sequences for ภาษีซื้อ -->
+        <record id="seq_wht_bill_purchase" model="ir.sequence">
+            <field name="name">WHT Purchase</field>
+            <field name="code">wht.purchase</field>
+            <field name="prefix">TAX/IN/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <!-- Sequences for ใบแจ้งหนี้ขาย -->
+        <record id="seq_customer_invoices_bill" model="ir.sequence">
+            <field name="name">customer.invoices</field>
+            <field name="code">customer.invoices</field>
+            <field name="prefix">IV/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Sequences for ใบชำระเงินขาย -->
+        <record id="seq_customer_receipt_bill" model="ir.sequence">
+            <field name="name">customer.receipt</field>
+            <field name="code">customer.receipt</field>
+            <field name="prefix">customer/receipt/%(year)s</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+
+    </data>
+</odoo>

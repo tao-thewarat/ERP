@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- <menuitem id="menu_petty_payments_main" name="Petty Cash" parent="account.menu_finance" sequence="3"/> -->
+    <menuitem id="menu_petty" name="Petty Cash" parent="menu_account_other" sequence="10"/>
+
+</odoo>

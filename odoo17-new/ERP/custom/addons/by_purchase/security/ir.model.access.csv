@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+purchase.access_purchase_order,purchase.order,model_purchase_order,purchase.group_purchase_user,1,1,1,0
+purchase.access_purchase_order_manager,purchase.order,model_purchase_order,purchase.group_purchase_manager,1,1,1,0
+purchase.access_account_move,account.move,account.model_account_move,purchase.group_purchase_user,1,1,1,0
+access_purchase_change_history_report,purchase.change.history.report,model_purchase_change_history_report,purchase.group_purchase_user,1,1,1,0
+access_purchase_change_history_report_wizard,purchase.change.history.report.wizard,model_purchase_change_history_report_wizard,purchase.group_purchase_user,1,1,1,0
+access_pr_to_po_scheduler_for_purchase_user,pr.to.po.scheduler.ir.cron.for.purchase.user,base.model_ir_cron,purchase.group_purchase_user,1,0,0,0

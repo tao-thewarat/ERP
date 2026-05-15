@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="account_asset_modify_wizard_form" model="ir.ui.view">
+            <field name="name">account.asset.modify.wizard.form</field>
+            <field name="model">account.asset.modify.wizard</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <field name="company_id" invisible="1" />
+                        <field name="current_method_number" invisible="1" />
+                        <field name="date" />
+                        <field name="profile_id" options="{'no_create': True, 'no_open': True}" domain="[('method_number', '=', current_method_number)]" />
+                        <field name="analytic_distribution" groups="analytic.group_analytic_accounting" widget="analytic_distribution"/>
+                        <field name="note" />
+                    </group>
+                    <footer>
+                        <button string="Modify" name="do_modify" type="object" class="oe_highlight" data-hotkey="q"/>
+                        <button string="Cancel" class="btn btn-secondary" special="cancel" data-hotkey="x"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="account_asset_modify_wizard_action" model="ir.actions.act_window">
+            <field name="name">Modify Asset</field>
+            <field name="res_model">account.asset.modify.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

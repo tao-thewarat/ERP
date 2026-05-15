@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="view_company_account_related_form" model="ir.ui.view">
+            <field name="name">res.company.account.related</field>
+            <field name="model">res.company</field>
+            <field name="arch" type="xml">
+                <form string="Company">
+                    <sheet>
+                        <field name="logo" widget="image" class="oe_avatar"/>
+                        <div class="oe_title">
+                          <label for="name" class="oe_edit_only"/>
+                            <h1>
+                                <field name="name" readonly="0"/>
+                            </h1>
+                        </div>
+                        <notebook colspan="4">
+                          
+                            <page string="General Information">
+                            
+                            
+                            
+                                <group>
+                                    <group>
+                                        <field name="partner_id" string="Contact" readonly="1" required="0" groups="base.group_no_one"/>
+                                        <label for="street" string="Address"/>
+                                        <div class="o_address_format">
+                                            <field name="street" placeholder="Street..." class="o_address_street"/>
+                                            <field name="street2" placeholder="Street 2..." class="o_address_street"/>
+                                            <field name="city" placeholder="City" class="o_address_city"/>
+                                            <field name="state_id" class="o_address_state" placeholder="State" options="{&quot;no_open&quot;: True}"/>
+                                            <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                                            <field name="country_id" placeholder="Country" class="o_address_country" options="{&quot;no_open&quot;: True}"/>
+                                        </div>
+                                        <field name="phone" class="o_force_ltr"/>
+                                        <field name="email"/>
+                                        <field name="website" string="Website" widget="url" placeholder="e.g. https://www.odoo.com"/>
+                                    </group>
+                                    <group>
+                                        <field name="vat"/>
+                                        <field name="company_registry"/>
+                                        <field name="currency_id" options="{'no_create': True, 'no_open': True}" id="company_currency" context="{'active_test': False}"/>
+                                        <field name="parent_id" groups="base.group_multi_company"/>
+                                        <field name="sequence" invisible="1"/>
+                                        <field name="favicon" widget="image" class="float-left oe_avatar" groups="base.group_no_one"/>
+                                    </group>
+                                    <group name="social_media"/>
+                                </group>
+                            </page>
+                          
+                            <page string="Journal : configuration">
+                                <group >
+                                    <group string="Vendors">
+
+                                        <field name="journal_id" />
+                                        <field name="vendor_bill_journal_id" />
+                                        <field name="vendor_credit_note_journal_id" />
+                                        <field name="vendor_debit_note_journal_id" />
+                                        <field name="vendor_deposit_journal_id" />
+                                        <field name="vendor_cash_journal_id" />
+                                    </group>
+                                    <group string="customers">
+
+                                        <field name="customer_invoice_journal_id" />
+                                        <field name="customer_credit_note_journal_id" />
+                                        <field name="customer_debit_note_journal_id" />
+                                        <field name="customer_deposit_journal_id" />
+                                        <field name="customer_cash_journal_id" />
+                                    </group>
+
+                                    <group string="Receipt/Payment">
+                                        <field name="receipt_journal_id" />
+                                        <field name="payment_journal_id" />
+                                    </group>
+
+                                    <group string="Bank Cash">
+                                        <field name="out_cheque_journal_id" />
+                                        <field name="in_cheque_journal_id" />
+                                        <field name="out_credit_card_journal_id" />
+                                        <field name="in_credit_card_journal_id" />
+                                        <field name="bank_journal_id" />
+
+                                    </group>
+
+                                    <group string="Tools">
+
+                                        <field name="advance_journal_id" />
+                                        <field name="petty_cash_receipt_journal_id" />
+                                        <field name="petty_cash_payment_journal_id" />
+                                        <field name="depr_asset_journal_id" />
+                                        <field name="cash_deposit_journal_id" />
+                                        <field name="cash_withdraw_journal_id" />
+                                        <field name="bank_transfer_journal_id" />
+                                        <field name="bank_charge_journal_id" />
+                                        <field name="bank_income_journal_id" />
+                                    </group>
+
+                                    <group string="Reset">
+                                        <button name="reset_number_next" string="Reset Sequence" type="object" class="btn-primary" groups="base.group_no_one" icon="fa-pencil-square-o" />
+                                        <button name="remove_message" string="Reset Messages" type="object" class="btn-primary" groups="base.group_no_one" icon="fa-pencil-square-o" />
+
+
+                                    </group>
+
+                                </group>
+                            </page>
+
+
+                            <page string="Thai Accounting : configuration">
+                                <group >
+                                    <group string="Bank Cash">
+
+                                        <field name="cash_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="bank_charge_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="bank_income_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="bank_write_off_account_id" class="col-md-4" options="{'no_create': True}" />
+
+
+
+                                    </group>
+
+                                    <group string="Taxes">
+
+                                        <field name="wht_company_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="wht_personal_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="pp30_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="pp40_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="pnd2_account_id" class="col-md-4" options="{'no_create': True}" />
+
+                                    </group>
+
+                                    <group string="Tools">
+                                        <field name="advance_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="accrual_advance_account_id" class="col-md-4" options="{'no_create': True}" />
+
+                                        <field name="cheque_postdate_in_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="cheque_postdate_out_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="cheque_return_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="cheque_return_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="diff_expense_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="diff_income_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="credit_card_postdate_in_account_id" class="col-md-4" options="{'no_create': True}" />
+                                        <field name="credit_card_postdate_out_account_id" class="col-md-4" options="{'no_create': True}" />
+
+                                    </group>
+
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+
+
+
+        <record id="action_account_company_config" model="ir.actions.act_window">
+            <field name="name">Company Account</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">res.company</field>
+            <field name="view_mode">tree,form</field>
+            <field eval="False" name="view_id"/>
+            <field name="domain">[('id','=',active_id)]</field>
+        </record>
+
+        <record id="action_account_company_config_tree1" model="ir.actions.act_window.view">
+
+            <field eval="1" name="sequence"/>
+            <field name="view_mode">tree</field>
+            <field name="view_id" ref="base.view_company_tree"/>
+            <field name="act_window_id" ref="action_account_company_config"/>
+
+        </record>
+
+        <record id="action_account_company_config_form2" model="ir.actions.act_window.view">
+            <field eval="2" name="sequence"/>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_company_account_related_form"/>
+            <field name="act_window_id" ref="action_account_company_config"/>
+
+        </record>
+
+
+
+
+        <menuitem id="menu_account_company_config" name="Company Account" parent="account.menu_finance_configuration" sequence="1" action="action_account_company_config" groups="base.group_system"/>
+
+        <record id="view_company_form" model="ir.ui.view">
+            <field name="name">res.company.form</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_form" />
+            <field name="arch" type="xml">
+                <field name="partner_id" position ="before">
+                    <field name="code"/>
+                    <field name="parent_id"/>
+                </field>
+                <field name="phone" position ="after">
+                    <field name="fax"/>
+                    <field name="fiscalyear_last_day"/>
+
+                </field>
+
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_report_cheque_form" model="ir.ui.view">
+            <field name="name">wizard.report.cheque</field>
+            <field name="model">wizard.report.cheque</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id"/>-->
+                        <newline/>
+                        <field name="cheque_type"/>
+                        <field name="state"/>
+                        <field name="filter_by"/>
+                        <field name="order_by"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="bank_account_id" attrs="{'readonly': [('cheque_type', 'in',['rec'])]}"/>
+                        <!--<field name="bank_book_id" attrs="{'readonly': [('cheque_type', 'in',['rec'])]}"/>-->
+                        <field name="partner_id"/>
+                        <field name="output_type"/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <record id="actions_report_cheque" model="ir.actions.act_window">
+        <field name="name">Cheque Statement Report</field>
+        <field name="res_model">wizard.report.cheque</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_report_cheque" parent="account.menu_finance_general_report" 
+        action="actions_report_cheque" sequence="3"/>
+
+
+    <report id="wizard_report_cheque_received"
+        string="Cheque Statement Received Report"
+        model="wizard.report.cheque"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_cheque_received"
+        name="ac_account_thai.report_cheque_received"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_report_cheque_paid"
+        string="Cheque Statement Paid Report"
+        model="wizard.report.cheque"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_cheque_paid"
+        name="ac_account_thai.report_cheque_paid"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_xlsx_cheque_received"
+        string="Cheque Statement Received Report"
+        model="wizard.report.cheque"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_cheque_received"
+        file="Cheque Statement Received Report"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_xlsx_cheque_paid"
+        string="Cheque Statement Paid Report"
+        model="wizard.report.cheque"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_cheque_paid"
+        file="Cheque Statement Paid Report"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+
+    <template id="report_cheque_received">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="oe_structure"/>
+                <body>
+                    <div style="font-size: 13px;font-weight: bold;">
+                        <table style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th colspan="8" class="text-center" style="font-size: 15px;font-weight: bold;">
+                                        <t t-if="data['cheque_type'] == 'rec'">
+                                            <strong>Received Cheque</strong><br/>
+                                        </t>
+                                        <t t-if="data['cheque_type'] == 'pay'">
+                                            <strong>Paid Cheque</strong><br/>
+                                        </t>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="8" class="text-center" style="font-size: 15px;font-weight: bold;">
+                                        <t t-if="data['date_from']">
+                                            <strong> วันที่เริ่มต้น </strong>
+                                            <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                        </t>
+                                        <t t-if="data['date_to']">
+                                            <strong> วันที่สิ้นสุด </strong>
+                                            <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                        </t>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="5" style="font-size: 15px;font-weight: bold;">
+                                        <div class="text-left">
+                                            <t t-if="data['branch_id']">
+                                                <strong>สาขา : </strong>
+                                                <strong t-esc="data['branch_id'][1]"/>
+                                            </t>
+                                            <!--<t t-if="data['partner_id']">-->
+                                            <!--<strong>ลูกหนี้ : </strong>-->
+                                            <!--<strong t-esc="data['partner_id'][1]"/>-->
+                                            <!--</t>-->
+                                        </div>
+                                    </th>
+                                    <th colspan="2" style="font-size: 15px;font-weight: bold;">
+                                        <div class="text-right">
+                                            <strong>เรียงอันดับตาม : </strong>
+                                            <t t-if="data['order_by'] == 'doc'">Doc Date</t>
+                                            <t t-if="data['order_by'] == 'cheque'">Cheque Date</t>
+                                            <t t-if="data['order_by'] == 'num'">Cheque Number</t>
+                                        </div>
+                                    </th>
+                                    <th colspan="1" style="font-size: 15px;font-weight: bold;">
+                                        <div class="text-right">
+                                            <strong>สถานะ : </strong>
+                                            <t t-if="data['state'] == 'A'">All</t>
+                                            <t t-if="data['state'] == 'H'">On-Hand</t>
+                                            <t t-if="data['state'] == 'P'">Posted</t>
+                                            <t t-if="data['state'] == 'S'">Sold</t>
+                                            <t t-if="data['state'] == 'C'">Cancelled</t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">วันที่เช็ค</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:150px;">เช็คเลขที่</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">วันที่ตัดเช็ค</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:150px;">ใบสำคัญรับ/จ่าย</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">วันที่ใบสำคัญ</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px;">รายละเอียด</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">สถานะ</th>
+                                    <th class="text-center" style="border:1px solid black; padding: 5px; width:150px;">จำนวนเงิน</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="docids" t-as="line">
+                                    <td class="text-center" style="border:1px solid black; padding: 5px;">
+                                        <t t-if="line.date_cheque">
+                                            <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_cheque,'%Y-%m-%d'))"/>
+                                        </t>
+                                    </td>
+                                    <td class="text-left" style="border:1px solid black; padding: 5px;"><span t-esc="line.number"/></td>
+                                    <td class="text-center" style="border:1px solid black; padding: 5px;">
+                                        <t t-if="line.date">
+                                            <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date,'%Y-%m-%d'))"/>
+                                        </t>
+                                    </td>
+
+                                    <td class="text-left" style="border:1px solid black; padding: 5px;">
+                                        <t t-if="line.payment_id">
+                                            <span t-esc="line.payment_id.name"/>
+                                        </t>
+                                        <t t-if="line.invoice_id">
+                                            <span t-esc="line.invoice_id.number"/>
+                                        </t>
+                                        <t t-if="line.voucher_id">
+                                            <span t-esc="line.voucher_id.number"/>
+                                        </t>
+                                        <t t-if="line.advance_id">
+                                            <span t-esc="line.advance_id.name"/>
+                                        </t>
+                                        <t t-if="line.advance_clear_id">
+                                            <span t-esc="line.advance_clear_id.name"/>
+                                        </t>
+                                    </td>
+                                    <td class="text-center" style="border:1px solid black; padding: 5px;">
+                                        <t t-if="line.payment_id.payment_date">
+                                            <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.payment_id.payment_date,'%Y-%m-%d'))"/>
+                                        </t>
+                                        <t t-if="line.invoice_id.date_invoice">
+                                            <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.invoice_id.date_invoice,'%Y-%m-%d'))"/>
+                                        </t>
+                                        <t t-if="line.voucher_id.date">
+                                            <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.voucher_id.date,'%Y-%m-%d'))"/>
+                                        </t>
+                                        <t t-if="line.advance_id.date">
+                                            <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.advance_id.date,'%Y-%m-%d'))"/>
+                                        </t>
+                                        <t t-if="line.advance_clear_id.date">
+                                            <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.advance_clear_id.date,'%Y-%m-%d'))"/>
+                                        </t>
+                                    </td>
+
+                                    <td class="text-left" style="border:1px solid black; padding: 5px;"><span t-esc="line.partner_name"/></td>
+                                    <td class="text-center" style="border:1px solid black; padding: 5px;">
+                                        <t t-if="line.state == 'H'">On-Hand</t>
+                                        <t t-if="line.state == 'P'">Posted</t>
+                                        <t t-if="line.state == 'S'">Sold</t>
+                                        <t t-if="line.state == 'C'">Cancelled</t>
+                                    </td>
+
+                                    <td class="text-right" style="border:1px solid black; padding: 5px;">
+                                        <t t-set="amount" t-value="line.amount"/>
+                                        <span t-if="amount > 0" t-esc="'{0:,.2f}'.format(amount)"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-right" style="border:1px solid; padding: 5px;" colspan="7">รวม</th>
+                                    <th class="text-right" style="border:1px solid; padding: 5px; width:150px;">
+                                        <t t-set="subtotal" t-value="sum(line.amount for line in docids)"/>
+                                        <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                    </th>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </body>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_cheque_paid">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="oe_structure"/>
+                <body>
+                    <div style="font-size: 13px;font-weight: bold;">
+                        <table style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th colspan="8" class="text-center" style="font-size: 15px;font-weight: bold;">
+                                        <t t-if="data['cheque_type'] == 'rec'">
+                                            <strong>Received Cheque</strong><br/>
+                                        </t>
+                                        <t t-if="data['cheque_type'] == 'pay'">
+                                            <strong>Paid Cheque</strong><br/>
+                                        </t>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="8" class="text-center" style="font-size: 15px;font-weight: bold;">
+                                        <t t-if="data['date_from']">
+                                            <strong> วันที่เริ่มต้น </strong>
+                                            <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                        </t>
+                                        <t t-if="data['date_to']">
+                                            <strong> วันที่สิ้นสุด </strong>
+                                            <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                        </t>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="5" style="font-size: 15px;font-weight: bold;">
+                                        <div class="text-left">
+                                            <t t-if="data['branch_id']">
+                                                <strong>สาขา : </strong>
+                                                <strong t-esc="data['branch_id'][1]"/>
+                                            </t>
+                                            <!--<t t-if="data['partner_id']">-->
+                                            <!--<strong>ลูกหนี้ : </strong>-->
+                                            <!--<strong t-esc="data['partner_id'][1]"/>-->
+                                            <!--</t>-->
+                                        </div>
+                                    </th>
+                                    <th colspan="2" style="font-size: 15px;font-weight: bold;">
+                                        <div class="text-right">
+                                            <strong>เรียงอันดับตาม : </strong>
+                                            <t t-if="data['order_by'] == 'doc'">Doc Date</t>
+                                            <t t-if="data['order_by'] == 'cheque'">Cheque Date</t>
+                                            <t t-if="data['order_by'] == 'num'">Cheque Number</t>
+                                        </div>
+                                    </th>
+                                    <th colspan="1" style="font-size: 15px;font-weight: bold;">
+                                        <div class="text-right">
+                                            <strong>สถานะ : </strong>
+                                            <t t-if="data['state'] == 'A'">All</t>
+                                            <t t-if="data['state'] == 'H'">On-Hand</t>
+                                            <t t-if="data['state'] == 'P'">Posted</t>
+                                            <t t-if="data['state'] == 'S'">Sold</t>
+                                            <t t-if="data['state'] == 'C'">Cancelled</t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th style="width:100px;"></th>
+                                    <th style="width:150px;"></th>
+                                    <th style="width:100px;"></th>
+                                    <th style="width:150px;"></th>
+                                    <th style="width:100px;"></th>
+                                    <th style=""></th>
+                                    <th style="width:100px;"></th>
+                                    <th style="width:150px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="lines" t-as="sub" style="padding-bottom: 10px;">
+                                        <tr>
+                                            <th colspan="8" style="padding: 5px;">
+                                                <span>ธนาคาร : <span t-esc="sub.get('groups').name"/></span>
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">วันที่เช็ค</th>
+                                            <th class="text-center" style="border:1px solid black; padding: 5px; width:150px;">เช็คเลขที่</th>
+                                            <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">วันที่ตัดเช็ค</th>
+                                            <th class="text-center" style="border:1px solid black; padding: 5px; width:150px;">ใบสำคัญรับ/จ่าย</th>
+                                            <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">วันที่ใบสำคัญ</th>
+                                            <th class="text-center" style="border:1px solid black; padding: 5px;">รายละเอียด</th>
+                                            <th class="text-center" style="border:1px solid black; padding: 5px; width:100px;">สถานะ</th>
+                                            <th class="text-center" style="border:1px solid black; padding: 5px; width:150px;">จำนวนเงิน</th>
+                                        </tr>
+                                        <tr t-foreach="sub.get('values')" t-as="line">
+                                            <td class="text-center" style="border:1px solid black; padding: 5px;">
+                                                <t t-if="line.date_cheque">
+                                                    <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_cheque,'%Y-%m-%d'))"/>
+                                                </t>
+                                            </td>
+                                            <td class="text-left" style="border:1px solid black; padding: 5px;"><span t-esc="line.number"/></td>
+                                            <td class="text-center" style="border:1px solid black; padding: 5px;">
+                                                <t t-if="line.date">
+                                                    <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date,'%Y-%m-%d'))"/>
+                                                </t>
+                                            </td>
+
+                                            <td class="text-left" style="border:1px solid black; padding: 5px;">
+                                                <t t-if="line.payment_id">
+                                                    <span t-esc="line.payment_id.name"/>
+                                                </t>
+                                                <t t-if="line.invoice_id">
+                                                    <span t-esc="line.invoice_id.number"/>
+                                                </t>
+                                                <t t-if="line.voucher_id">
+                                                    <span t-esc="line.voucher_id.number"/>
+                                                </t>
+                                                <t t-if="line.advance_id">
+                                                    <span t-esc="line.advance_id.name"/>
+                                                </t>
+                                                <t t-if="line.advance_clear_id">
+                                                    <span t-esc="line.advance_clear_id.name"/>
+                                                </t>
+                                            </td>
+                                            <td class="text-center" style="border:1px solid black; padding: 5px;">
+                                                <t t-if="line.payment_id.payment_date">
+                                                    <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.payment_id.payment_date,'%Y-%m-%d'))"/>
+                                                </t>
+                                                <t t-if="line.invoice_id.date_invoice">
+                                                    <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.invoice_id.date_invoice,'%Y-%m-%d'))"/>
+                                                </t>
+                                                <t t-if="line.voucher_id.date">
+                                                    <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.voucher_id.date,'%Y-%m-%d'))"/>
+                                                </t>
+                                                <t t-if="line.advance_id.date">
+                                                    <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.advance_id.date,'%Y-%m-%d'))"/>
+                                                </t>
+                                                <t t-if="line.advance_clear_id.date">
+                                                    <t t-esc="time.strftime('%d/%m/%Y',time.strptime(line.advance_clear_id.date,'%Y-%m-%d'))"/>
+                                                </t>
+                                            </td>
+
+                                            <td class="text-left" style="border:1px solid black; padding: 5px;"><span t-esc="line.partner_name"/></td>
+                                            <td class="text-center" style="border:1px solid black; padding: 5px;">
+                                                <t t-if="line.state == 'H'">On-Hand</t>
+                                                <t t-if="line.state == 'P'">Posted</t>
+                                                <t t-if="line.state == 'S'">Sold</t>
+                                                <t t-if="line.state == 'C'">Cancelled</t>
+                                            </td>
+
+                                            <td class="text-right" style="border:1px solid black; padding: 5px;">
+                                                <t t-set="amount" t-value="line.amount"/>
+                                                <span t-if="amount > 0" t-esc="'{0:,.2f}'.format(amount)"/>
+                                            </td>
+                                        </tr>
+                                        <tr style="margin-bottom: 5px;">
+                                            <th class="text-right" style="border:1px solid; padding: 5px;" colspan="7">รวม</th>
+                                            <th class="text-right" style="border:1px solid; padding: 5px; width:150px;">
+                                                <t t-set="subtotal" t-value="sum(line.amount for line in sub.get('values'))"/>
+                                                <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                            </th>
+                                        </tr>
+                                        <tr><td colspan="8"><br/></td></tr>
+                                <!--<div style="page-break-after: always;"/>-->
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </body>
+            </div>
+        </t>
+    </template>
+
+
+
+
+</odoo>
+

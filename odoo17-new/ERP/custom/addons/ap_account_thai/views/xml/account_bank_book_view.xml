@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bank_book_form" model="ir.ui.view">
+        <field name="name">bank.book.form</field>
+        <field name="model">account.bank.book</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Transfer">
+                <sheet>
+                    <group col="4">
+                        <field name="name"/>
+                        <field name="bank_id" required="True"/>
+                        <field name="partner_id"/>
+                        <field name="branch"/>
+                        <field name="acc_number"/>
+
+                        <separator colspan="4"/>
+                        <!--<field name="account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id','=',company_id)]"/>-->
+                        <!--<field name="postdate_payment_account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id','=',company_id)]" />-->
+                        <!--<field name="creditcard_account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id','=',company_id)]" />-->
+                        <!--<field name="postdate_receipt_account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id','=',company_id)]"/>-->
+                        <field name="account_id" options="{'no_create': True}" domain="[('company_id','=',company_id),('deprecated', '=', False)]"/>
+                        <field name="postdate_payment_account_id" options="{'no_create': True}" domain="[('company_id','=',company_id),('deprecated', '=', False)]" />
+                        <field name="creditcard_account_id" options="{'no_create': True}" domain="[('company_id','=',company_id),('deprecated', '=', False)]" />
+                        <field name="postdate_receipt_account_id" options="{'no_create': True}" domain="[('company_id','=',company_id),('deprecated', '=', False)]"/>
+
+                        <separator colspan="4"/>
+                        <field name="company_id" widget="selection"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bank_book_tree" model="ir.ui.view">
+        <field name="name">bank.book.tree</field>
+        <field name="model">account.bank.book</field>
+        <field name="type">tree</field>
+        <field name="arch" type="xml">
+            <tree string="Transfer">
+                <field name="name"/>
+                <field name="account_id" options="{'no_create': True}" domain="[('company_id','=',company_id),('deprecated', '=', False)]"/>
+                <field name="bank_id"/>
+                <field name="branch"/>
+                <field name="company_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_bank_book" model="ir.actions.act_window">
+        <field name="name">Bank Book</field>
+        <field name="domain">[]</field>
+        <field name="res_model">account.bank.book</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!--<menuitem id="menu_bank_book" action="action_bank_book" parent="account.account_account_menu" sequence="10"/>-->
+    <menuitem id="menu_bank_book" action="action_bank_book" parent="ac_account_thai.menu_hidden" sequence="10"/>
+
+</odoo>

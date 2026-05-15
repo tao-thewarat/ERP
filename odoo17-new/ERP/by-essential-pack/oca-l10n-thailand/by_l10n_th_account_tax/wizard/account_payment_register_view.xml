@@ -1,0 +1,25 @@
+<odoo>
+    <record id="view_account_payment_register_form_inherit" model="ir.ui.view">
+        <field name="name">account.payment.register.form.inherit</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_account_payment_register_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group//field[@name='wht_tax_id']" position="attributes">
+                <attribute name="domain">
+                    ['|', '|', '|', '&amp;',
+                    ('start_date', '=', False),
+                    ('end_date', '=', False),
+                    '&amp;',
+                    ('start_date', '&lt;=', time.strftime('%Y-%m-%d')),
+                    ('end_date', '&gt;=', time.strftime('%Y-%m-%d')),
+                    '&amp;',
+                    ('start_date', '&lt;=', time.strftime('%Y-%m-%d')),
+                    ('end_date', '=', False),
+                    '&amp;',
+                    ('start_date', '=', False),
+                    ('end_date', '&gt;=', time.strftime('%Y-%m-%d'))]
+                </attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

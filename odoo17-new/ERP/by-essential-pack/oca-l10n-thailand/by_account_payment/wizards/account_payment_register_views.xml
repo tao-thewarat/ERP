@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_payment_register_form_inherit_payment" model="ir.ui.view">
+        <field name="name">account.payment.register.form.inherit.payment</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//form/group/group[@name='group3']/following-sibling::group[1]/field[@context]" position="before">
+                <field name="prev_line_account_id" invisible="1" />
+                <field name="prev_line_is_open" invisible="1" />
+                <field name="prev_line_amount" invisible="1" />
+                <field name="prev_line_name" invisible="1" />
+                <field name="prev_line_selected_move_id" invisible="1" />
+                <field name="prev_line_partner_id" invisible="1" />
+                <field name="prev_line_wht_tax_id" invisible="1" />
+                <field name="prev_line_wht_amount_base" invisible="1" />
+                <field name="prev_line_analytic_distribution" invisible="1" />
+            </xpath>
+
+            <xpath expr="//form/group/group[@name='group3']/following-sibling::group[1]/field[@context]" position="attributes">
+                <attribute name="context">
+                    {
+                        'default_account_id': prev_line_account_id,
+                        'default_is_open': prev_line_is_open,
+                        'default_amount': prev_line_amount, 
+                        'default_name': prev_line_name,
+                        'default_selected_move_id': prev_line_selected_move_id,
+                        'default_partner_id': prev_line_partner_id,
+                        'default_wht_tax_id': prev_line_wht_tax_id,
+                        'default_wht_amount_base': prev_line_wht_amount_base,
+                        'default_analytic_distribution': prev_line_analytic_distribution
+                    }
+                </attribute>
+            </xpath>
+
+            <xpath expr="//form//field[@name='is_open']" position="after">
+                <field name="available_move_ids" column_invisible="1"/>
+                <field name="amount_to_be_set_by_open" column_invisible="1" />
+                <field name="selected_move_id" required="is_open" options="{'no_create': True}" domain="[('id', 'in', available_move_ids)]"/>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

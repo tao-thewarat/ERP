@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<data>
+        <!-- Remove the report action -->
+        <record id="account.account_invoices_without_payment" model="ir.actions.report">
+            <field name="binding_model_id" eval="False"/>
+
+        </record>
+
+        <record id="account.account_invoices" model="ir.actions.report">
+            <field name="binding_model_id" eval="False"/>
+
+        </record>
+
+        <record id="l10n_th.action_report_commercial_invoice" model="ir.actions.report">
+            <field name="binding_model_id" eval="False"/>
+        </record>
+
+        <!-- <record id="accounting_pdf_reports.action_report_journal_entries" model="ir.actions.report">
+            <field name="binding_model_id" eval="False"/>
+        </record> -->
+
+        <record id="account.action_account_original_vendor_bill" model="ir.actions.report">
+            <field name="binding_model_id" eval="False"/>
+        </record>
+
+        <!-- <record id="sale_timesheet.timesheet_report_account_move" model="ir.actions.report">
+            <field name="binding_model_id" eval="False"/>
+        </record> -->
+
+        <record id="account_billing.report_account_billing" model="ir.actions.report">
+            <field name="binding_model_id" eval="False"/>
+        </record>
+
+</data>
+</odoo>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.rule" id="res_partner_edi_information_rule">
+      <field name="name">Res Partner EDI Information Multi-Company</field>
+      <field name="model_id" ref="model_res_partner_edi_information" />
+      <field name="domain_force">['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="res_partner_edi_information_view_tree" model="ir.ui.view">
+        <field name="name">res.partner.edi.information.view.tree</field>
+        <field name="model">res.partner.edi.information</field>
+        <field name="arch" type="xml">
+            <tree editable="top" create="1">
+                <field name="company_id" options="{&quot;no_create&quot;:true}" can_create="False" can_write="False"/>
+                <field name="edi_company_customer_code" />
+            </tree>
+        </field>
+    </record>
+</odoo>

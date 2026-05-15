@@ -1,0 +1,1557 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <data>
+
+        <!-- <report id="action_report_receipt_taxinvoice_detail"
+            string="Receipt Tax Invoice (Detail)"
+            model="account.payment"
+            report_type="qweb-pdf"
+            file="ac_account_thai.report_receipt_taxinvoice_detail"
+            name="ac_account_thai.report_receipt_taxinvoice_detail"
+            paperformat="ac_account_thai.paperformat_print_form_custom"
+            menu="False"
+            /> -->
+
+        <report id="action_report_receipt_taxinvoice_summary"
+            string="Receipt Tax Invoice (Summary)"
+            model="account.payment"
+            report_type="qweb-pdf"
+            file="ac_account_thai.report_receipt_taxinvoice_summary"
+            name="ac_account_thai.report_receipt_taxinvoice_summary"
+            paperformat="ac_account_thai.paperformat_print_form_custom"
+            menu="False"
+            />
+<!-- 
+        <report id="action_report_receipt_payment_detail"
+            string="Receipt Payment (Detail)"
+            model="account.payment"
+            report_type="qweb-pdf"
+            file="ac_account_thai.report_receipt_payment_detail"
+            name="ac_account_thai.report_receipt_payment_detail"
+            paperformat="ac_account_thai.paperformat_print_form_custom"
+            menu="False"
+            /> -->
+
+        <report id="action_report_receipt_payment_summary"
+            string="Receipt Payment (Summary)"
+            model="account.payment"
+            report_type="qweb-pdf"
+            file="ac_account_thai.report_receipt_payment_summary"
+            name="ac_account_thai.report_receipt_payment_summary"
+            paperformat="ac_account_thai.paperformat_print_form_custom"
+            menu="False"
+            />
+
+    </data>
+
+
+    <template id="report_receipt_taxinvoice_detail">
+    <!--<t t-call="web.external_layout"></t>-->
+        <div class="article" style="font-family: loma;color: black;">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})" />
+                <t t-set="printlist" t-value="[ {'type':'master','num':actions_report['master']} , {'type':'copy','num':actions_report['copy']} ]"/>
+                <t t-foreach="printlist" t-as="js">
+                    <t t-foreach="js['num']" t-as="num">
+                        <div class="page">
+                            <div class="oe_structure"/>
+
+                    <header>
+                        <div>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="width:13%; vertical-align:top; padding-top:15px; height:170px;">
+                                        <img t-if="doc.company_id.logo" t-att-src="'data:image/png;base64,%s' % to_text(doc.company_id.logo)" style="max-height: 100px; max-width: 100px;"/>
+                                    </td>
+                                    <td style="width:62%; vertical-align:top; padding-top:15px;">
+                                        <!--<img t-if="doc.company_id.logo" t-att-src="'data:image/png;base64,%s' % to_text(doc.company_id.logo)" class="pull-left"/>-->
+                                        <div>
+                                            <strong style="font-weight: bold; font-size: 18px;" t-field="doc.company_id.partner_id.name"/>
+                                            <strong style="font-weight: bold; font-size: 13px;" t-if="doc.company_id.partner_id.branch_ref == '00000'"> (สำนักงานใหญ่)</strong>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong t-field="doc.company_id.partner_id.street"/>
+                                            <strong t-field="doc.company_id.partner_id.zip"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong>Tel </strong>
+                                            <strong t-field="doc.company_id.partner_id.phone"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong t-field="doc.company_id.partner_id.email"/>
+                                            <strong t-field="doc.company_id.partner_id.website"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong>เลขประจำตัวผู้เสียภาษี</strong>
+                                            <strong t-field="doc.company_id.partner_id.tin"/>
+                                        </div>
+                                    </td>
+                                    <td style="width:25%; vertical-align:top;">
+                                        <div style="text-align:right; font-size: 13px;">
+                                            <span>พิมพ์วันที่ : </span>
+                                            <span t-esc="time.strftime('%d/%m/%Y')"/>
+                                        </div>
+                                        <div style="text-align:center; font-size: 15px; margin-top: 10px; margin-bottom: 10px;">
+                                            <span><b>ใบกำกับภาษี</b></span>
+                                            <br/>
+                                            <span><b>TAX INVOICE</b></span>
+                                        </div>
+                                        <div style="text-align:center; font-size: 15px; border:1px solid black; margin-left: 25px; margin-right: 25px; border-radius: 20px;">
+                                            <t t-if="js['type'] == 'master'">
+                                                <span>ต้นฉบับ</span><br/><span>ORIGINAL</span>
+                                            </t>
+                                            <t t-if="js['type'] == 'copy'">
+                                                <span>สำเนา</span><br/><span>COPY</span>
+                                            </t>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="width:60%;">
+                                        <div style="height:160px; padding-left:30px; padding-top:10px; border:1px solid black; border-top-left-radius: 20px;">
+                                            <div>
+                                                <span>รหัสลูกค้า / Cust. Code : </span>
+                                                <span t-field="doc.partner_id.ref"/>
+                                            </div>
+                                            <div>
+                                                <span>ชื่อลูกค้า / Cust.Name : </span>
+                                                <span t-field="doc.partner_id.name"/>
+                                                <t t-if="doc.partner_id.branch_ref"> (สาขา <t t-esc="doc.partner_id.branch_ref"/>)</t>
+                                            </div>
+                                            <div>
+                                                <span>เลขประจำตัวผู้เสียภาษี / ID No. : </span>
+                                                <span t-field="doc.partner_id.tin"/>
+                                            </div>
+                                            <div>
+                                                <span>ที่อยู่ / Address : </span>
+                                                <span t-field="doc.partner_id.street"/>
+                                                <span t-field="doc.partner_id.zip"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="width:40%;">
+                                        <div style="height:160px; padding-left:30px; padding-top:10px; border-top:1px solid black; border-bottom:1px solid black; border-right:1px solid black; border-top-right-radius: 20px;">
+                                            <div>
+                                                <span>เลขที่ / No. : </span>
+                                                <span t-field="doc.name"/>
+                                            </div>
+                                            <div>
+                                                <span>วันที่ / Date : </span>
+                                                <span t-field="doc.payment_date"/>
+                                            </div>
+                                            <div>
+                                                <span>กำหนดชำระเงิน / Term : </span>
+                                                <span t-field="doc.partner_id.property_payment_term_id.name"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </header>
+
+                    <div style="height:480px; border-left:1px solid black; border-right:1px solid black;">
+                        <t t-if="doc.lines">
+                        <div style="border-bottom:1px solid black;">
+                            <table style="width:100%;">
+                                <thead>
+                                    <tr style="border-bottom:1px solid black;">
+                                        <td class="text-center" style="width:60px; padding:5px;">
+                                            <span>ลำดับที่<br/>Item</span>
+                                        </td>
+                                        <td class="text-center" style="border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>รายการสินค้า<br/>Descrition</span>
+                                        </td>
+                                        <td class="text-center" style="width:80px; border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>จำนวน<br/>Quantity</span>
+                                        </td>
+                                        <td class="text-center" style="width:80px; border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>หน่วย<br/>Unit</span>
+                                        </td>
+                                        <td class="text-center" style="width:100px; border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>ราคาหน่วยละ<br/>Unit Price</span>
+                                        </td>
+                                        <td class="text-center" style="width:80px; border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>ส่วนลด<br/>Discount</span>
+                                        </td>
+                                        <td class="text-right" style="width:120px; padding: 5px 10px;">
+                                            <span>จำนวนเงิน<br/>Amount</span>
+                                        </td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="seq" t-value="0"/>
+                                    <t t-foreach="doc.lines" t-as="sub">
+                                    <t t-foreach="sub.invoice_id.invoice_line_ids" t-as="line">
+                                        <tr>
+                                            <td class="text-center" style="padding: 5px 10px;">
+                                                <t t-set="seq" t-value="seq + 1"/>
+                                                <span t-esc="seq"/>
+                                            </td>
+                                            <td class="text-left" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <t t-if="line.product_id">
+                                                    [<t t-esc="line.product_id.default_code"/>] <t t-esc="line.product_id.name"/>
+                                                </t>
+                                                <t t-if="not line.product_id" t-esc="line.name"/>
+                                            </td>
+                                            <td class="text-right" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <span t-esc="'{0:,.2f}'.format(line.quantity)"/>
+                                            </td>
+                                            <td class="text-left" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <span t-if="line.uom_id" t-esc="line.uom_id.name"/>
+                                            </td>
+                                            <td class="text-right" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <span t-esc="'{0:,.2f}'.format(line.price_unit)"/>
+                                            </td>
+                                            <td class="text-right" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <span t-esc="'{0:,.2f}'.format(line.discount)"/>
+                                            </td>
+                                            <td class="text-right" style="padding: 5px 10px;">
+                                                <span t-esc="'{0:,.2f}'.format(line.price_subtotal)"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        </t>
+                    </div>
+
+                    <div style="height:306px; border-left:1px solid black; border-right:1px solid black;vertical-align:bottom;">
+                            <table style="width: 100%;">
+                                <tbody>
+                                    <tr>
+                                        <td style="width:10px;">
+                                        </td>
+                                        <td style="width:90px;">
+                                        </td>
+                                        <td style="width:100px;">
+                                        </td>
+                                        <td style="width:320px;">
+                                        </td>
+                                        <td style="width:150px;">
+                                        </td>
+                                        <td style="width:120px;">
+                                        </td>
+                                    </tr>
+                                    <tr style="border-top:1px solid black;">
+                                        <td style="border-right:1px solid black; padding: 5px 10px;" colspan="4">หมายเหตุ / Remark</td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;"></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-bottom:1px solid black; border-right:1px solid black; padding: 5px 10px;" colspan="4"></td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">รวมทั้งสิ้น / Total</td>
+                                        <td class="text-right" style="padding: 5px 10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_subtotal)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-top:1px solid black; border-right:1px solid black; padding: 5px 10px;" colspan="4">(ยอดรวมตัวอักษร)</td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">ภาษีมูลค่าเพิ่ม 7 % / Vat</td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_subtax)"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid black;">
+                                        <td class="text-center" style="border-right:1px solid black; padding: 5px 10px;" colspan="4">
+                                            (<span t-esc="doc.amount_inv_word"/>)
+                                        </td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">จำนวนเงินทั้งสิ้น / Total Amount</td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_inv)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_cash">&#9745;</t>
+                                                <t t-if="not doc.check_cash">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เงินสด</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_cash" t-esc="'{0:,.2f}'.format(doc.paid_cash)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_bank">&#9745;</t>
+                                                <t t-if="not doc.check_bank">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เงินโอน</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_transfer" t-esc="'{0:,.2f}'.format(doc.paid_transfer)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_cheques">&#9745;</t>
+                                                <t t-if="not doc.check_cheques">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เช็ค</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_cheque" t-esc="'{0:,.2f}'.format(doc.paid_cheque)"/>
+                                        </td>
+                                        <td colspan="3">
+                                            <table style="width:100%; padding-right:5px;">
+                                                <tr t-foreach="doc.cheques" t-as="line">
+                                                    <td style="width:150px;">
+                                                        เลขที
+                                                        <t t-esc="line.number"/>
+                                                    </td>
+                                                    <td style="width:100px;">
+                                                        วันที่
+                                                        <t t-if="line.date_cheque" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_cheque,'%Y-%m-%d'))"/>
+                                                    </td>
+                                                    <td style="width:200px;">
+                                                        ธนาคาร
+                                                        <t t-esc="line.bank_id.name"/>
+                                                    </td>
+                                                    <td style="width:120px;">
+                                                        สาขา
+                                                        <t t-esc="line.branch"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_credit">&#9745;</t>
+                                                <t t-if="not doc.check_credit">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เครดิตการ์ด</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_credit_card" t-esc="'{0:,.2f}'.format(doc.paid_credit_card)"/>
+                                        </td>
+                                        <td colspan="3">
+                                            <table style="width:100%; padding-right:5px;">
+                                                <tr t-foreach="doc.credit_cards" t-as="line">
+                                                    <td style="width:150px;">
+                                                        เลขที
+                                                        <t t-esc="line.number"/>
+                                                    </td>
+                                                    <td style="width:100px;">
+                                                        วันที่
+                                                        <t t-if="line.date_credit_card" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_credit_card,'%Y-%m-%d'))"/>
+                                                    </td>
+                                                    <td style="width:200px;">
+                                                        ธนาคาร
+                                                        <t t-esc="line.bank_id.name"/>
+                                                    </td>
+                                                    <td style="width:120px;">
+                                                        สาขา
+                                                        <t t-esc="line.branch"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                    </div>
+
+                    <footer>
+                        <div class="footer" style="border:1px solid black; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;">
+                            <table style="width:100%;">
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td class="text-center">
+                                        <span>ในนาม </span><span t-field="doc.company_id.partner_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td class="text-center" style="width: 25%; border-bottom:1px solid black; border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 10px;">
+                                            <span>วันที่รับใบแจงหนี้ / ใบวางบิล</span><br/><span>Invoice date</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center" style="width: 25%; border-bottom:1px solid black; border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 10px;">
+                                            <span>วันที่นัดชำระ</span><br/><span>Date of payment</span>
+                                        </div>
+                                    </td>
+                                    <td/>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td colspan="2" style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td/>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td class="text-center">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้รับใบแจ้งหนี้ / Received</span>
+                                        </div>
+                                    </td>
+                                    <td colspan="2" class="text-center" style="border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้จัดทำ / Create by</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้อนุมัติ / Approved by</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </footer>
+
+                        </div>
+                        <div style="page-break-after: always;"/>
+                    </t>
+                </t>
+            </t>
+        </div>
+    </template>
+
+    <template id="report_receipt_taxinvoice_summary">
+    <!--<t t-call="web.external_layout"></t>-->
+        <div class="article" style="font-family: loma;color: black;">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})" />
+                <t t-set="printlist" t-value="[ {'type':'master','num':actions_report['master']} , {'type':'copy','num':actions_report['copy']} ]"/>
+                <t t-foreach="printlist" t-as="js">
+                    <t t-foreach="js['num']" t-as="num">
+                        <div class="page">
+                            <div class="oe_structure"/>
+
+                    <header>
+                        <div>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="width:13%; vertical-align:top; padding-top:15px; height:170px;">
+                                        <img t-if="doc.company_id.logo" t-att-src="'data:image/png;base64,%s' % to_text(doc.company_id.logo)" style="max-height: 100px; max-width: 100px;"/>
+                                    </td>
+                                    <td style="width:62%; vertical-align:top; padding-top:15px;">
+                                        <!--<img t-if="doc.company_id.logo" t-att-src="'data:image/png;base64,%s' % to_text(doc.company_id.logo)" class="pull-left"/>-->
+                                        <div>
+                                            <strong style="font-weight: bold; font-size: 18px;" t-field="doc.company_id.partner_id.name"/>
+                                            <strong style="font-weight: bold; font-size: 13px;" t-if="doc.company_id.partner_id.branch_ref == '00000'"> (สำนักงานใหญ่)</strong>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong t-field="doc.company_id.partner_id.street"/>
+                                            <strong t-field="doc.company_id.partner_id.zip"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong>Tel </strong>
+                                            <strong t-field="doc.company_id.partner_id.phone"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong t-field="doc.company_id.partner_id.email"/>
+                                            <strong t-field="doc.company_id.partner_id.website"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong>เลขประจำตัวผู้เสียภาษี</strong>
+                                            <strong t-field="doc.company_id.partner_id.tin"/>
+                                        </div>
+                                    </td>
+                                    <td style="width:25%; vertical-align:top;">
+                                        <div style="text-align:right; font-size: 13px;">
+                                            <span>พิมพ์วันที่ : </span>
+                                            <span t-esc="time.strftime('%d/%m/%Y')"/>
+                                        </div>
+                                        <div style="text-align:center; font-size: 15px; margin-top: 10px; margin-bottom: 10px;">
+                                            <span><b>ใบกำกับภาษี</b></span>
+                                            <br/>
+                                            <span><b>TAX INVOICE</b></span>
+                                        </div>
+                                        <div style="text-align:center; font-size: 15px; border:1px solid black; margin-left: 25px; margin-right: 25px; border-radius: 20px;">
+                                            <t t-if="js['type'] == 'master'">
+                                                <span>ต้นฉบับ</span><br/><span>ORIGINAL</span>
+                                            </t>
+                                            <t t-if="js['type'] == 'copy'">
+                                                <span>สำเนา</span><br/><span>COPY</span>
+                                            </t>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="width:60%;">
+                                        <div style="height:160px; padding-left:30px; padding-top:10px; border:1px solid black; border-top-left-radius: 20px;">
+                                            <div>
+                                                <span>รหัสลูกค้า / Cust. Code : </span>
+                                                <span t-field="doc.partner_id.ref"/>
+                                            </div>
+                                            <div>
+                                                <span>ชื่อลูกค้า / Cust.Name : </span>
+                                                <span t-field="doc.partner_id.name"/>
+                                                <t t-if="doc.partner_id.branch_ref"> (สาขา <t t-esc="doc.partner_id.branch_ref"/>)</t>
+                                            </div>
+                                            <div>
+                                                <span>เลขประจำตัวผู้เสียภาษี / ID No. : </span>
+                                                <span t-field="doc.partner_id.tin"/>
+                                            </div>
+                                            <div>
+                                                <span>ที่อยู่ / Address : </span>
+                                                <span t-field="doc.partner_id.street"/>
+                                                <span t-field="doc.partner_id.zip"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="width:40%;">
+                                        <div style="height:160px; padding-left:30px; padding-top:10px; border-top:1px solid black; border-bottom:1px solid black; border-right:1px solid black; border-top-right-radius: 20px;">
+                                            <div>
+                                                <span>เลขที่ / No. : </span>
+                                                <span t-field="doc.name"/>
+                                            </div>
+                                            <div>
+                                                <span>วันที่ / Date : </span>
+                                                <span t-field="doc.payment_date"/>
+                                            </div>
+                                            <div>
+                                                <span>กำหนดชำระเงิน / Term : </span>
+                                                <span t-field="doc.partner_id.property_payment_term_id.name"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </header>
+
+                    <div style="height:480px; border-left:1px solid black; border-right:1px solid black;">
+                        <t t-if="doc.lines">
+                        <div style="border-bottom:1px solid black;">
+                            <table style="width:100%;">
+                                <thead>
+                                    <tr style="border-bottom:1px solid black;">
+                                        <td class="text-center" style="width:60px; padding:5px;">
+                                            <span>ลำดับที่<br/>Item</span>
+                                        </td>
+                                        <td class="text-center" style="border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>รายการสินค้า<br/>Descrition</span>
+                                        </td>
+                                        <td class="text-right" style="width:120px; padding: 5px 10px;">
+                                            <span>จำนวนเงิน<br/>Amount</span>
+                                        </td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="seq" t-value="0"/>
+                                    <t t-foreach="doc.lines" t-as="line" class="row">
+                                        <tr>
+                                            <td class="text-center" style="padding: 5px 10px;">
+                                                <t t-set="seq" t-value="seq + 1"/>
+                                                <span t-esc="seq"/>
+                                            </td>
+                                            <td class="text-left" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <span t-field="line.invoice_id.number"/>
+                                            </td>
+                                            <td class="text-right" style="padding: 5px 10px;">
+                                                <t t-set="amount" t-value="line.amount"/>
+                                                <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        </t>
+                    </div>
+
+                    <div style="height:306px; border-left:1px solid black; border-right:1px solid black;vertical-align:bottom;">
+                            <table style="width: 100%;">
+                                <tbody>
+                                    <tr>
+                                        <td style="width:10px;">
+                                        </td>
+                                        <td style="width:90px;">
+                                        </td>
+                                        <td style="width:100px;">
+                                        </td>
+                                        <td style="width:320px;">
+                                        </td>
+                                        <td style="width:150px;">
+                                        </td>
+                                        <td style="width:120px;">
+                                        </td>
+                                    </tr>
+                                    <tr style="border-top:1px solid black;">
+                                        <td style="border-right:1px solid black; padding: 5px 10px;" colspan="4">หมายเหตุ / Remark</td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;"></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-bottom:1px solid black; border-right:1px solid black; padding: 5px 10px;" colspan="4"></td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">รวมทั้งสิ้น / Total</td>
+                                        <td class="text-right" style="padding: 5px 10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_subtotal)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-top:1px solid black; border-right:1px solid black; padding: 5px 10px;" colspan="4">(ยอดรวมตัวอักษร)</td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">ภาษีมูลค่าเพิ่ม 7 % / Vat</td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_subtax)"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid black;">
+                                        <td class="text-center" style="border-right:1px solid black; padding: 5px 10px;" colspan="4">
+                                            (<span t-esc="doc.amount_inv_word"/>)
+                                        </td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">จำนวนเงินทั้งสิ้น / Total Amount</td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_inv)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_cash">&#9745;</t>
+                                                <t t-if="not doc.check_cash">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เงินสด</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_cash" t-esc="'{0:,.2f}'.format(doc.paid_cash)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_bank">&#9745;</t>
+                                                <t t-if="not doc.check_bank">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เงินโอน</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_transfer" t-esc="'{0:,.2f}'.format(doc.paid_transfer)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_cheques">&#9745;</t>
+                                                <t t-if="not doc.check_cheques">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เช็ค</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_cheque" t-esc="'{0:,.2f}'.format(doc.paid_cheque)"/>
+                                        </td>
+                                        <td colspan="3">
+                                            <table style="width:100%; padding-right:5px;">
+                                                <tr t-foreach="doc.cheques" t-as="line">
+                                                    <td style="width:150px;">
+                                                        เลขที
+                                                        <t t-esc="line.number"/>
+                                                    </td>
+                                                    <td style="width:100px;">
+                                                        วันที่
+                                                        <t t-if="line.date_cheque" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_cheque,'%Y-%m-%d'))"/>
+                                                    </td>
+                                                    <td style="width:200px;">
+                                                        ธนาคาร
+                                                        <t t-esc="line.bank_id.name"/>
+                                                    </td>
+                                                    <td style="width:120px;">
+                                                        สาขา
+                                                        <t t-esc="line.branch"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_credit">&#9745;</t>
+                                                <t t-if="not doc.check_credit">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เครดิตการ์ด</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_credit_card" t-esc="'{0:,.2f}'.format(doc.paid_credit_card)"/>
+                                        </td>
+                                        <td colspan="3">
+                                            <table style="width:100%; padding-right:5px;">
+                                                <tr t-foreach="doc.credit_cards" t-as="line">
+                                                    <td style="width:150px;">
+                                                        เลขที
+                                                        <t t-esc="line.number"/>
+                                                    </td>
+                                                    <td style="width:100px;">
+                                                        วันที่
+                                                        <t t-if="line.date_credit_card" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_credit_card,'%Y-%m-%d'))"/>
+                                                    </td>
+                                                    <td style="width:200px;">
+                                                        ธนาคาร
+                                                        <t t-esc="line.bank_id.name"/>
+                                                    </td>
+                                                    <td style="width:120px;">
+                                                        สาขา
+                                                        <t t-esc="line.branch"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                    </div>
+
+                    <footer>
+                        <div class="footer" style="border:1px solid black; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;">
+                            <table style="width:100%;">
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td class="text-center">
+                                        <span>ในนาม </span><span t-field="doc.company_id.partner_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td class="text-center" style="width: 25%; border-bottom:1px solid black; border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 10px;">
+                                            <span>วันที่รับใบแจงหนี้ / ใบวางบิล</span><br/><span>Invoice date</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center" style="width: 25%; border-bottom:1px solid black; border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 10px;">
+                                            <span>วันที่นัดชำระ</span><br/><span>Date of payment</span>
+                                        </div>
+                                    </td>
+                                    <td/>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td colspan="2" style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td/>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td class="text-center">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้รับใบแจ้งหนี้ / Received</span>
+                                        </div>
+                                    </td>
+                                    <td colspan="2" class="text-center" style="border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้จัดทำ / Create by</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้อนุมัติ / Approved by</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </footer>
+
+                        </div>
+                        <div style="page-break-after: always;"/>
+                    </t>
+                </t>
+            </t>
+        </div>
+    </template>
+
+
+
+    <template id="report_receipt_payment_detail">
+    <!--<t t-call="web.external_layout"></t>-->
+        <div class="article" style="font-family: loma;color: black;">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})" />
+                <t t-set="printlist" t-value="[ {'type':'master','num':actions_report['master']} , {'type':'copy','num':actions_report['copy']} ]"/>
+                <t t-foreach="printlist" t-as="js">
+                    <t t-foreach="js['num']" t-as="num">
+                        <div class="page">
+                            <div class="oe_structure"/>
+
+                    <header>
+                        <div>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="width:13%; vertical-align:top; padding-top:15px; height:170px;">
+                                        <img t-if="doc.company_id.logo" t-att-src="'data:image/png;base64,%s' % to_text(doc.company_id.logo)" style="max-height: 100px; max-width: 100px;"/>
+                                    </td>
+                                    <td style="width:62%; vertical-align:top; padding-top:15px;">
+                                        <!--<img t-if="doc.company_id.logo" t-att-src="'data:image/png;base64,%s' % to_text(doc.company_id.logo)" class="pull-left"/>-->
+                                        <div>
+                                            <strong style="font-weight: bold; font-size: 18px;" t-field="doc.company_id.partner_id.name"/>
+                                            <strong style="font-weight: bold; font-size: 13px;" t-if="doc.company_id.partner_id.branch_ref == '00000'"> (สำนักงานใหญ่)</strong>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong t-field="doc.company_id.partner_id.street"/>
+                                            <strong t-field="doc.company_id.partner_id.zip"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong>Tel </strong>
+                                            <strong t-field="doc.company_id.partner_id.phone"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong t-field="doc.company_id.partner_id.email"/>
+                                            <strong t-field="doc.company_id.partner_id.website"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong>เลขประจำตัวผู้เสียภาษี</strong>
+                                            <strong t-field="doc.company_id.partner_id.tin"/>
+                                        </div>
+                                    </td>
+                                    <td style="width:25%; vertical-align:top;">
+                                        <div style="text-align:right; font-size: 13px;">
+                                            <span>พิมพ์วันที่ : </span>
+                                            <span t-esc="time.strftime('%d/%m/%Y')"/>
+                                        </div>
+                                        <div style="text-align:center; font-size: 15px; margin-top: 10px; margin-bottom: 10px;">
+                                            <t t-if="doc.check_doc_type != 'tax'">
+                                                <span><b>ใบเสร็จรับเงิน</b></span>
+                                                <br/>
+                                                <span><b>RECEIPT</b></span>
+                                            </t>
+                                            <t t-if="doc.check_doc_type == 'tax'">
+                                                <span><b>ใบเสร็จรับเงิน / ใบกำกับภาษี</b></span>
+                                                <br/>
+                                                <span><b>RECEIPT / TAX INVOICE</b></span>
+                                            </t>
+                                        </div>
+                                        <div style="text-align:center; font-size: 15px; border:1px solid black; margin-left: 25px; margin-right: 25px; border-radius: 20px;">
+                                            <t t-if="js['type'] == 'master'">
+                                                <span>ต้นฉบับ</span><br/><span>ORIGINAL</span>
+                                            </t>
+                                            <t t-if="js['type'] == 'copy'">
+                                                <span>สำเนา</span><br/><span>COPY</span>
+                                            </t>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="width:60%;">
+                                        <div style="height:160px; padding-left:30px; padding-top:10px; border:1px solid black; border-top-left-radius: 20px;">
+                                            <div>
+                                                <span>รหัสลูกค้า / Cust. Code : </span>
+                                                <span t-field="doc.partner_id.ref"/>
+                                            </div>
+                                            <div>
+                                                <span>ชื่อลูกค้า / Cust.Name : </span>
+                                                <span t-field="doc.partner_id.name"/>
+                                                <t t-if="doc.partner_id.branch_ref"> (สาขา <t t-esc="doc.partner_id.branch_ref"/>)</t>
+                                            </div>
+                                            <div>
+                                                <span>เลขประจำตัวผู้เสียภาษี / ID No. : </span>
+                                                <span t-field="doc.partner_id.tin"/>
+                                            </div>
+                                            <div>
+                                                <span>ที่อยู่ / Address : </span>
+                                                <span t-field="doc.partner_id.street"/>
+                                                <span t-field="doc.partner_id.zip"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="width:40%;">
+                                        <div style="height:160px; padding-left:30px; padding-top:10px; border-top:1px solid black; border-bottom:1px solid black; border-right:1px solid black; border-top-right-radius: 20px;">
+                                            <div>
+                                                <span>เลขที่ / No. : </span>
+                                                <span t-if="doc.taxinvoice_no == ''" t-field="doc.name"/>
+                                                <span t-if="doc.taxinvoice_no != ''" t-field="doc.taxinvoice_no"/>
+                                            </div>
+                                            <div>
+                                                <span>วันที่ / Date : </span>
+                                                <span t-field="doc.payment_date"/>
+                                            </div>
+                                            <div>
+                                                <span>กำหนดชำระเงิน / Term : </span>
+                                                <span t-field="doc.partner_id.property_payment_term_id.name"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </header>
+
+                    <div style="height:480px; border-left:1px solid black; border-right:1px solid black;">
+                        <t t-if="doc.lines">
+                        <div style="border-bottom:1px solid black;">
+                            <table style="width:100%;">
+                                <thead>
+                                    <tr style="border-bottom:1px solid black;">
+                                        <td class="text-center" style="width:60px; padding:5px;">
+                                            <span>ลำดับที่<br/>Item</span>
+                                        </td>
+                                        <td class="text-center" style="border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>รายการสินค้า<br/>Descrition</span>
+                                        </td>
+                                        <td class="text-center" style="width:80px; border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>จำนวน<br/>Quantity</span>
+                                        </td>
+                                        <td class="text-center" style="width:80px; border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>หน่วย<br/>Unit</span>
+                                        </td>
+                                        <td class="text-center" style="width:100px; border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>ราคาหน่วยละ<br/>Unit Price</span>
+                                        </td>
+                                        <td class="text-center" style="width:80px; border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>ส่วนลด<br/>Discount</span>
+                                        </td>
+                                        <td class="text-right" style="width:120px; padding: 5px 10px;">
+                                            <span>จำนวนเงิน<br/>Amount</span>
+                                        </td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="seq" t-value="0"/>
+                                    <t t-foreach="doc.lines" t-as="sub">
+                                    <t t-foreach="sub.invoice_id.invoice_line_ids" t-as="line">
+                                        <tr>
+                                            <td class="text-center" style="padding: 5px 10px;">
+                                                <t t-set="seq" t-value="seq + 1"/>
+                                                <span t-esc="seq"/>
+                                            </td>
+                                            <td class="text-left" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <t t-if="line.product_id">
+                                                    [<t t-esc="line.product_id.default_code"/>] <t t-esc="line.product_id.name"/>
+                                                </t>
+                                                <t t-if="not line.product_id" t-esc="line.name"/>
+                                            </td>
+                                            <td class="text-right" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <span t-esc="'{0:,.2f}'.format(line.quantity)"/>
+                                            </td>
+                                            <td class="text-left" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <span t-if="line.uom_id" t-esc="line.uom_id.name"/>
+                                            </td>
+                                            <td class="text-right" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <span t-esc="'{0:,.2f}'.format(line.price_unit)"/>
+                                            </td>
+                                            <td class="text-right" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <span t-esc="'{0:,.2f}'.format(line.discount)"/>
+                                            </td>
+                                            <td class="text-right" style="padding: 5px 10px;">
+                                                <span t-esc="'{0:,.2f}'.format(line.price_subtotal)"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        </t>
+                    </div>
+
+                    <div style="height:306px; border-left:1px solid black; border-right:1px solid black;vertical-align:bottom;">
+                            <table style="width: 100%;">
+                                <tbody>
+                                    <tr>
+                                        <td style="width:10px;">
+                                        </td>
+                                        <td style="width:90px;">
+                                        </td>
+                                        <td style="width:100px;">
+                                        </td>
+                                        <td style="width:320px;">
+                                        </td>
+                                        <td style="width:150px;">
+                                        </td>
+                                        <td style="width:120px;">
+                                        </td>
+                                    </tr>
+                                    <tr style="border-top:1px solid black;">
+                                        <td style="border-right:1px solid black; padding: 5px 10px;" colspan="4">หมายเหตุ / Remark</td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;"></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-bottom:1px solid black; border-right:1px solid black; padding: 5px 10px;" colspan="4"></td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">รวมทั้งสิ้น / Total</td>
+                                        <td class="text-right" style="padding: 5px 10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_subtotal)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-top:1px solid black; border-right:1px solid black; padding: 5px 10px;" colspan="4">(ยอดรวมตัวอักษร)</td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">ภาษีมูลค่าเพิ่ม 7 % / Vat</td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_subtax)"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid black;">
+                                        <td class="text-center" style="border-right:1px solid black; padding: 5px 10px;" colspan="4">
+                                            (<span t-esc="doc.amount_inv_word"/>)
+                                        </td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">จำนวนเงินทั้งสิ้น / Total Amount</td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_inv)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_cash">&#9745;</t>
+                                                <t t-if="not doc.check_cash">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เงินสด</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_cash" t-esc="'{0:,.2f}'.format(doc.paid_cash)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_bank">&#9745;</t>
+                                                <t t-if="not doc.check_bank">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เงินโอน</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_transfer" t-esc="'{0:,.2f}'.format(doc.paid_transfer)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_cheques">&#9745;</t>
+                                                <t t-if="not doc.check_cheques">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เช็ค</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_cheque" t-esc="'{0:,.2f}'.format(doc.paid_cheque)"/>
+                                        </td>
+                                        <td colspan="3">
+                                            <table style="width:100%; padding-right:5px;">
+                                                <tr t-foreach="doc.cheques" t-as="line">
+                                                    <td style="width:150px;">
+                                                        เลขที
+                                                        <t t-esc="line.number"/>
+                                                    </td>
+                                                    <td style="width:100px;">
+                                                        วันที่
+                                                        <t t-if="line.date_cheque" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_cheque,'%Y-%m-%d'))"/>
+                                                    </td>
+                                                    <td style="width:200px;">
+                                                        ธนาคาร
+                                                        <t t-esc="line.bank_id.name"/>
+                                                    </td>
+                                                    <td style="width:120px;">
+                                                        สาขา
+                                                        <t t-esc="line.branch"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_credit">&#9745;</t>
+                                                <t t-if="not doc.check_credit">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เครดิตการ์ด</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_credit_card" t-esc="'{0:,.2f}'.format(doc.paid_credit_card)"/>
+                                        </td>
+                                        <td colspan="3">
+                                            <table style="width:100%; padding-right:5px;">
+                                                <tr t-foreach="doc.credit_cards" t-as="line">
+                                                    <td style="width:150px;">
+                                                        เลขที
+                                                        <t t-esc="line.number"/>
+                                                    </td>
+                                                    <td style="width:100px;">
+                                                        วันที่
+                                                        <t t-if="line.date_credit_card" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_credit_card,'%Y-%m-%d'))"/>
+                                                    </td>
+                                                    <td style="width:200px;">
+                                                        ธนาคาร
+                                                        <t t-esc="line.bank_id.name"/>
+                                                    </td>
+                                                    <td style="width:120px;">
+                                                        สาขา
+                                                        <t t-esc="line.branch"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                    </div>
+
+                    <footer>
+                        <div class="footer" style="border:1px solid black; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;">
+                            <table style="width:100%;">
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td class="text-center">
+                                        <span>ในนาม </span><span t-field="doc.company_id.partner_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td class="text-center" style="width: 25%; border-bottom:1px solid black; border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 10px;">
+                                            <span>วันที่รับใบแจงหนี้ / ใบวางบิล</span><br/><span>Invoice date</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center" style="width: 25%; border-bottom:1px solid black; border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 10px;">
+                                            <span>วันที่นัดชำระ</span><br/><span>Date of payment</span>
+                                        </div>
+                                    </td>
+                                    <td/>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td colspan="2" style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td/>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td class="text-center">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้รับใบแจ้งหนี้ / Received</span>
+                                        </div>
+                                    </td>
+                                    <td colspan="2" class="text-center" style="border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้จัดทำ / Create by</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้อนุมัติ / Approved by</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </footer>
+
+                        </div>
+                        <div style="page-break-after: always;"/>
+                    </t>
+                </t>
+            </t>
+        </div>
+    </template>
+
+    <template id="report_receipt_payment_summary">
+    <!--<t t-call="web.external_layout"></t>-->
+        <div class="article" style="font-family: loma;color: black;">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})" />
+                <t t-set="printlist" t-value="[ {'type':'master','num':actions_report['master']} , {'type':'copy','num':actions_report['copy']} ]"/>
+                <t t-foreach="printlist" t-as="js">
+                    <t t-foreach="js['num']" t-as="num">
+                        <div class="page">
+                            <div class="oe_structure"/>
+
+                    <header>
+                        <div>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="width:13%; vertical-align:top; padding-top:15px; height:170px;">
+                                        <img t-if="doc.company_id.logo" t-att-src="'data:image/png;base64,%s' % to_text(doc.company_id.logo)" style="max-height: 100px; max-width: 100px;"/>
+                                    </td>
+                                    <td style="width:62%; vertical-align:top; padding-top:15px;">
+                                        <!--<img t-if="doc.company_id.logo" t-att-src="'data:image/png;base64,%s' % to_text(doc.company_id.logo)" class="pull-left"/>-->
+                                        <div>
+                                            <strong style="font-weight: bold; font-size: 18px;" t-field="doc.company_id.partner_id.name"/>
+                                            <strong style="font-weight: bold; font-size: 13px;" t-if="doc.company_id.partner_id.branch_ref == '00000'"> (สำนักงานใหญ่)</strong>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong t-field="doc.company_id.partner_id.street"/>
+                                            <strong t-field="doc.company_id.partner_id.zip"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong>Tel </strong>
+                                            <strong t-field="doc.company_id.partner_id.phone"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong t-field="doc.company_id.partner_id.email"/>
+                                            <strong t-field="doc.company_id.partner_id.website"/>
+                                        </div>
+                                        <div style="font-weight: bold; font-size: 13px;">
+                                            <strong>เลขประจำตัวผู้เสียภาษี</strong>
+                                            <strong t-field="doc.company_id.partner_id.tin"/>
+                                        </div>
+                                    </td>
+                                    <td style="width:25%; vertical-align:top;">
+                                        <div style="text-align:right; font-size: 13px;">
+                                            <span>พิมพ์วันที่ : </span>
+                                            <span t-esc="time.strftime('%d/%m/%Y')"/>
+                                        </div>
+                                        <div style="text-align:center; font-size: 15px; margin-top: 10px; margin-bottom: 10px;">
+                                            <t t-if="doc.check_doc_type != 'tax'">
+                                                <span><b>ใบเสร็จรับเงิน</b></span>
+                                                <br/>
+                                                <span><b>RECEIPT</b></span>
+                                            </t>
+                                            <t t-if="doc.check_doc_type == 'tax'">
+                                                <span><b>ใบเสร็จรับเงิน / ใบกำกับภาษี</b></span>
+                                                <br/>
+                                                <span><b>RECEIPT / TAX INVOICE</b></span>
+                                            </t>
+                                        </div>
+                                        <div style="text-align:center; font-size: 15px; border:1px solid black; margin-left: 25px; margin-right: 25px; border-radius: 20px;">
+                                            <t t-if="js['type'] == 'master'">
+                                                <span>ต้นฉบับ</span><br/><span>ORIGINAL</span>
+                                            </t>
+                                            <t t-if="js['type'] == 'copy'">
+                                                <span>สำเนา</span><br/><span>COPY</span>
+                                            </t>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="width:60%;">
+                                        <div style="height:160px; padding-left:30px; padding-top:10px; border:1px solid black; border-top-left-radius: 20px;">
+                                            <div>
+                                                <span>รหัสลูกค้า / Cust. Code : </span>
+                                                <span t-field="doc.partner_id.ref"/>
+                                            </div>
+                                            <div>
+                                                <span>ชื่อลูกค้า / Cust.Name : </span>
+                                                <span t-field="doc.partner_id.name"/>
+                                                <t t-if="doc.partner_id.branch_ref"> (สาขา <t t-esc="doc.partner_id.branch_ref"/>)</t>
+                                            </div>
+                                            <div>
+                                                <span>เลขประจำตัวผู้เสียภาษี / ID No. : </span>
+                                                <span t-field="doc.partner_id.tin"/>
+                                            </div>
+                                            <div>
+                                                <span>ที่อยู่ / Address : </span>
+                                                <span t-field="doc.partner_id.street"/>
+                                                <span t-field="doc.partner_id.zip"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="width:40%;">
+                                        <div style="height:160px; padding-left:30px; padding-top:10px; border-top:1px solid black; border-bottom:1px solid black; border-right:1px solid black; border-top-right-radius: 20px;">
+                                            <div>
+                                                <span>เลขที่ / No. : </span>
+                                                <span t-if="doc.taxinvoice_no == ''" t-field="doc.name"/>
+                                                <span t-if="doc.taxinvoice_no != ''" t-field="doc.taxinvoice_no"/>
+                                            </div>
+                                            <div>
+                                                <span>วันที่ / Date : </span>
+                                                <span t-field="doc.payment_date"/>
+                                            </div>
+                                            <div>
+                                                <span>กำหนดชำระเงิน / Term : </span>
+                                                <span t-field="doc.partner_id.property_payment_term_id.name"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </header>
+
+                    <div style="height:480px; border-left:1px solid black; border-right:1px solid black;">
+                        <t t-if="doc.lines">
+                        <div style="border-bottom:1px solid black;">
+                            <table style="width:100%;">
+                                <thead>
+                                    <tr style="border-bottom:1px solid black;">
+                                        <td class="text-center" style="width:60px; padding:5px;">
+                                            <span>ลำดับที่<br/>Item</span>
+                                        </td>
+                                        <td class="text-center" style="border-left:1px solid black; border-right:1px solid black; padding:5px;">
+                                            <span>รายการสินค้า<br/>Descrition</span>
+                                        </td>
+                                        <td class="text-right" style="width:120px; padding: 5px 10px;">
+                                            <span>จำนวนเงิน<br/>Amount</span>
+                                        </td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="seq" t-value="0"/>
+                                    <t t-foreach="doc.lines" t-as="line" class="row">
+                                        <tr>
+                                            <td class="text-center" style="padding: 5px 10px;">
+                                                <t t-set="seq" t-value="seq + 1"/>
+                                                <span t-esc="seq"/>
+                                            </td>
+                                            <td class="text-left" style="border-left:1px solid black; border-right:1px solid black; padding: 5px 10px;">
+                                                <span t-field="line.invoice_id.number"/>
+                                            </td>
+                                            <td class="text-right" style="padding: 5px 10px;">
+                                                <t t-set="amount" t-value="line.amount"/>
+                                                <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        </t>
+                    </div>
+
+                    <div style="height:306px; border-left:1px solid black; border-right:1px solid black;vertical-align:bottom;">
+                            <table style="width: 100%;">
+                                <tbody>
+                                    <tr>
+                                        <td style="width:10px;">
+                                        </td>
+                                        <td style="width:90px;">
+                                        </td>
+                                        <td style="width:100px;">
+                                        </td>
+                                        <td style="width:320px;">
+                                        </td>
+                                        <td style="width:150px;">
+                                        </td>
+                                        <td style="width:120px;">
+                                        </td>
+                                    </tr>
+                                    <tr style="border-top:1px solid black;">
+                                        <td style="border-right:1px solid black; padding: 5px 10px;" colspan="4">หมายเหตุ / Remark</td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;"></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-bottom:1px solid black; border-right:1px solid black; padding: 5px 10px;" colspan="4"></td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">รวมทั้งสิ้น / Total</td>
+                                        <td class="text-right" style="padding: 5px 10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_subtotal)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-top:1px solid black; border-right:1px solid black; padding: 5px 10px;" colspan="4">(ยอดรวมตัวอักษร)</td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">ภาษีมูลค่าเพิ่ม 7 % / Vat</td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_subtax)"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid black;">
+                                        <td class="text-center" style="border-right:1px solid black; padding: 5px 10px;" colspan="4">
+                                            (<span t-esc="doc.amount_inv_word"/>)
+                                        </td>
+                                        <td style="border-right:1px solid black; padding: 5px 10px;">จำนวนเงินทั้งสิ้น / Total Amount</td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <span t-esc="'{0:,.2f}'.format(doc.amount_inv)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_cash">&#9745;</t>
+                                                <t t-if="not doc.check_cash">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เงินสด</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_cash" t-esc="'{0:,.2f}'.format(doc.paid_cash)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_bank">&#9745;</t>
+                                                <t t-if="not doc.check_bank">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เงินโอน</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_transfer" t-esc="'{0:,.2f}'.format(doc.paid_transfer)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_cheques">&#9745;</t>
+                                                <t t-if="not doc.check_cheques">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เช็ค</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_cheque" t-esc="'{0:,.2f}'.format(doc.paid_cheque)"/>
+                                        </td>
+                                        <td colspan="3">
+                                            <table style="width:100%; padding-right:5px;">
+                                                <tr t-foreach="doc.cheques" t-as="line">
+                                                    <td style="width:150px;">
+                                                        เลขที
+                                                        <t t-esc="line.number"/>
+                                                    </td>
+                                                    <td style="width:100px;">
+                                                        วันที่
+                                                        <t t-if="line.date_cheque" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_cheque,'%Y-%m-%d'))"/>
+                                                    </td>
+                                                    <td style="width:200px;">
+                                                        ธนาคาร
+                                                        <t t-esc="line.bank_id.name"/>
+                                                    </td>
+                                                    <td style="width:120px;">
+                                                        สาขา
+                                                        <t t-esc="line.branch"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="font-size: 18px;">
+                                                <t t-if="doc.check_credit">&#9745;</t>
+                                                <t t-if="not doc.check_credit">&#9744;</t>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span>เครดิตการ์ด</span>
+                                        </td>
+                                        <td class="text-right" style="padding-right:10px;">
+                                            <t t-if="doc.paid_credit_card" t-esc="'{0:,.2f}'.format(doc.paid_credit_card)"/>
+                                        </td>
+                                        <td colspan="3">
+                                            <table style="width:100%; padding-right:5px;">
+                                                <tr t-foreach="doc.credit_cards" t-as="line">
+                                                    <td style="width:150px;">
+                                                        เลขที
+                                                        <t t-esc="line.number"/>
+                                                    </td>
+                                                    <td style="width:100px;">
+                                                        วันที่
+                                                        <t t-if="line.date_credit_card" t-esc="time.strftime('%d/%m/%Y',time.strptime(line.date_credit_card,'%Y-%m-%d'))"/>
+                                                    </td>
+                                                    <td style="width:200px;">
+                                                        ธนาคาร
+                                                        <t t-esc="line.bank_id.name"/>
+                                                    </td>
+                                                    <td style="width:120px;">
+                                                        สาขา
+                                                        <t t-esc="line.branch"/>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                    </div>
+
+                    <footer>
+                        <div class="footer" style="border:1px solid black; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;">
+                            <table style="width:100%;">
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td class="text-center">
+                                        <span>ในนาม </span><span t-field="doc.company_id.partner_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td class="text-center" style="width: 25%; border-bottom:1px solid black; border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 10px;">
+                                            <span>วันที่รับใบแจงหนี้ / ใบวางบิล</span><br/><span>Invoice date</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center" style="width: 25%; border-bottom:1px solid black; border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 10px;">
+                                            <span>วันที่นัดชำระ</span><br/><span>Date of payment</span>
+                                        </div>
+                                    </td>
+                                    <td/>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td/>
+                                    <td colspan="2" style="border-left:1px solid black; border-right:1px solid black;"/>
+                                    <td/>
+                                </tr>
+                                <tr style="height: 40px;">
+                                    <td class="text-center">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้รับใบแจ้งหนี้ / Received</span>
+                                        </div>
+                                    </td>
+                                    <td colspan="2" class="text-center" style="border-left:1px solid black; border-right:1px solid black;">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้จัดทำ / Create by</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div style="border-top:1px dotted black; margin: 0px 20px">
+                                            <span>ผู้อนุมัติ / Approved by</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </footer>
+
+                        </div>
+                        <div style="page-break-after: always;"/>
+                    </t>
+                </t>
+            </t>
+        </div>
+    </template>
+
+
+</odoo>
+

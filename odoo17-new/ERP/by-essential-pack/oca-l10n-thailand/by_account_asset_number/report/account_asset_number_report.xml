@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_asset_number_inherit" inherit_id="account_asset_number.report_asset_number">
+        <xpath expr="//div" position="attributes">
+            <attribute name="class">asset-qr-label-asset-page</attribute>
+        </xpath>
+        <xpath expr="//div" position="replace">
+            <t t-set="counter" t-value="0" />
+            <t t-set="asset_list" t-value="[]" />
+            <t t-foreach="docs" t-as="asset">
+                <t t-set="asset_list" t-value="asset_list + [asset]" />
+                <t t-set="counter" t-value="counter + 1" />
+                <t t-if="counter % 3 == 0">
+                    <div class="asset-qr-label-asset-page">
+                        <t t-foreach="asset_list" t-as="asset_item">
+                            <t t-call="account_asset_number.report_simple_asset_number" />
+                        </t>
+                    </div>
+                    <t t-set="asset_list" t-value="[]" />
+                </t>
+            </t>
+            <div class="asset-qr-label-asset-page">
+                <t t-foreach="asset_list" t-as="asset_item">
+                    <t t-call="account_asset_number.report_simple_asset_number" />
+                </t>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="report_simple_asset_number_inherit" inherit_id="account_asset_number.report_simple_asset_number">
+        <xpath expr="//div" position="replace">
+            <div class="asset-qr-box" t-att-style="break_after">
+                
+                <t t-if="asset_item.company_id.small_company_logo">
+
+                    <div class="row" style="width: 35mm;">
+                        <div class="col" style="width: 7.5mm">
+                            <img t-att-src="'data:image/png;base64,' + asset_item.company_id.small_company_logo.decode('utf-8')"
+                            class="asset-qr-company-logo" />
+                        </div>
+                        <div class="col asset-qr-company-shortname" style="width: 27.5mm;">
+                            <t t-out="asset_item.company_id.short_name[:6] or '-'" />
+                        </div>
+                    </div>
+
+                    <div class="asset-qr-number">
+                        <t t-out="asset_item.number or '-'" />
+                    </div>
+
+                    <div class="row" style="width: 35mm;">
+                        <div class="col" style="width: 15mm;">
+                            <t t-set="qr_content" t-value="(asset_item.company_id.code or '') + (asset_item.number or '')" />
+                            <t t-if="qr_content">
+                                <img 
+                                    t-att-src="'/report/barcode/QR/' + qr_content" 
+                                    class="asset-qr-qr-code" 
+                                />
+                            </t>
+                        </div>
+                        <div class="col asset-qr-name" style="width: 20.0mm;">
+                            <t t-out="asset_item.name[:32] if asset_item.name else '-'" />
+                        </div>
+                    </div>
+                </t>
+            
+            </div>
+        </xpath>
+    </template>
+
+    <record id="account_asset_number.report_account_asset_number" model="ir.actions.report">
+        <field name="paperformat_id" ref="by_account_asset_number.label_asset_qr"/>
+    </record>
+</odoo>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_property_form_inherit" model="ir.ui.view">
+        <field name="name">res.partner.purchase.property.form.inherit.1</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="purchase.view_partner_property_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='property_product_pricelist']" position="after">
+                <field name="customer_type" />
+                <field name="customer_code" />
+            </xpath>
+            <xpath expr="//field[@name='property_purchase_currency_id']" position="after">
+                <field name="is_a_vendor" />
+                <field name="vendor_code" />
+                <label for="enable_send_po_manual" />
+                <div name="enable_send_po_manual" class="o_row">
+                    <field name="enable_send_po_manual" string="Send PO By" />
+                    <span>Manual</span>
+                </div>
+                <label for="enable_send_po_email" class="d-none" />
+                <div name="enable_send_po_email" class="o_row">
+                    <field name="enable_send_po_email" />
+                    <span>Email</span>
+                    <div invisible="not enable_send_po_email">
+                        <span>:</span>
+                        <field name="po_email" class="oe_inline" field_id="po_email"
+                            placeholder="e.g. Email..." />
+                    </div>
+                </div>
+                <label for="enable_send_po_edi" class="d-none" />
+                <div name="enable_send_po_edi" class="o_row">
+                    <field name="enable_send_po_edi" />
+                    <span>EDI</span>
+                    <div invisible="not enable_send_po_edi">
+                        <span>:</span>
+                        <field name="po_edi_email" class="oe_inline" field_id="po_edi_email"
+                            placeholder="e.g. Email..." />
+                    </div>
+                </div>
+                <field name="eft_email" placeholder="e.g. email_1@example.com,email_2@example.com" />
+            </xpath>
+            <field name="buyer_id" position="before">
+                <field name="is_non_vat"/>
+            </field>
+        </field>
+    </record>
+</odoo>

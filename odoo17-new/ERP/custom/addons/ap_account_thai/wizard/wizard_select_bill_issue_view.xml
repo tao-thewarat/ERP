@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+ <data>
+    <record id="wizard_select_bill_issue" model="ir.ui.view">
+        <field name="name">Select Bill Issue</field>
+        <field name="model">select.bill.issue</field>
+        <field name="arch" type="xml">
+            <form string="Select Bill Issues">
+                <field name='partner_id' invisible="1"/>
+                <field name='date' invisible="1"/>
+                <field name="type" invisible='1' />
+                <field name="currency_id" invisible='1' />
+                 <div colspan="4">
+                    <field name="bill_ids" nolabel="1" options="{'no_create': True}" domain="[('date','&#60;=',date), ('partner_id','=',partner_id), ('state','=','confirmed'),('type','=',type),('currency_id','=',currency_id)]"/>
+                </div>
+                <footer colspan="4">
+                    <button string="Select" type="object" name="btn_select" class="oe_highlight"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+
+            </form>
+
+        </field>
+    </record>
+
+    <record id="wizard_select_bill_issue_multi_customer" model="ir.ui.view">
+        <field name="name">Select Bill Issue</field>
+        <field name="model">select.bill.issue</field>
+        <field name="arch" type="xml">
+            <form string="Select Bill Issues">
+                <field name='partner_id' invisible="1"/>
+                <field name='date' invisible="1"/>
+                <field name="type" invisible='1' />
+                <field name="currency_id" invisible='1' />
+                <group>
+                    <field name="bill_ids" nolabel="1" options="{'no_create': True}" domain="[('date','&#60;=',date), ('state','=','confirmed'),('type','=',type),('currency_id','=',currency_id)]"/>
+                </group>
+
+                <footer colspan="4">
+                    <button string="Select" type="object" name="btn_select" class="oe_highlight"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+
+            </form>
+
+        </field>
+    </record>
+
+    <record id="action_select_bill_issue" model="ir.actions.act_window">
+        <field name="name">Bill Issues</field>
+        <field name="res_model">select.bill.issue</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="wizard_select_bill_issue"/>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_select_bill_issue_multi_customer" model="ir.actions.act_window">
+        <field name="name">Bill Issues</field>
+        <field name="res_model">select.bill.issue</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="wizard_select_bill_issue_multi_customer"/>
+        <field name="target">new</field>
+    </record>
+ </data>
+</odoo>

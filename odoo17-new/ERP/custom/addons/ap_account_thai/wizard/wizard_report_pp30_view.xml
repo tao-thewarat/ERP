@@ -1,0 +1,538 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_report_pp30_form" model="ir.ui.view">
+            <field name="name">wizard.report.pp30</field>
+            <field name="model">wizard.report.pp30</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id"/>-->
+                        <newline/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="print_type"/>
+                        <field name="tax_rate" attrs="{'invisible': [('print_type','not in',(''))]}"/>
+                        <field name="excess" attrs="{'invisible': [('print_type','not in',(''))]}"/>
+                        <field name="other" attrs="{'invisible': [('print_type','not in',(''))]}"/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <record id="actions_report_pp30" model="ir.actions.act_window">
+        <field name="name">PP30 Report</field>
+        <field name="res_model">wizard.report.pp30</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_report_pp30" parent="menu_report_tax" 
+        action="actions_report_pp30" sequence="11"/>
+
+
+    <report id="wizard_report_pp30_attach"
+        string="PP30 Attach Report"
+        model="wizard.report.pp30"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_pp30_attach"
+        name="ac_account_thai.report_pp30_attach"
+        paperformat="ac_account_thai.paperformat_print_a4_landscape"
+        />
+
+    <report id="wizard_report_pp30_cover"
+        string="PP30 Cover Report"
+        model="wizard.report.pp30"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_pp30_cover"
+        name="ac_account_thai.report_pp30_cover"
+        paperformat="ac_account_thai.paperformat_print_a4_portrait"
+        />
+
+
+    <template id="report_pp30_attach">
+        <t t-call="web.html_container">
+        <!--<t t-call="web.external_layout">-->
+        <div class="article">
+            <div class="oe_structure"/>
+
+            <t t-set="seq" t-value="1"/>
+            <t t-foreach="lines" t-as="sub">
+
+                <div class="page" style="background-image:url(/ac_account_thai/static/src/img/PP30_attach.png);
+                    background-size:297mm 210mm;background-position:top;height:210mm;">
+                    <div style="font-family: loma;color: black;font-size: 11px;">
+
+                        <div style="height:235;">
+                            <table style="width:100%;">
+                                <tr>
+                                    <td class="text-right" style="padding-top:65px;" colspan="2">
+                                        <span style="padding-right:85px;" t-esc="sub.get('page')"/>
+                                        <span style="padding-right:50px;" t-esc="sub.get('all')"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="width:65%;padding-left:280px;">&#10004;</td>
+                                    <td style="padding-top:22px;">
+                                        <span t-esc="sub.get('month')"/>
+                                        <span style="padding-left:180px;" t-esc="sub.get('year')"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">
+                                        <span style="padding-left:120px;" t-esc="company.partner_id.name"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <div style="padding-top:10px;padding-right:13px;">
+                                              <t t-if="company.partner_id.tin">
+                                                  <t t-set="num" t-value="0"/>
+                                                  <t t-foreach="company.partner_id.tin" t-as="tin">
+                                                      <t t-if="num == 0"><span style="padding:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 1"><span style="padding-left:10px;padding-right:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 2"><span style="padding:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 3"><span style="padding:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 4"><span style="padding:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 5"><span style="padding-left:10px;padding-right:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 6"><span style="padding:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 7"><span style="padding:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 8"><span style="padding:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 9"><span style="padding:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 10"><span style="padding-left:10px;padding-right:2px;" t-esc="tin"/></t>
+                                                      <t t-if="num == 11"><span style="padding:2px;;" t-esc="tin"/></t>
+                                                      <t t-if="num == 12"><span style="padding-left:10px;padding-right:2px;" t-esc="tin"/></t>
+                                                      <t t-set="num" t-value="num + 1"/>
+                                                  </t>
+                                              </t>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="height:435;">
+                            <table style="width:100%;">
+                                <thead>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="sub.get('lines')" t-as="line">
+                                        <tr style="height:25px;">
+                                            <td class="text-center" style="width:53px"><span t-esc="seq"/></td>
+                                            <td class="text-left" style="width:80px;">
+                                                <t t-if="line.get('branch_id').ref">
+                                                    <t t-foreach="line.get('branch_id').ref" t-as="ref">
+                                                        <span style="padding:2px;" t-esc="ref"/>
+                                                    </t>
+                                                </t>
+                                            </td>
+                                            <td class="text-left" style="width:135px;">
+                                                <span t-esc="line.get('branch_id').name"/>
+                                            </td>
+                                            <td class="text-left" style="width:215px;">
+                                                <span t-esc="line.get('branch_id').street"/>
+                                            </td>
+                                            <td class="text-right" style="width:120px;padding-right:3px;">
+                                                <t t-set="amount" t-value="line.get('base_sale')"/>
+                                                <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))" style="padding-right:6px;"/>
+                                                <span t-esc="'{0:0>2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                            </td>
+                                            <td class="text-right" style="width:120px;padding-right:0px;">
+                                                <t t-set="amount" t-value="line.get('amount_sale')"/>
+                                                <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))" style="padding-right:6px;"/>
+                                                <span t-esc="'{0:0>2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                            </td>
+                                            <td class="text-right" style="width:120px;padding-right:0px;">
+                                                <t t-set="amount" t-value="line.get('base_purchase')"/>
+                                                <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))" style="padding-right:6px;"/>
+                                                <span t-esc="'{0:0>2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                            </td>
+                                            <td class="text-right" style="width:120px;padding-right:0px;">
+                                                <t t-set="amount" t-value="line.get('amount_purchase')"/>
+                                                <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))" style="padding-right:6px;"/>
+                                                <span t-esc="'{0:0>2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                            </td>
+                                            <td class="text-right" style="width:120px;padding-right:2px;">
+                                                <t t-set="amount" t-value="line.get('tax_amount')"/>
+                                                <t t-if="amount >= 0">
+                                                    <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))" style="padding-right:6px;"/>
+                                                    <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                                </t>
+                                                <t t-if="0 > amount">
+                                                    <span t-esc="'{0:,.0f}'.format(amount + ((amount * -1) % 1))" style="padding-right:6px;"/>
+                                                    <span t-esc="'{0:0&gt;2d}'.format(int(round((amount * -1) % 1, 2) * 100))"/>
+                                                </t>
+                                            </td>
+                                            <td class="text-center" style="width:8px;"><span/></td>
+                                        </tr>
+                                        <t t-set="seq" t-value="seq + 1"/>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="height:100;">
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="width:350px;"><span/></td>
+                                    <td><span/></td>
+                                    <td class="text-right" style="width:120px;padding-right:5px;">
+                                        <t t-set="amount" t-value="sub.get('base_sale')"/>
+                                        <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))" style="padding-right:6px;"/>
+                                        <span t-esc="'{0:0>2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                    </td>
+                                    <td class="text-right" style="width:120px;padding-right:2px;">
+                                        <t t-set="amount" t-value="sub.get('amount_sale')"/>
+                                        <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))" style="padding-right:6px;"/>
+                                        <span t-esc="'{0:0>2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                    </td>
+                                    <td class="text-right" style="width:120px;padding-right:2px;">
+                                        <t t-set="amount" t-value="sub.get('base_purchase')"/>
+                                        <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))" style="padding-right:6px;"/>
+                                        <span t-esc="'{0:0>2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                    </td>
+                                    <td class="text-right" style="width:120px;padding-right:2px;">
+                                        <t t-set="amount" t-value="sub.get('amount_purchase')"/>
+                                        <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))" style="padding-right:6px;"/>
+                                        <span t-esc="'{0:0>2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                    </td>
+                                    <td class="text-right" style="width:120px;padding-right:4px;">
+                                        <t t-set="amount" t-value="sub.get('tax_amount')"/>
+                                        <t t-if="amount >= 0">
+                                            <span t-esc="'{0:,.0f}'.format(amount - (amount % 1))" style="padding-right:6px;"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round(amount % 1, 2) * 100))"/>
+                                        </t>
+                                        <t t-if="0 > amount">
+                                            <span t-esc="'{0:,.0f}'.format(amount + ((amount * -1) % 1))" style="padding-right:6px;"/>
+                                            <span t-esc="'{0:0&gt;2d}'.format(int(round((amount * -1) % 1, 2) * 100))"/>
+                                        </t>
+                                    </td>
+                                    <td style="width:8px;"><span/></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div style="page-break-after: always;"/>
+            </t>
+        </div>
+        <!--</t>-->
+        </t>
+    </template>
+
+    <template id="report_pp30_cover">
+    <!--<t t-call="web.external_layout">-->
+        <div class="article">
+            <div class="oe_structure"/>
+            <div class="page" style="background-image:url(/ac_account_thai/static/src/img/PP30_cover-1.png);
+                background-size:210mm 297mm;background-position:top;height:297mm;">
+                <div style="page-break-after: always; font-family: loma;color: black; font-size: 11px;">
+                <!-- &#10003; &#10004; -->
+                <t t-foreach="lines" t-as="line">
+                    <table style="width:100%;">
+                        <thead>
+                        </thead>
+                        <tbody>
+                            <tr>
+                              <td style="padding-top:40px;height:100px;" colspan="2"/>
+                            </tr>
+                            <tr style="height:35px;">
+                              <td align="right" style="padding-top:15px;width:56%;">
+                                  <t t-if="company.partner_id.vat">
+                                      <t t-set="num" t-value="0"/>
+                                      <t t-foreach="company.partner_id.vat" t-as="tin">
+                                          <t t-if="num == 0"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                          <t t-if="num == 1"><span style="padding:4px;" t-esc="tin"/></t>
+                                          <t t-if="num == 2"><span style="padding:4px;" t-esc="tin"/></t>
+                                          <t t-if="num == 3"><span style="padding:4px;" t-esc="tin"/></t>
+                                          <t t-if="num == 4"><span style="padding-left:2px;padding-right:10px;" t-esc="tin"/></t>
+                                          <t t-if="num == 5"><span style="padding:4px;" t-esc="tin"/></t>
+                                          <t t-if="num == 6"><span style="padding:4px;" t-esc="tin"/></t>
+                                          <t t-if="num == 7"><span style="padding:3px;" t-esc="tin"/></t>
+                                          <t t-if="num == 8"><span style="padding:3px;" t-esc="tin"/></t>
+                                          <t t-if="num == 9"><span style="padding-left:2px;padding-right:15px;" t-esc="tin"/></t>
+                                          <t t-if="num == 10"><span style="padding:4px;" t-esc="tin"/></t>
+                                          <t t-if="num == 11"><span style="padding-left:2px;padding-right:13px;" t-esc="tin"/></t>
+                                          <t t-if="num == 12"><span style="padding-left:2px;padding-right:6px;" t-esc="tin"/></t>
+                                          <t t-set="num" t-value="num + 1"/>
+                                      </t>
+                                  </t>
+                              </td>
+                              <td style="vertical-align:top;" rowspan="3">
+                                  <table style="width:100%;">
+                                      <tr style="height:90px;">
+                                          <td colspan="6"><span/></td>
+                                      </tr>
+                                      <tr style="height:20px;">
+                                          <td style=" padding-top:2px; padding-left:10px;" colspan="6">&#10004;</td>
+                                      </tr>
+                                      <tr style="height:20px">
+                                          <td class="text-right" style="padding-top:4px;padding-right:30px;" colspan="6">
+                                              <t t-set="year" t-value="int(line.get('year')) + 543"/>
+                                              <span t-esc="year"/>
+                                          </td>
+                                      </tr>
+                                      <tr style="height:15px;">
+                                          <td style="width:10px;"/>
+                                          <td style="width:80px;">
+                                            <t t-if="line.get('month') == '01'">&#10004;</t><br/>
+                                            <t t-if="line.get('month') == '02'">&#10004;</t><br/>
+                                            <t t-if="line.get('month') == '03'">&#10004;</t><br/>
+                                          </td>
+                                          <td style="width:78px;">
+                                            <t t-if="line.get('month') == '04'">&#10004;</t><br/>
+                                            <t t-if="line.get('month') == '05'">&#10004;</t><br/>
+                                            <t t-if="line.get('month') == '06'">&#10004;</t><br/>
+                                          </td>
+                                          <td style="width:76px;">
+                                            <t t-if="line.get('month') == '07'">&#10004;</t><br/>
+                                            <t t-if="line.get('month') == '08'">&#10004;</t><br/>
+                                            <t t-if="line.get('month') == '09'">&#10004;</t><br/>
+                                          </td>
+                                          <td style="width:72px;">
+                                            <t t-if="line.get('month') == '10'">&#10004;</t><br/>
+                                            <t t-if="line.get('month') == '11'">&#10004;</t><br/>
+                                            <t t-if="line.get('month') == '12'">&#10004;</t><br/>
+                                          </td>
+                                          <td><span/></td>
+                                      </tr>
+                                  </table>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td class="text-right" style="padding-top:2px; padding-right:6px;">
+                                  <t t-if="company.partner_id.branch_ref">
+                                      <t t-foreach="company.partner_id.branch_ref" t-as="ref">
+                                          <span style="padding:2px;" t-esc="ref"/>
+                                      </t>
+                                  </t>
+                              </td>
+                            </tr>
+                            <tr style="height:260px;">
+                              <td style="padding-left:50px;">
+                                  <div style="padding-top:30px;">
+                                      <table style="width:100%;">
+                                          <tr style="height:22px;">
+                                              <td colspan="4">
+                                                  <span  style="padding-left:75px;" t-esc="company.partner_id.name"/>
+                                              </td>
+                                          </tr>
+                                          <tr style="height:21px;">
+                                              <td style="width:145px; padding-left:65px;">
+                                              <span><![CDATA[&nbsp;]]></span>
+                                                  <!-- <span t-esc="company.partner_id.building"/> -->
+
+                                              </td>
+                                              <td class="text-right" style="width:75px; padding-right:15px;">
+                                              <span><![CDATA[&nbsp;]]></span>
+                                                  <!-- <span t-esc="company.partner_id.room"/> -->
+                                              </td>
+                                              <td style="width:75px; padding-left:25px;">
+                                              <span><![CDATA[&nbsp;]]></span>
+                                                  <!-- <span t-esc="company.partner_id.floor"/> -->
+                                              </td>
+                                              <td style="width:80px;">
+                                              <span><![CDATA[&nbsp;]]></span>
+                                                  <!-- <span t-esc="company.partner_id.village"/> -->
+                                              </td>
+                                          </tr>
+                                          <tr style="height:21px;">
+                                              <td style="width:145px; padding-left:25px;">
+                                                  <span  style="padding-left:75px;" t-esc="company.partner_id.street_name"/>
+                                              </td>
+                                              <td style="width:75px; padding-left:5px;">
+                                              <span><![CDATA[&nbsp;]]></span>
+                                                  <!-- <span t-esc="company.partner_id.moo_no"/> -->
+                                              </td>
+                                              <td style="width:75px;">
+                                              <span><![CDATA[&nbsp;]]></span>
+                                                  <!-- <span t-esc="company.partner_id.lane"/> -->
+                                              </td>
+                                              <td style="width:80px;">
+                                              </td>
+                                          </tr>
+                                          <tr style="height:21px;">
+                                              <td style="padding-left:20px;" colspan="2">
+                                                  <span  t-esc="company.partner_id.street_number"/>
+                                              </td>
+                                              <td style="padding-left:10px;" colspan="2">
+                                                  <span t-esc="company.partner_id.street2"/>
+                                              </td>
+                                          </tr>
+                                          <tr style="height:21px;">
+                                              <td style="padding-left:50px;" colspan="2">
+                                                  <span t-esc="company.partner_id.city"/>
+                                              </td>
+                                              <td style="padding-left:10px;" colspan="2">
+                                                  <span t-esc="company.partner_id.province"/>
+                                              </td>
+                                          </tr>
+                                          <tr style="height:21px;">
+                                              <td style="padding-left:65px;" colspan="4">
+                                                  <t t-foreach="company.partner_id.zip" t-as="tzip">
+                                                      <span style="padding:1px;" t-esc="tzip"/>
+                                                  </t>
+                                              </td>
+                                          </tr>
+                                      </table>
+                                  </div>
+                              </td>
+                            </tr>
+                            <tr style="height:250px">
+                                <td class="text-right" colspan="2">
+                                    <table style="width:100%;">
+                                        <tr style="height:25px;">
+                                            <td><span/></td>
+                                            <td class="text-right">
+                                              <span t-esc="'{0:,.2f}'.format(line.get('base_sale')).replace('.',' ')"/>
+                                            </td>
+                                            <td colspan="3"/>
+                                        </tr>
+                                        <tr style="height:25px;">
+                                            <td><span/></td>
+                                            <td class="text-right">
+                                              <span t-esc="'{0:,.2f}'.format(0).replace('.',' ')"/>
+                                            </td>
+                                            <td colspan="3"/>
+                                        </tr>
+                                        <tr style="height:25px;">
+                                            <td><span/></td>
+                                            <td class="text-right">
+                                              <span t-esc="'{0:,.2f}'.format(0).replace('.',' ')"/>
+                                            </td>
+                                            <td colspan="3"/>
+                                        </tr>
+                                        <tr style="height:25px;">
+                                            <td><span/></td>
+                                            <td class="text-right">
+                                              <span t-esc="'{0:,.2f}'.format(line.get('base_sale')).replace('.',' ')"/>
+                                            </td>
+                                            <td colspan="3"/>
+                                        </tr>
+                                        <tr style="height:30px;">
+                                            <td colspan="3"/>
+                                            <td class="text-right">
+                                              <span  t-esc="'{0:,.2f}'.format(line.get('amount_sale')).replace('.',' ')"/>
+                                            </td>
+                                            <td><span/></td>
+                                        </tr>
+                                        <tr style="height:30px;">
+                                            <td><span/></td>
+                                            <td class="text-right">
+                                              <span t-esc="'{0:,.2f}'.format(line.get('base_purchase')).replace('.',' ')"/>
+                                            </td>
+                                            <td colspan="3"/>
+                                        </tr>
+
+                                        <tr style="height:25px;">
+                                            <td colspan="3"/>
+                                            <td class="text-right">
+                                              <span  t-esc="'{0:,.2f}'.format(line.get('amount_purchase')).replace('.',' ')"/>
+                                            </td>
+                                            <td><span/></td>
+                                        </tr>
+                                        <tr style="height:25px;">
+                                            <td colspan="3"/>
+                                            <td class="text-right">
+                                                <t t-set="amount" t-value="0"/>
+                                                <t t-if="line.get('amount_sale') > line.get('amount_purchase')">
+                                                    <t t-set="amount" t-value="line.get('tax_amount')"/>
+                                                </t>
+                                                <t t-if="0 > amount"><t t-set="amount" t-value="amount * -1"/></t>
+                                                <span  t-esc="'{0:,.2f}'.format(amount).replace('.',' ')"/>
+                                            </td>
+                                            <td><span/></td>
+                                        </tr>
+                                        <tr style="height:25px;">
+                                            <td colspan="3"/>
+                                            <td class="text-right">
+                                                <t t-set="amount" t-value="0"/>
+                                                <t t-if="line.get('amount_purchase') > line.get('amount_sale')">
+                                                    <t t-set="amount" t-value="line.get('tax_amount')"/>
+                                                </t>
+                                                <t t-if="0 > amount"><t t-set="amount" t-value="amount * -1"/></t>
+                                                <span  t-esc="'{0:,.2f}'.format(amount).replace('.',' ')"/>
+                                            </td>
+                                            <td><span/></td>
+                                        </tr>
+                                        <tr style="height:25px;">
+                                            <td colspan="3"/>
+                                            <td class="text-right">
+                                              <span t-esc="'{0:,.2f}'.format(0).replace('.',' ')"/>
+                                            </td>
+                                            <td><span/></td>
+                                        </tr>
+                                        <tr style="height:25px;">
+                                            <td style="padding-top:2px;padding-left:60px;">
+                                              <t t-if="line.get('amount_sale') &gt; line.get('amount_purchase')">&#10004;</t>
+                                            </td>
+                                            <td class="text-right">
+                                                <t t-set="amount" t-value="0"/>
+                                                <t t-if="line.get('amount_sale') &gt; line.get('amount_purchase')">
+                                                    <t t-set="amount" t-value="line.get('tax_amount')"/>
+                                                </t>
+                                                <t t-if="0 > amount"><t t-set="amount" t-value="amount * -1"/></t>
+                                                <span t-esc="'{0:,.2f}'.format(amount).replace('.',' ')"/>
+                                            </td>
+                                            <td colspan="3"/>
+                                        </tr>
+                                        <tr style="height:30px;">
+                                            <td style="padding-top:2px;padding-left:60px;">
+                                              <t t-if="line.get('amount_purchase') &gt; line.get('amount_sale')">&#10004;</t>
+                                            </td>
+                                            <td class="text-right">
+                                                <t t-set="amount" t-value="0"/>
+                                                <t t-if="line.get('amount_purchase') &gt; line.get('amount_sale')">
+                                                    <t t-set="amount" t-value="line.get('tax_amount')"/>
+                                                </t>
+                                                <t t-if="0 > amount"><t t-set="amount" t-value="amount * -1"/></t>
+                                                <span t-esc="'{0:,.2f}'.format(amount).replace('.',' ')"/>
+                                            </td>
+                                            <td colspan="3"/>
+                                        </tr>
+
+                                        <tr style="height:24px;"><td colspan="5"/></tr>
+                                        <tr style="height:24px;">
+                                            <td style="width:440px;"><span/></td>
+                                            <td style="width:128px;"><span/></td>
+                                            <td style="width:28px;"><span/></td>
+                                            <td style="width:128px;"><span/></td>
+                                            <td><span/></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr style="height:150px;">
+                              <td/>
+                              <td/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                </div>
+            </div>
+            <div class="page">
+                    <div class="backgroundimage">
+                        <img src="/ac_account_thai/static/src/img/PP30_cover-2.png" style="width:210mm;height:297mm"/>
+                    </div>
+            </div>
+            <!--</t>-->
+        </div>
+    </template>
+
+
+
+</odoo>
+

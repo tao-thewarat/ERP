@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_payment_form_inherit_one2many" model="ir.ui.view">
+        <field name="name">account.payment.form.inherit.one2many</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='date']" position="before">
+                <field name="is_foreign_currency" invisible="1"/>
+            </xpath>
+
+
+            <xpath expr="//notebook" position="inside">
+
+                <page string="Invoices/Bills" name="doc">
+                    <field name="payment_line_ids" nolabel="1">
+                        <tree editable="bottom">
+                            <field name="move_id" options="{'no_create': True}"/>
+                            <field name="description"/>
+                            <field name="amount_original" force_save="1" optional="hide"/>
+                            <field name="amount_residual" force_save="1" optional="hide"/>
+                            <field name="amount_to_pay" sum="Total"/>
+
+
+                            <field name="currency_rate" 
+                                    string="Rate (Inv)" 
+                                    column_invisible="not parent.is_foreign_currency"/>
+                                
+                            <field name="fwd_rate" 
+                                string="Rate (Pay)" 
+                                column_invisible="not parent.is_foreign_currency"/>
+
+                            <field name="total_company_currency" 
+                                string="Pay (THB)" 
+                                column_invisible="not parent.is_foreign_currency"/>
+
+                            <field name="total_company_fwd_currency" 
+                                string="Total (THB)" 
+                                column_invisible="not parent.is_foreign_currency"/>
+
+                            <field name="exchange_gain_loss" 
+                                string="Gain/Loss"
+                                decoration-success="exchange_gain_loss &gt; 0" 
+                                decoration-danger="exchange_gain_loss &lt; 0"
+                                column_invisible="not parent.is_foreign_currency"/>
+
+                        </tree>
+                    </field>
+                </page>
+
+                <page string="Counterpart/Write off" name="counterpart_items">
+                    <field name="counterpart_line_ids" nolabel="1">
+                            <tree editable="bottom">
+                                <field name="account_id" options="{'no_create': True}"/>
+                                <field name="wht_tax_id" options="{'no_create': True}" optional="hide"/>
+                                
+                                <field name="name" placeholder="e.g. Bank Fee, WHT 3%"/>
+                                
+                                <field name="partner_id" options="{'no_create': True}" optional="hide"/>
+                                
+                                <field name="amount_currency" 
+                                    string="Amount (FCY)"
+                                    column_invisible="not parent.is_foreign_currency"
+                                    optional="show"/>
+                                
+                                <field name="currency_id" 
+                                    column_invisible="not parent.is_foreign_currency"
+                                    options="{'no_create': True}"
+                                    optional="hide"/>
+
+                                <field name="tax_base_amount" 
+                                    string="Withholding Base"
+                                    optional="้hide"/>
+
+                                <field name="amount" 
+                                    string="Amount (THB)" 
+                                    sum="Total Additional"
+                                    decoration-bf="1"
+                                    decoration-info="amount &gt; 0"/>
+                            </tree>
+                        </field>
+                        <div class="oe_edit_only">
+                                <p class="text-muted">
+                                    <i class="fa fa-info-circle me-1"/>
+                                    * <strong>Positive amount:</strong> Reduces bank balance in <strong>Inbound</strong> (e.g., WHT/Fees), 
+                                    and increases it in <strong>Outbound</strong> (e.g., Extra charges).
+                                </p>
+                            </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="by_account_view_account_payment_form_inherited" model="ir.ui.view">
+        <field name="name">view.by.account.payment.form.inherited</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date']" position="before">
+                <field name="payment_date" readonly="state != 'draft'"/>
+            </xpath>
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="payment_description" readonly="state != 'draft'" />
+            </xpath>
+            <xpath expr="//group[@name='group2']" position="inside">
+                <field name="je_remark" readonly="state != 'draft'" />
+                <!-- <field name="create_uid" string="Create By" widget="many2one_avatar"/>
+                <field name="create_date" string="Create Date"/>
+                <field name="approved_by" widget="many2one_avatar" options="{'no_create': True}" />
+                <field name="approved_date" /> -->
+                <field name="is_foreign_currency" invisible="1"/>
+            </xpath>
+  
+
+            <button name="button_open_invoices" position="after">
+                <button name="button_open_ref_invoices" type="object" class="oe_stat_button" icon="fa-bars" invisible="reconciled_invoices_count != 0 or reconciled_bills_count != 0 or reference_invoice_count == 0">
+                    <div class="o_form_field o_stat_info">
+                        <span class="o_stat_text">
+                            <field name="reference_invoice_count"/>
+                            <field name="reference_invoices_type" invisible="1"/>
+                            <span invisible="reference_invoices_type != 'invoice'"> Invoice</span>
+                            <span invisible="reference_invoices_type != 'credit_note'"> Credit Note</span>
+                            <span invisible="reference_invoices_type != 'refund'"> Refund</span>
+                            <span invisible="reference_invoices_type != 'bill'"> Bill</span>
+                        </span>
+                    </div>
+                </button>
+            </button>
+            
+        </field>
+    </record>
+
+    <record id="view_account_payment_search_inherit" model="ir.ui.view">
+        <field name="name">account.payment.search.inherit</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='reconciled']" position="after">
+                <separator/>
+                <filter string="Withholding tax" name="withholding_tax" domain="[('wht_move_ids', '!=', False)]"/>
+                <filter string="To Create Withholding tax certs"
+                    name="to_create_withholding_tax_certs"
+                    domain="[('wht_move_ids', '!=', False), ('wht_cert_ids', '=', False), ('state', '=', 'posted')]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

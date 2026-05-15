@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="pos_session_form_view_backend" model="ir.ui.view">
+            <field name="name">pos.session.form.view.backend</field>
+            <field name="model">pos.session</field>
+            <field name="arch" type="xml">
+                <form string="Point of Sale Session" create="0">
+                    <header>
+
+                        
+                        <button id="end_session_opened" name="action_pos_session_closing_control" type="object" string="End of Session"
+                                invisible="state != 'opened'"
+                                class="oe_highlight"/>
+                        
+                        <button id="validate_opened" name="action_pos_session_closing_control" type="object" string="Close Session &amp; Post Entries"
+                                invisible="state != 'opened'"
+                                class="oe_highlight"/>
+                        
+                        <button id="validate_closing_control" name="action_pos_session_validate" type="object" string="Close Session &amp; Post Entries" 
+                                invisible="state != 'closing_control'"
+                                class="oe_highlight"/>
+
+                        <field name="state" widget="statusbar" statusbar_visible="opened,closing_control,closed" /> 
+                    </header>
+                    <sheet>
+                     
+                        <field name="failed_pickings" invisible="1"/>
+                        <field name="rescue" invisible="1"/>
+                        
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_order_backend" class="oe_stat_button" icon="fa-shopping-basket" type="object">
+                                <field name="order_count" widget="statinfo" string="Orders"/>
+                            </button>
+                            
+                            <button class="oe_stat_button" name="action_stock_picking" type="object" icon="fa-truck" 
+                                    invisible="picking_count == 0">
+                                <field name="picking_count" widget="statinfo" string="Pickings" invisible="failed_pickings"/>
+                                <field name="picking_count" widget="statinfo" string="Pickings" class="text-danger" invisible="not failed_pickings"/>
+                            </button>
+                            
+                            <button name="action_show_payments_list" type="object" class="oe_stat_button" icon="fa-dollar">
+                                <field name="total_payments_amount" widget="statinfo" string="Payments"/>
+                            </button>
+                            
+                            <button name="show_journal_items" type="object" class="oe_stat_button" icon="fa-bars" string="Journal Items"
+                                    invisible="not move_id"
+                                    groups="account.group_account_readonly">
+                            </button>
+                        </div>
+
+                        <h1 class="oe_title">
+                            <field name="name" invisible="name == '/'" class="oe_inline"/>
+                        </h1>
+                        
+                        <group>
+                            <group>
+                                <field name="cash_control" invisible="1" />
+                                <field name="user_id" readonly="state != 'new_session'"/>
+                                <field name="config_id" readonly="state != 'new_session'"/>
+                            </group>
+                            <group>
+                                <field name="start_at" invisible="state == 'opening_control'"/>
+                                <field name="stop_at" invisible="state != 'closed'"/>
+                                <field name="move_id" readonly="1" groups="account.group_account_readonly" invisible="not move_id"/>
+                                <field name="currency_id" invisible="1"/>
+                            </group>
+                        </group>
+
+                        <div class="mb-3">
+                            <button string="Create Order" icon="fa-plus" type="object" name="backend_create_order" 
+                                    class="btn-primary" invisible="state == 'closed'"/>
+                        </div>
+
+                        <notebook>
+                            <page string="Cash Control" name="cash_control">
+                      
+                          
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

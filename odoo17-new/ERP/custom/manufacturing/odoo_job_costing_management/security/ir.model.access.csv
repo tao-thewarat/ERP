@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+access_job_cost_sheet_project_manager,job_cos_project_manager,odoo_job_costing_management.model_job_costing,,1,1,1,1
+access_job_sheet_line_project_manager,job_cost_line_project_manager,odoo_job_costing_management.model_job_cost_line,,1,1,1,1
+access_job_type_project_manager,job_type_project_manager,odoo_job_costing_management.model_job_type,,1,1,1,1

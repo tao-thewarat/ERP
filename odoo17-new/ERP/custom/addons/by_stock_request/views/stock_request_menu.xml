@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <menuitem
+        id="menu_stock_request_root"
+        name="Stock Requests"
+        web_icon="stock_request,static/description/icon.png"
+        sequence="100"
+    />
+    <menuitem
+        id="menu_stock_request_operations"
+        parent="menu_stock_request_root"
+        name="Operations"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_stock_request"
+        action="action_stock_request"
+        name="Stock Requests"
+        parent="menu_stock_request_operations"
+        sequence="30"
+        active="True"
+    />
+
+    <menuitem
+        id="menu_stock_request_config"
+        name="Settings"
+        parent="menu_stock_request_root"
+        sequence="999"
+
+    />
+
+    <menuitem id="menu_stock_request_type"
+              name="Request Types"
+              parent="menu_stock_request_config"
+              action="action_stock_request_type"
+              sequence="50"/>
+
+
+</odoo>

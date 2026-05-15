@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="account_asset_remove_view_form" model="ir.ui.view">
+        <field name="name">account.asset.remove.form</field>
+        <field name="model">account.asset.remove</field>
+        <field
+            name="inherit_id"
+            ref="account_asset_management.account_asset_remove_view_form"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="removed_reason" />
+            </xpath>
+        </field>
+    </record>
+    <record id="asset_low_value_remove_form" model="ir.ui.view">
+        <field name="name">asset.low.value.remove.form</field>
+        <field name="model">account.asset.remove</field>
+        <field
+            name="inherit_id"
+            ref="account_asset_low_value.asset_low_value_remove_form"
+        />
+        <field name="priority" eval="50" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date_remove']" position="before">
+                <field name="removed_reason" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

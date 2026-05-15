@@ -1,0 +1,61 @@
+@media print {
+    .container {
+        padding: 0;
+        margin: 0;
+    }
+
+    .asset-qr-label-asset-page {
+        /* 1.0mm * 1.17 = 1.17mm */
+        padding-left: 1.17mm !important;
+        padding-right: 1.17mm !important;
+        /* 28mm * 1.17 = 32.76mm */
+        min-height: 32.76mm !important;
+    }
+
+    .asset-qr-box {
+        /* 32mm * 1.17 = 37.44mm */
+        width: 37.44mm;
+        max-width: 37.44mm;
+        /* 25mm * 1.17 = 29.25mm */
+        height: 29.25mm;
+        max-height: 29.25mm;
+        margin-top: 1.755mm !important;
+        margin-left: 1.00mm !important;
+        margin-right: 1.00mm !important;
+        display: inline-table;
+        border: 0px solid #000;
+        overflow: hidden;
+        padding: 1.17mm !important;
+    }
+
+    .asset-qr-company-logo {
+        width: 7.5mm !important;
+        height: 7.5mm !important;
+        object-fit: cover;
+    }
+
+    .asset-qr-company-shortname {
+        font-size: 1.0em !important;
+        line-height: 1.00;
+        padding: 1.0mm !important;
+        font-weight: bolder;
+    }
+
+    .asset-qr-name {
+        font-size: 0.6em !important;
+        padding: 1.0mm !important;
+        line-height: 1.00;
+    }
+
+    .asset-qr-number {
+        margin-top: 1mm !important;
+        font-size: 0.7em !important;
+        line-height: 0.95;
+        margin-bottom: 1mm !important;
+    }
+
+    .asset-qr-qr-code {
+        width: 14mm;
+        height: 14mm;
+    }
+}

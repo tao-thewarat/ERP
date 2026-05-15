@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_tax_invoice_search_inherit" model="ir.ui.view">
+            <field name="name">account.move.tax.invoice.search.inherit</field>
+            <field name="model">account.move.tax.invoice</field>
+            <field name="inherit_id" ref="l10n_th_account_tax.view_tax_invoice_search"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="print_partner_display_name" string="Payment To"/>
+                </xpath>
+                <xpath expr="//filter[@name='partner']" position="after">
+                    <filter string="Payment To" name="print_partner_display_name" context="{'group_by':'print_partner_display_name'}"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_tax_invoice_tree_inherit" model="ir.ui.view">
+        <field name="name">account.move.tax.invoice.tree.inherit</field>
+        <field name="model">account.move.tax.invoice</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_tax_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="print_partner_display_name" string="Payment To"/>
+            </xpath>
+        </field>
+        </record>
+
+        <record id="view_tax_invoice_form" model="ir.ui.view">
+            <field name="name">account.move.tax.invoice.form</field>
+            <field name="model">account.move.tax.invoice</field>
+            <field name="inherit_id" ref="l10n_th_account_tax.view_tax_invoice_form" />
+            <field name="arch" type="xml">
+
+
+
+                <xpath expr="//sheet/group[last()]" position="before">
+
+                    <group>
+
+                        <group string="Allocation of Input Tax Detail">
+                            <group>
+                                <field name="claim_value" />
+                                <field name="claim_vat_value" />
+                                <field name="non_claim_value" />
+                                <field name="non_claim_vat_value" />
+                            </group>
+                        </group>
+
+                        <group string="Data for Report">
+                            <field name="choose_print_partner_id" />
+                            <label for="print_partner_display_name" string="Payment To"/>
+                                <div class="o_address_format">
+                                    <field name="print_partner_display_name" />
+                                </div>
+                            <label for="print_partner_address_street" string="Address"/>
+                            <div class="o_address_format">
+                                <field name="print_partner_address_street" placeholder="Street..." class="o_address_street"/>
+                                <field name="print_partner_address_street2" placeholder="Street 2..." class="o_address_street"/>
+                                <field name="print_partner_address_city" placeholder="City" class="o_address_city"/>
+                                <field name="print_partner_address_state_id" class="o_address_state" placeholder="State" options="{'no_open': True}"/>
+                                <field name="print_partner_address_zip" placeholder="ZIP" class="o_address_zip"/>
+                                <field name="print_partner_address_country_id" placeholder="Country" class="o_address_country" options="{'no_open': True, 'no_create': True}"/>
+                            </div>
+                            <field name="print_partner_vat_code" string="Tax ID" />
+                            <field name="print_partner_tax_branch" string="Tax Branch" />
+                        </group>
+
+                    </group>
+
+                </xpath>
+
+
+            </field>
+        </record>
+
+
+    </data>
+</odoo>

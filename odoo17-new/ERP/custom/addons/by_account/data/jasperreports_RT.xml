@@ -1,0 +1,614 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Receipt/Payment Voucher -->
+
+    <record id="jasper_report_payment_voucher_form" model="jasper.report">
+        <field name="name">Receipt/Payment Voucher</field>
+        <field name="filename_prefix">AP/AR</field>
+        <field name="report_path">/docids/account/pvrv</field>
+        <field name="model_id" ref="account.model_account_payment" />
+        <field name="multi">True</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_payment_voucher_form" model="ir.actions.server">
+        <field name="name">Receipt/Payment Voucher</field>
+        <field name="model_id" ref="account.model_account_payment" />
+        <field name="state">code</field>
+        <field name="code">
+filename_prefix = 'AR' if record.payment_type == 'inbound' else 'AP'
+action = env['jasper.report'].browse(env.ref('by_account.jasper_report_payment_voucher_form').id).with_context(filename_prefix=filename_prefix).run_report(records.ids)
+        </field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_payment" />
+    </record>
+
+    <record id="jasper_report_payment_voucher_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_payment_voucher_form" />
+    </record>
+
+    <!-- Sale/Purchase Voucher -->
+
+    <record id="jasper_report_account_move_voucher_form" model="jasper.report">
+        <field name="name">Sale/Purchase Voucher</field>
+        <field name="filename_prefix">PV</field>
+        <field name="report_path">/Reports/by_account/report/PurchaseVoucher</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">False</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_move_voucher_form" model="ir.actions.server">
+        <field name="name">Sale/Purchase Voucher</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">
+filename_prefix = 'AR' if record.move_type == 'out_invoice' else 'AP'
+action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_move_voucher_form').id).with_context(filename_prefix=filename_prefix).run_report(records.ids)
+        </field>
+        <field name="binding_type">report</field>
+         <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <record id="jasper_report_account_move_voucher_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_move_voucher_form" />
+    </record>
+
+    <!-- Journal Voucher -->
+
+    <record id="jasper_report_account_move_journal_voucher_form" model="jasper.report">
+        <field name="name">Journal Voucher</field>
+        <field name="filename_prefix">JV</field>
+        <field name="report_path">/docids/account/jn_voucher</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_move_journal_voucher_form" model="ir.actions.server">
+        <field name="name">Journal Voucher</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_move_journal_voucher_form').id).run_report(records.ids)</field>
+        <field name="binding_type">report</field>
+         <field name="binding_model_id" eval="False"/>
+    </record>
+    <record id="jasper_report_account_move_journal_voucher_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_move_journal_voucher_form" />
+    </record>
+    <!-- Customer Invoice -->
+
+    <record id="jasper_report_account_move_invoice_form" model="jasper.report">
+        <field name="name">Customer Invoice</field>
+        <field name="filename_prefix">Invoice</field>
+        <field name="report_path">/docids/account/tax_invoice</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_move_invoice_form" model="ir.actions.server">
+        <field name="name">ใบแจ้งหนี้ | ใบกำกับภาษี</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_move_invoice_form').id).run_report(records.ids)</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+    </record>
+
+    <record id="jasper_report_account_move_invoice_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_move_invoice_form" />
+    </record>
+
+    <!-- Customer Invoice V3 -->
+
+    <record id="jasper_report_account_customer_invoice_form" model="jasper.report">
+        <field name="name">Tax Invoice/Delivery Order/Invoice (Customer Invoice)</field>
+        <field name="filename_prefix">Invoice</field>
+        <field name="report_path">/docids/account/tax_invoice_v3</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_customer_invoice_form" model="ir.actions.server">
+        <field name="name">ใบกำกับภาษี/ใบส่งสินค้า/ใบแจ้งหนี้</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_customer_invoice_form').id).run_report(records.ids)</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+    </record>
+
+    <record id="jasper_report_account_customer_invoice_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_customer_invoice_form" />
+    </record>
+
+
+
+    <record id="jasper_report_account_customer_invoice_oversea_form" model="jasper.report">
+        <field name="name">Invoice (Oversea Invoice)</field>
+        <field name="filename_prefix">Invoice</field>
+        <field name="report_path">/docids/account/inv_oversea</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_customer_invoice_oversea_form" model="ir.actions.server">
+        <field name="name">Customer Invoice Oversea</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_customer_invoice_oversea_form').id).run_report(records.ids)</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+    </record>
+
+    <record id="jasper_report_account_customer_invoice_oversea_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_customer_invoice_oversea_form" />
+    </record>
+
+
+    <!-- Customer Debit Notes -->
+
+    <record id="jasper_report_account_customer_debit_form" model="jasper.report">
+        <field name="name">Debit Notes</field>
+        <field name="filename_prefix">Invoice</field>
+        <field name="report_path">/docids/account/debit_notes</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_customer_debit_form" model="ir.actions.server">
+        <field name="name">ใบเพิ่มหนี้</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_customer_debit_form').id).run_report(records.ids)</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+    </record>
+
+    <record id="jasper_report_account_customer_debit_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_customer_debit_form" />
+    </record>
+
+    <!-- Credit Note/Tax Invoice -->
+
+    <record id="jasper_report_account_move_credit_note_tax_invoice_form" model="jasper.report">
+        <field name="name">Credit Note/Return Item</field>
+        <field name="filename_prefix">Credit Note(Tax)</field>
+        <!-- <field name="report_path">/Reports/by_account/report/CreditNote_TaxInvoice</field> -->
+        <field name="report_path">/docids/account/s_crn</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">True</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_move_credit_note_tax_invoice_form" model="ir.actions.server">
+        <field name="name">ใบลดหนี้ / รับคืนสินค้า</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">
+action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_move_credit_note_tax_invoice_form').id).run_report(records.ids) 
+        </field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+    </record>
+    
+    <record id="jasper_report_account_move_credit_note_tax_invoice_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_move_credit_note_tax_invoice_form" />
+    </record>
+
+    <!-- Customer ใบจ่ายเงินมัดจำ -->
+
+    <record id="jasper_report_account_vendor_deposit_form" model="jasper.report">
+        <field name="name">ใบจ่ายเงินมัดจำ</field>
+        <field name="filename_prefix">DEPOSIT</field>
+        <field name="report_path">/docids/account/vendor_deposit</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_vendor_deposit_form" model="ir.actions.server">
+        <field name="name">ใบจ่ายเงินมัดจำ (AE) </field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_vendor_deposit_form').id).run_report(records.ids)</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+    </record>
+
+    <record id="jasper_report_account_vendor_deposit_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_vendor_deposit_form" />
+    </record>
+    <!-- Customer ใบรับเงินมัดจำ -->
+
+    <record id="jasper_report_account_customer_deposit_form" model="jasper.report">
+        <field name="name">ใบรับเงินมัดจำ</field>
+        <field name="filename_prefix">Invoice</field>
+        <field name="report_path">/docids/account/customer_deposit</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_customer_deposit_form" model="ir.actions.server">
+        <field name="name">ใบรับเงินมัดจำ (AI)</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_customer_deposit_form').id).run_report(records.ids)</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+    </record>
+
+    <record id="jasper_report_account_customer_deposit_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_customer_deposit_form" />
+    </record>
+    <!-- Vendor Bill V3 -->
+
+    <record id="jasper_report_account_vendor_invoice_form" model="jasper.report">
+        <field name="name">Receive Raw Material (Vendor Bills)</field>
+        <field name="filename_prefix">Invoice</field>
+        <field name="report_path">/docids/account/Bill_invoice</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_vendor_invoice_form" model="ir.actions.server">
+        <field name="name">Receive Raw Material</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_vendor_invoice_form').id).run_report(records.ids)</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+    </record>
+
+    <record id="jasper_report_account_vendor_invoice_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_vendor_invoice_form" />
+    </record>
+    <!-- <data noupdate="1">
+
+        <record id="account_move_form_document_control" model="document.control">
+            <field name="company_id" ref="base.main_company"/>
+            <field name="report_id" ref="by_account.action_jasper_report_account_move_invoice_form"/>
+            <field name="document_run_id">AM-INV-001</field>
+            <field name="version">0</field>
+            <field name="effective_date">2022-01-11</field>
+            <field name="active">True</field>
+        </record>
+    </data> -->
+    
+
+    <!-- Receipt Standard -->
+
+    <record id="jasper_report_account_payment_receipt_std_form" model="jasper.report">
+        <field name="name">Receipt [STD]</field>
+        <field name="filename_prefix">Receipt[STD]</field>
+        <field name="report_path">/Reports/by_account/report/ReceiptSTD</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">False</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_payment_receipt_std_form" model="ir.actions.server">
+        <field name="name">Receipt [STD]</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="state">code</field>
+        <field name="code">action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_payment_receipt_std_form').id).run_report(records.ids)</field>
+        <field name="binding_type">report</field>
+        <!-- <field name="binding_model_id" ref="account.model_account_payment"/> -->
+      
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <record id="jasper_report_account_payment_receipt_std_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_payment_receipt_std_form"/>
+    </record>
+
+    <!-- Receipt Tax Invoice -->
+
+    <record id="jasper_report_account_payment_receipt_tax_invoice_form" model="jasper.report">
+        <field name="name">Receipt Tax Invoice</field>
+        <field name="filename_prefix">TAX_Receipt[STD]</field>
+        <field name="report_path">/Reports/by_account/report/receipt_tax_invoice</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">False</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_payment_receipt_tax_invoice_form" model="ir.actions.server">
+        <field name="name">Receipt Tax Invoice</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="state">code</field>
+        <field name="code">action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_payment_receipt_tax_invoice_form').id).run_report(records.ids)</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_payment"/>
+    </record>
+
+    <record id="jasper_report_account_payment_receipt_tax_invoice_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_payment_receipt_tax_invoice_form"/>
+    </record>
+
+    <!-- Payment/Receipt All Patients -->
+
+    <record id="jasper_report_account_payment_receipt_all_patients_form" model="jasper.report">
+        <field name="name">Receipt All Patients</field>
+        <field name="filename_prefix">Receipt[All Patient]</field>
+        <field name="report_path">/Reports/by_account/report/receipt_all_patient</field>
+        <field name="model_id" ref="account_payment.model_account_payment" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">False</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_payment_receipt_all_patients_form" model="ir.actions.server">
+        <field name="name">Receipt All Patients</field>
+        <field name="model_id" ref="account_payment.model_account_payment" />
+        <field name="state">code</field>
+        <field name="code">
+action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_payment_receipt_all_patients_form').id).run_report(records.ids)
+        </field>
+        <field name="binding_type">report</field>
+        <!-- <field name="binding_model_id" ref="account_payment.model_account_payment" /> -->
+        <field name="binding_model_id" eval="False"/>
+    </record>
+    
+    <record id="jasper_report_account_payment_receipt_all_patients_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_payment_receipt_all_patients_form" />
+    </record>
+
+    <!-- Payment/Receipt By Patients -->
+
+    <record id="jasper_report_account_payment_receipt_by_patients_form" model="jasper.report">
+        <field name="name">Receipt By Patients</field>
+        <field name="filename_prefix">Receipt[By Patient]</field>
+        <field name="report_path">/Reports/by_account/report/receipt_by_patient</field>
+        <field name="model_id" ref="account_payment.model_account_payment" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">False</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_payment_receipt_by_patients_form" model="ir.actions.server">
+        <field name="name">Receipt By Patients</field>
+        <field name="model_id" ref="account_payment.model_account_payment" />
+        <field name="state">code</field>
+        <field name="code">
+action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_payment_receipt_by_patients_form').id).run_report(records.ids)
+        </field>
+        <field name="binding_type">report</field>
+        <!-- <field name="binding_model_id" ref="account_payment.model_account_payment" /> -->
+        <field name="binding_model_id" eval="False"/>
+    </record>
+    
+    <record id="jasper_report_account_payment_receipt_by_patients_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_payment_receipt_by_patients_form" />
+    </record>
+    
+    <!-- Payment/Receipt Sum -->
+
+    <record id="jasper_report_account_payment_receipt_sum_form" model="jasper.report">
+        <field name="name">Receipt [SUM]</field>
+        <field name="filename_prefix">Receipt[SUM]</field>
+        <field name="report_path">/Reports/by_account/report/ReceiptSUM</field>
+        <field name="model_id" ref="account_payment.model_account_payment" />
+        <field name="multi">False</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">False</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_payment_receipt_sum_form" model="ir.actions.server">
+        <field name="name">Receipt [SUM]</field>
+        <field name="model_id" ref="account_payment.model_account_payment" />
+        <field name="state">code</field>
+        <field name="code">
+action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_payment_receipt_sum_form').id).run_report(records.ids)
+        </field>
+        <field name="binding_type">report</field>
+        <!-- <field name="binding_model_id" ref="account_payment.model_account_payment" /> -->
+        <field name="binding_model_id" eval="False"/>
+    </record>
+    
+    <record id="jasper_report_account_payment_receipt_sum_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_payment_receipt_sum_form" />
+    </record>
+
+
+    <!-- Billing -->
+    <record id="jasper_report_account_billing_billing_form" model="jasper.report">
+        <field name="name">Billing</field>
+        <field name="filename_prefix">Statement</field>
+        <field name="report_path">/docids/account/invoice_billing</field>
+        <field name="model_id" ref="account_billing.model_account_billing" />
+        <field name="multi">True</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_billing_billing_form" model="ir.actions.server">
+        <field name="name">Billing / ใบวางบิล</field>
+        <field name="model_id" ref="account_billing.model_account_billing" />
+        <field name="state">code</field>
+        <field name="code">
+action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_billing_billing_form').id).run_report(records.ids)
+        </field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account_billing.model_account_billing" />
+    </record>
+    
+    <record id="jasper_report_account_billing_billing_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_billing_billing_form" />
+    </record>
+
+
+
+    <!-- Statement -->
+    <record id="jasper_report_account_billing_statement_form" model="jasper.report">
+        <field name="name">Statement</field>
+        <field name="filename_prefix">Statement</field>
+        <field name="report_path">/Reports/by_account/report/Statement</field>
+        <field name="model_id" ref="account_billing.model_account_billing" />
+        <field name="multi">True</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_billing_statement_form" model="ir.actions.server">
+        <field name="name">Statement</field>
+        <field name="model_id" ref="account_billing.model_account_billing" />
+        <field name="state">code</field>
+        <field name="code">
+action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_billing_statement_form').id).run_report(records.ids)
+        </field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+    
+    <record id="jasper_report_account_billing_statement_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_billing_statement_form" />
+    </record>
+
+ 
+
+
+
+            <!-- Credit Note/Non vat -->
+
+
+            <!-- Sale receipt/Tax Invoice -->
+
+    <record id="jasper_report_account_move_sale_receipt_tax_invoice_form" model="jasper.report">
+        <field name="name">Sale Receipt / Tax Invoice</field>
+        <field name="filename_prefix">Credit Note(Tax)</field>
+        <!-- <field name="report_path">/Reports/by_account/report/CreditNote_TaxInvoice</field> -->
+        <field name="report_path">/docids/account/sale_receipt</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="multi">True</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+
+    <record id="action_jasper_report_account_move_sale_receipt_tax_invoice_form" model="ir.actions.server">
+        <field name="name">ใบเสร็จรับเงิน / Receipt</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="state">code</field>
+        <field name="code">
+action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_move_sale_receipt_tax_invoice_form').id).run_report(records.ids)
+        </field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+    </record>
+    
+    <record id="jasper_report_account_move_sale_receipt_tax_invoice_form" model="jasper.report">
+        <field name="action_id" ref="action_jasper_report_account_move_sale_receipt_tax_invoice_form" />
+    </record>
+
+
+    <!-- .Witholding Cert -->
+    <record id="jasper_report_account_tax_wht_cert_form" model="jasper.report">
+        <field name="name">WTH Cert</field>
+        <field name="filename_prefix">Billing Acceptance</field>
+        <field name="report_path">/docids/account/wht_cert50</field>
+        <field name="model_id" ref="l10n_th_account_tax.model_withholding_tax_cert" />
+        <field name="multi">True</field>
+        <field name="format">pdf</field>
+        <field name="ignore_pagination">False</field>
+        <field name="one_page_per_sheet">False</field>
+        <field name="preview">True</field>
+        <field name="format_selection">False</field>
+    </record>
+    <record id="action_account_tax_wht_cert_form" model="ir.actions.server">
+        <field name="name">ใบรับรองหัก ณ ที่จ่าย/ Witholding Cert.</field>
+        <field name="model_id" ref="l10n_th_account_tax.model_withholding_tax_cert" />
+        <field name="state">code</field>
+        <field name="code">
+action = env['jasper.report'].browse(env.ref('by_account.jasper_report_account_tax_wht_cert_form').id).run_report(records.ids)
+        </field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="l10n_th_account_tax.model_withholding_tax_cert" />
+    </record>
+    <record id="jasper_report_account_tax_wht_cert_form" model="jasper.report">
+        <field name="action_id" ref="action_account_tax_wht_cert_form" />
+    </record>
+    <!-- Remove the report action -->
+    <record id="account.action_report_payment_receipt" model="ir.actions.report">
+        <field name="binding_model_id" eval="False" />
+    </record>
+
+
+
+</odoo>

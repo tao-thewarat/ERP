@@ -1,0 +1,1 @@
+from . import wht_move_partner_upload_wizard

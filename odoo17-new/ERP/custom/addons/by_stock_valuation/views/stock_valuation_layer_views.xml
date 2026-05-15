@@ -1,0 +1,23 @@
+<odoo>
+    <!-- Inherit the existing stock valuation layer tree view -->
+    <record id="custom_stock_valuation_layer_tree" model="ir.ui.view">
+        <field name="name">custom.stock.valuation.layer.tree</field>
+        <field name="model">stock.valuation.layer</field>
+        <!-- Corrected inherit_id to point to the correct stock valuation layer tree view -->
+        <field name="inherit_id" ref="stock_account.stock_valuation_layer_tree"/>
+        <field name="arch" type="xml">
+            <!-- Add fields after the 'remaining_value' field -->
+            <xpath expr="//field[@name='remaining_value']" position="after">
+                <field name="accum_onhand" optional="hide"/>
+                <field name="avg_cost" optional="hide"/>
+                <field name="accum_value" optional="hide"/>
+            </xpath>
+            <header position="inside">
+                <button name="action_recalculate_valuation" string="Recalculate Valuation" type="object"
+                            invisible="((not context.get('inventory_mode') and context.get('inventory_report_mode')) or context.get('no_recalculate'))"
+                            class="btn-primary ms-1"
+                            display="always"/>
+            </header>
+        </field>
+    </record>
+</odoo>

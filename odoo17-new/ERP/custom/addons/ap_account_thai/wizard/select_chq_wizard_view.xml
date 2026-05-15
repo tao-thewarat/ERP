@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<odoo>
+    <record id="view_select_cheque_move_form" model="ir.ui.view">
+        <field name="name">select.cheque.move.form</field>
+        <field name="model">select.cheque.move</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Select Products">
+                <group string="Cheques" colspan="4">
+                    <field name="cheque_ids" nolabel="1" />
+                </group>
+                <footer>
+                    <button name="select_cheques" string="Add" type="object" class="oe_highlight" />
+                    <button string="Cancel" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="act_open_select_cheque_ids_view">
+        <field name="name">Select Cheques</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">select.cheque.move</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+
+    <record id="view_select_cheque_move_post_form" model="ir.ui.view">
+        <field name="name">select.cheque.move.post.form</field>
+        <field name="model">select.cheque.move.post</field>
+        <field name="arch" type="xml">
+            <form string="Select Products">
+                <field name="type" invisible="1"  />  
+                <group colspan="4">
+               
+                    <field name="cheque_ids" nolabel="1" invisible="type == 'out'"  />
+
+                </group>
+                <group colspan="4">
+               
+                    <field name="cheque_ids_out" nolabel="1" invisible="type == 'in'"  />
+                </group>
+
+                <footer>
+                    <button name="select_cheques" string="Add" type="object" class="oe_highlight" />
+                    <button string="Cancel" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="act_open_select_cheque_ids_post_view">
+        <field name="name">Select Cheques</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">select.cheque.move.post</field>
+        <field name="view_mode">form</field>
+         <field name="context">{'default_type': 'in'}</field>
+        <field name="target">new</field>
+    </record>
+
+    <record model="ir.actions.act_window" id="act_open_select_cheque_ids_post_out_view">
+        <field name="name">Select Cheques</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">select.cheque.move.post</field>
+        <field name="view_mode">form</field>
+         <field name="context">{'default_type': 'out'}</field>
+        <field name="target">new</field>
+    </record>
+
+
+
+    <!-- <record model="ir.actions.act_window.view" id="act_open_select_cheque_ids_view">
+        <field name="act_window_id" ref="act_open_select_cheque_ids_view" />
+        <field name="sequence" eval="10" />
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_select_cheque_move_form" />
+    </record> -->
+</odoo>

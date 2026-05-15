@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <record id="view_tax_form" model="ir.ui.view">
+            <field name="name">account.tax.form</field>
+            <field name="model">account.tax</field>
+            <field name="inherit_id" ref="account.view_tax_form" />
+            <field name="arch" type="xml">
+
+                <xpath expr="//field[@name='tax_exigibility']" position="after">
+                        <field name="allocation_of_input_tax"/>
+                            <label for="claim" invisible="allocation_of_input_tax == False" />
+                        <div invisible="allocation_of_input_tax == False">
+                            <field name="claim" class="oe_inline" nolabel="1"/>
+                            <span class="o_form_label oe_inline" >%</span>
+                        </div>
+                            <label for="non_claim" invisible="allocation_of_input_tax == False"/>
+                        <div invisible="allocation_of_input_tax == False">
+                            <field name="non_claim" class="oe_inline" nolabel="1"/>
+                            <span class="o_form_label oe_inline" >%</span>
+                        </div>
+                </xpath>
+            </field>
+        </record>
+</odoo>

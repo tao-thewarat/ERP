@@ -1,0 +1,751 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.2.final using JasperReports Library version 6.21.2-8434a0bd7c3bbc37cbf916f2968d35e4b165821a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Quotation" pageWidth="595" pageHeight="842" columnWidth="525" leftMargin="35" rightMargin="35" topMargin="20" bottomMargin="20" uuid="a9d6f37c-1cc6-4205-a8e2-3e3086e1c5ff">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="05-princ-smarterp-test-dev-db"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<parameter name="docids" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT
+	 s.id,co.id as company_id
+    , pc.name_company AS company_name
+    , CASE 
+	    	 WHEN pc.branch = '00000' THEN '(สำนักงานใหญ่)'
+    		 WHEN pc.branch != '00000' AND pc.branch IS NOT NULL THEN CONCAT('(สาขา ', pc.branch, ')')
+    	 	 ELSE ''
+    	END AS company_tax_branch
+    , convert_from(co.logo_web, 'UTF8') AS company_logo
+    , co.company_details AS company_details
+    , CASE
+        WHEN co.phone IS NOT NULL AND co.mobile IS NOT NULL THEN
+            CONCAT_WS(', ', co.phone, co.mobile)
+        WHEN co.phone IS NOT NULL THEN
+            co.phone
+        WHEN co.mobile IS NOT NULL THEN
+            co.mobile
+        ELSE
+            NULL
+      END AS company_phone
+    , co.fax_number AS fax_no
+    , COALESCE (pc.vat, '') AS company_tax
+	 , ps.name vendor_company_name
+	 , CASE
+          WHEN ps.branch = '00000' THEN '(สำนักงานใหญ่)'
+          WHEN ps.branch != '00000' AND ps.branch IS NOT NULL THEN CONCAT('(สาขา ', ps.branch, ')')
+          ELSE ''
+       END AS vendor_company_branch
+    , CONCAT_WS(' ', ps.street, ps.street2) AS vendor_street_address
+    , COALESCE (ps.city,'') AS vendor_city
+    , COALESCE (rcs."name", '') AS state        
+    , COALESCE (ps.zip, '') AS vendor_postcode
+    , rc."name" AS country   
+    , ps.phone AS vendor_phone
+    , ps.fax_number AS vendor_fax_no
+    , ps.vat AS vendor_tax	 
+    , pin.name vendor_company_name_inv
+    , CASE
+          WHEN pin.branch = '00000' THEN '(สำนักงานใหญ่)'
+          WHEN pin.branch != '00000' AND pin.branch IS NOT NULL THEN CONCAT('(สาขา ', pin.branch, ')')         
+          ELSE ''
+      END AS vendor_company_branch_inv
+    , CONCAT_WS(' ', pin.street, pin.street2) AS vendor_street_address_inv
+    , COALESCE (pin.city,'') AS vendor_city_inv
+    , COALESCE (rcsi."name", '') AS state_inv        
+    , COALESCE (pin.zip, '') AS vendor_postcode_inv
+    , rci."name" AS country_inv
+    , pin.phone AS vendor_phone_inv
+    , pin.fax_number AS vendor_fax_no_inv
+    , pin.vat AS vendor_tax_inv
+	, s.name AS running_no
+	, apt.name as payment_term
+	, TO_CHAR(s.date_order, 'DD/MM/YYYY') AS quotation_date
+    , TO_CHAR(s.validity_date, 'DD/MM/YYYY') AS expiration_date  
+	 , u.name AS salesperson
+	 , COALESCE(sl."name", '') AS description
+	 , COALESCE(sl.product_uom_qty, 0) AS quantity 
+	 , un.name AS uom
+	 , COALESCE(sl.price_unit, 0) AS unit_price 
+	 , COALESCE(sl.price_subtotal, 0) AS amount 
+	 , COALESCE(s.amount_untaxed, 0) AS untaxed_amount 
+	 , COALESCE(s.amount_tax, 0) AS vat 
+	 , COALESCE(s.amount_total, 0) AS total 
+	 , dc.document_run_id AS doc_run
+    , TO_CHAR(dc.effective_date, 'DD/MM/YYYY') AS date_active
+FROM public.sale_order s
+left join public.account_payment_term apt on apt.id = s.payment_term_id 
+LEFT JOIN public.res_company co ON s.company_id = co.id
+LEFT JOIN public.res_partner pc ON pc.id = co.partner_id
+LEFT JOIN public.res_partner ps ON s.partner_shipping_id  = ps.id
+LEFT JOIN public.res_country rc ON ps.country_id =rc.id 
+LEFT JOIN public.res_country_state rcs ON ps.state_id = rcs.id
+LEFT JOIN public.res_partner pin ON s.partner_invoice_id  = pin.id
+LEFT JOIN public.res_country rci ON pin.country_id =rci.id 
+LEFT JOIN public.res_country_state rcsi ON pin.state_id = rcsi.id
+LEFT JOIN (
+    SELECT ru.id AS user_id, rp2."name"
+    FROM res_users ru 
+    INNER JOIN res_partner rp2 ON ru.partner_id = rp2.id 
+) u ON s.user_id = u.user_id
+LEFT JOIN public.sale_order_line sl ON s.id = sl.order_id 
+LEFT JOIN public.uom_uom un ON sl.product_uom = un.id
+LEFT JOIN 
+    (
+        SELECT 
+            dc.document_run_id,
+            dc.version,
+            dc.effective_date,
+            dc.company_id 
+        FROM 
+            jasper_report jr
+        LEFT JOIN 
+            document_control dc ON jr.action_id = dc.report_id
+        WHERE 
+            jr.name = 'Quotation'
+    ) dc ON dc.company_id = s.company_id
+WHERE s.id = ANY(string_to_array($P{docids}, ',')::int[])]]>
+	</queryString>
+	<field name="id" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="id"/>
+		<property name="com.jaspersoft.studio.field.label" value="id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="sale_order"/>
+	</field>
+	<field name="company_id" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="company_id"/>
+		<property name="com.jaspersoft.studio.field.label" value="company_id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_company"/>
+	</field>
+	<field name="company_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="company_name"/>
+		<property name="com.jaspersoft.studio.field.label" value="company_name"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+		<fieldDescription><![CDATA[Company Name]]></fieldDescription>
+	</field>
+	<field name="company_tax_branch" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="company_tax_branch"/>
+		<property name="com.jaspersoft.studio.field.label" value="company_tax_branch"/>
+	</field>
+	<field name="company_logo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="company_logo"/>
+		<property name="com.jaspersoft.studio.field.label" value="company_logo"/>
+	</field>
+	<field name="company_details" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="company_details"/>
+		<property name="com.jaspersoft.studio.field.label" value="company_details"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_company"/>
+		<fieldDescription><![CDATA[Company Details]]></fieldDescription>
+	</field>
+	<field name="company_phone" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="company_phone"/>
+		<property name="com.jaspersoft.studio.field.label" value="company_phone"/>
+	</field>
+	<field name="fax_no" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="fax_no"/>
+		<property name="com.jaspersoft.studio.field.label" value="fax_no"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_company"/>
+	</field>
+	<field name="company_tax" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="company_tax"/>
+		<property name="com.jaspersoft.studio.field.label" value="company_tax"/>
+	</field>
+	<field name="vendor_company_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_company_name"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_company_name"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="vendor_company_branch" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_company_branch"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_company_branch"/>
+	</field>
+	<field name="vendor_street_address" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_street_address"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_street_address"/>
+	</field>
+	<field name="vendor_city" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_city"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_city"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="state" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="state"/>
+		<property name="com.jaspersoft.studio.field.label" value="state"/>
+	</field>
+	<field name="vendor_postcode" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_postcode"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_postcode"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="country" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="country"/>
+		<property name="com.jaspersoft.studio.field.label" value="country"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_country"/>
+	</field>
+	<field name="vendor_phone" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_phone"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_phone"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="vendor_fax_no" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_fax_no"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_fax_no"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="vendor_tax" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_tax"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_tax"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="vendor_company_name_inv" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_company_name_inv"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_company_name_inv"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="vendor_company_branch_inv" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_company_branch_inv"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_company_branch_inv"/>
+	</field>
+	<field name="vendor_street_address_inv" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_street_address_inv"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_street_address_inv"/>
+	</field>
+	<field name="vendor_city_inv" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_city_inv"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_city_inv"/>
+	</field>
+	<field name="state_inv" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="state_inv"/>
+		<property name="com.jaspersoft.studio.field.label" value="state_inv"/>
+	</field>
+	<field name="vendor_postcode_inv" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_postcode_inv"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_postcode_inv"/>
+	</field>
+	<field name="country_inv" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="country_inv"/>
+		<property name="com.jaspersoft.studio.field.label" value="country_inv"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_country"/>
+	</field>
+	<field name="vendor_phone_inv" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_phone_inv"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_phone_inv"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="vendor_fax_no_inv" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_fax_no_inv"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_fax_no_inv"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="vendor_tax_inv" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="vendor_tax_inv"/>
+		<property name="com.jaspersoft.studio.field.label" value="vendor_tax_inv"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="running_no" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="running_no"/>
+		<property name="com.jaspersoft.studio.field.label" value="running_no"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="sale_order"/>
+	</field>
+	<field name="payment_term" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="payment_term"/>
+		<property name="com.jaspersoft.studio.field.label" value="payment_term"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="account_payment_term"/>
+	</field>
+	<field name="quotation_date" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="quotation_date"/>
+		<property name="com.jaspersoft.studio.field.label" value="quotation_date"/>
+	</field>
+	<field name="expiration_date" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="expiration_date"/>
+		<property name="com.jaspersoft.studio.field.label" value="expiration_date"/>
+	</field>
+	<field name="salesperson" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="salesperson"/>
+		<property name="com.jaspersoft.studio.field.label" value="salesperson"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="res_partner"/>
+	</field>
+	<field name="description" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="description"/>
+		<property name="com.jaspersoft.studio.field.label" value="description"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="sale_order_line"/>
+	</field>
+	<field name="quantity" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="quantity"/>
+		<property name="com.jaspersoft.studio.field.label" value="quantity"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="sale_order_line"/>
+	</field>
+	<field name="uom" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="uom"/>
+		<property name="com.jaspersoft.studio.field.label" value="uom"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="uom_uom"/>
+	</field>
+	<field name="unit_price" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="unit_price"/>
+		<property name="com.jaspersoft.studio.field.label" value="unit_price"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="sale_order_line"/>
+	</field>
+	<field name="amount" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="amount"/>
+		<property name="com.jaspersoft.studio.field.label" value="amount"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="sale_order_line"/>
+	</field>
+	<field name="untaxed_amount" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="untaxed_amount"/>
+		<property name="com.jaspersoft.studio.field.label" value="untaxed_amount"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="sale_order"/>
+	</field>
+	<field name="vat" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="vat"/>
+		<property name="com.jaspersoft.studio.field.label" value="vat"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="sale_order"/>
+	</field>
+	<field name="total" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="total"/>
+		<property name="com.jaspersoft.studio.field.label" value="total"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="sale_order"/>
+	</field>
+	<field name="doc_run" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="doc_run"/>
+		<property name="com.jaspersoft.studio.field.label" value="doc_run"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="document_control"/>
+	</field>
+	<field name="date_active" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="date_active"/>
+		<property name="com.jaspersoft.studio.field.label" value="date_active"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="346" splitType="Stretch">
+			<textField>
+				<reportElement x="52" y="277" width="119" height="26" uuid="f608b580-0324-442a-a4c2-c166c655186a"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="16" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{running_no}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="306" width="88" height="20" uuid="181ff125-33cd-408a-8a10-5ba709480617"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Quotation date:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="326" width="69" height="20" uuid="f5b8d9aa-cd26-409d-b85c-0f70754e584a"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{quotation_date}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="203" y="306" width="88" height="20" uuid="f52ac67f-2b67-44f1-b608-1ed9969fdeb5"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Expiration date:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="196" y="326" width="76" height="20" uuid="e3fa45ad-fe25-4f34-9beb-59402f723784"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{expiration_date}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="437" y="306" width="88" height="20" uuid="c62a2fc0-db89-4a94-959e-8ef927bc2dc4"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Salesperson:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="437" y="326" width="88" height="20" uuid="5e801612-0728-4649-a835-e50258b7153f"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(new org.json.JSONObject(Objects.toString($F{salesperson}, "{}"))).has("en_US") ? (new org.json.JSONObject(Objects.toString($F{salesperson}, "{}"))).getString("en_US") : ""]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="126" width="80" height="20" uuid="acd88758-a9b3-4292-94a4-cd7b8e687f0b"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Delivery address:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="300" y="126" width="93" height="20" uuid="f53111b8-e156-4730-9c45-82fb04b13dd4"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Invoice address:]]></text>
+			</staticText>
+			<subreport>
+				<reportElement x="-35" y="-20" width="595" height="120" uuid="1cef4714-2ca7-4206-80de-b63729ad83b4"/>
+				<subreportParameter name="docids">
+					<subreportParameterExpression><![CDATA[$F{company_id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA["../../jasperreports_common/report/general_header.jrxml"]]></subreportExpression>
+			</subreport>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="0" y="146" width="240" height="94" uuid="3b67dbd6-bd97-4041-99be-950db412851b"/>
+				<textElement>
+					<font fontName="Jasper Sarabun" size="14"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(new org.json.JSONObject(Objects.toString($F{vendor_company_name}, "{}"))).getString("en_US") + ' ' + $F{vendor_company_branch}
+ + "\n" +
+ ($F{vendor_street_address} == null ? "" : $F{vendor_street_address}) + "\n" +
+ ($F{vendor_city} == null ? "" : $F{vendor_city}) + " " +
+ ($F{state} == null ? "" : $F{state}) + " " +
+ ($F{vendor_postcode} == null ? "" : $F{vendor_postcode}) + " " +
+(new org.json.JSONObject(Objects.toString($F{country}, "{}"))).getString("th_TH") + "\n" +
+ ($F{vendor_tax} == null ?  "Tax ID: " :  "Tax ID: " + $F{vendor_tax}) + "\n" +
+ ($F{vendor_phone} == null ? "Tel: " : "Tel: " + $F{vendor_phone})  + "\n" +
+ ($F{vendor_fax_no} == null ?"Fax: " : "Fax: " + $F{vendor_fax_no})]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement x="300" y="146" width="240" height="94" uuid="5644c8ab-3ffb-4b53-a847-f2f8e4bc5df6"/>
+				<textElement>
+					<font fontName="Jasper Sarabun" size="14"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(new org.json.JSONObject(Objects.toString($F{vendor_company_name_inv}, "{}"))).getString("en_US") + ' ' + $F{vendor_company_branch_inv}
+ + "\n" +
+ ($F{vendor_street_address_inv} == null ? "" : $F{vendor_street_address_inv}) + "\n" +
+ ($F{vendor_city_inv} == null ? "" : $F{vendor_city_inv}) + " " +
+ ($F{state_inv} == null ? "" : $F{state_inv}) + " " +
+ ($F{vendor_postcode_inv} == null ? "" : $F{vendor_postcode_inv}) + " " +
+(new org.json.JSONObject(Objects.toString($F{country_inv}, "{}"))).getString("th_TH") + "\n" +
+ ($F{vendor_tax_inv} == null ?  "Tax ID: " :  "Tax ID: " + $F{vendor_tax_inv}) + "\n" +
+ ($F{vendor_phone_inv} == null ? "Tel: " : "Tel: " + $F{vendor_phone_inv})  + "\n" +
+ ($F{vendor_fax_no_inv} == null ?"Fax: " : "Fax: " + $F{vendor_fax_no_inv})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="280" width="88" height="20" uuid="b6e573c5-e168-4d20-b5a7-b93aa5aa4824"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Quotation:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="442" y="277" width="82" height="26" uuid="9fab671f-75e6-4fa5-b5c9-14c023deda24"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="16" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(new org.json.JSONObject(Objects.toString($F{payment_term}, "{}"))).has("en_US") ? (new org.json.JSONObject(Objects.toString($F{payment_term}, "{}"))).getString("en_US") : ""]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="364" y="280" width="79" height="20" uuid="5dfd1dfb-0454-4cb3-8df2-a0648e8d4082"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Payment Terms:]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="21" splitType="Stretch">
+			<staticText>
+				<reportElement x="454" y="1" width="71" height="20" uuid="35f90303-68f8-4677-8e05-16f4ee7e9dfe"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Amount]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="0" width="250" height="20" uuid="17f28483-5d52-4995-9ef6-eab3d181444d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Description]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="250" y="0" width="50" height="20" uuid="adee5aeb-fb8e-4198-ad07-ba1b33104c4e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Quantity]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="0" width="525" height="1" uuid="e264c1ed-764f-41ef-be83-d6f65c645a9f">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</line>
+			<line>
+				<reportElement x="0" y="20" width="524" height="1" uuid="a073ab3e-b2dc-4d20-ac90-e09e0decede4">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</line>
+			<staticText>
+				<reportElement x="380" y="1" width="74" height="20" uuid="43e9f882-3384-44dd-9621-70ca61b773de"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Unit Price]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="300" y="1" width="80" height="20" uuid="e061fb36-c58f-476c-8f8d-f5b00cebbc8e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[UoM]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField pattern="#,##0.00#">
+				<reportElement x="454" y="0" width="71" height="20" uuid="791fbd07-2ec0-4d69-93f6-3b597e2eab79">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="66966d17-07e7-4625-8322-ea89b4802354"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{amount}) + " ฿"]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#">
+				<reportElement x="380" y="0" width="74" height="20" uuid="715fb465-14b8-4a59-9ee7-7344aff511d5">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f444b11a-9429-4f3b-9790-c5524480e21c"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{unit_price}) + " ฿"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="300" y="0" width="80" height="20" uuid="38ffa0ac-4f8e-406b-99ee-fd0756c9ed3a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="cdbefe99-65f1-455a-9e55-0e4953148ba4"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(new org.json.JSONObject(Objects.toString($F{uom}, "{}"))).has("en_US") ? (new org.json.JSONObject(Objects.toString($F{uom}, "{}"))).getString("en_US") : ""]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#">
+				<reportElement x="250" y="0" width="50" height="20" uuid="1296d56f-0568-4127-9709-60b3ba5f3cf2">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="cdbefe99-65f1-455a-9e55-0e4953148ba4"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{quantity}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="0" width="250" height="20" uuid="e4e33b5a-b4cd-401e-8588-c5e378910ad4">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="bb6d9dbe-50d2-43ea-815a-1b89cfb28d7e"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{description}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="20" splitType="Stretch">
+			<textField>
+				<reportElement x="416" y="-1" width="100" height="21" uuid="8f5e0d21-fb32-459d-93d8-c57c3d7f2349"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun"/>
+				</textElement>
+				<textFieldExpression><![CDATA["หน้าที่ " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="516" y="-1" width="44" height="21" uuid="91badfb0-a4d4-4ccf-b138-51caad945f89"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" / " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="0" width="524" height="1" uuid="dd1b18e9-3374-40f1-bdb7-197766d5833a">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</line>
+			<textField>
+				<reportElement x="76" y="0" width="70" height="20" uuid="461f1957-179b-482b-9b89-ada579065072"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{date_active}== null ? "" : $F{date_active})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="38" y="0" width="50" height="20" uuid="444f8599-038f-4398-86c8-b584af9a1f29"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="10"/>
+				</textElement>
+				<text><![CDATA[วันที่บังคับใช้]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="0" width="60" height="20" uuid="c0a08687-792c-4132-92cd-e0a546bbdbc0"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{doc_run} == null ? "" : $F{doc_run} )]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<lastPageFooter>
+		<band height="190">
+			<staticText>
+				<reportElement x="70" y="121" width="80" height="20" uuid="ce1472a2-9a10-45d5-8ee8-394e4a573ffc"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<text><![CDATA[ผู้สั่งซื้อ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="370" y="121" width="80" height="20" uuid="c9be89d9-af00-41c5-913a-9c4a57eb0b09"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<text><![CDATA[ผู้อนุมัติ]]></text>
+			</staticText>
+			<line>
+				<reportElement x="39" y="120" width="155" height="1" uuid="7326a2ea-5264-421c-ab91-f8a51b6e2682">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</line>
+			<line>
+				<reportElement x="333" y="120" width="155" height="1" uuid="78a705c3-e4bb-42fd-9b6d-5d431f7006a4">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</line>
+			<staticText>
+				<reportElement x="60" y="140" width="20" height="20" uuid="270235e3-3d94-47e3-93e2-aa81ed5185b7"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<text><![CDATA[วันที่]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="360" y="140" width="20" height="20" uuid="77f210f0-2e7e-44a6-9bdb-c51bbbb0c90d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<text><![CDATA[วันที่]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="416" y="169" width="100" height="21" uuid="be6a9dce-5804-4093-87fe-409860218c67"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun"/>
+				</textElement>
+				<textFieldExpression><![CDATA["หน้าที่ " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="516" y="169" width="44" height="21" uuid="83ff3539-cd3b-433a-bef9-d2bc6b6e6cf4"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" / " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="169" width="524" height="1" uuid="0349bd0f-4a49-46d7-8810-a5f279daf32e">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</line>
+			<textField>
+				<reportElement x="76" y="170" width="70" height="20" uuid="470408c1-a555-4b2f-9797-f7c26c9955f4"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{date_active}== null ? "" : $F{date_active})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="38" y="170" width="50" height="20" uuid="dda4e10f-9e50-4824-9d08-cfcafee0b077"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="10"/>
+				</textElement>
+				<text><![CDATA[วันที่บังคับใช้]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="170" width="60" height="20" uuid="296a59b8-a5ca-4d13-bb83-521bc48d9457"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{doc_run} == null ? "" : $F{doc_run} )]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#" isBlankWhenNull="false">
+				<reportElement x="449" y="0" width="75" height="20" uuid="48d40d18-019d-43c3-bbce-ab6dc4919818">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="66966d17-07e7-4625-8322-ea89b4802354"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{untaxed_amount}) + " ฿"]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#">
+				<reportElement x="449" y="20" width="75" height="20" uuid="60c41a72-b86d-41f2-8179-41da930fdacb">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="66966d17-07e7-4625-8322-ea89b4802354"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{vat}) + " ฿"]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#">
+				<reportElement x="449" y="40" width="75" height="20" uuid="99be219b-c847-4f93-b974-5ac35328671b">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="66966d17-07e7-4625-8322-ea89b4802354"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{total}) + " ฿"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="370" y="0" width="79" height="20" uuid="d26a7336-de83-4aca-903c-36e91459224c"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Untaxed Amount]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="370" y="20" width="79" height="20" uuid="80f048ac-9c6a-4a85-87bd-04a94239da76"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VAT]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="370" y="40" width="79" height="20" uuid="d4b28434-7267-4b5b-bcf8-5a65ce13c96c"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total]]></text>
+			</staticText>
+			<line>
+				<reportElement x="370" y="0" width="155" height="1" uuid="aba6204d-c168-4d6e-a45d-81aae69d1b31">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</line>
+			<line>
+				<reportElement x="370" y="40" width="155" height="1" uuid="26a8d550-76d1-459d-9e3b-056221a532ef">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</line>
+			<line>
+				<reportElement x="370" y="59" width="155" height="1" uuid="3d5286e8-3c5b-4c1a-b503-9a26d9607c5f">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+			</line>
+		</band>
+	</lastPageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

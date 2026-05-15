@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_tax_master_tree" model="ir.ui.view">
+        <field name="name">tax.master.tree</field>
+        <field name="model">tax.master</field>
+        <field name="arch" type="xml">
+            <tree string="Tax Document" decoration-info="state in ['draft', 'open']" decoration-muted="state == 'canceled'">
+                <field name="name"/>
+         
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="type_tax_use" />
+                <field name="base"/>
+                <field name="amount"/>
+           
+                <field name="branch_id"/>
+                <field name="company_id"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+<record id="view_tax_master_form" model="ir.ui.view">
+    <field name="name">tax.master.form.optimized</field>
+    <field name="model">tax.master</field>
+    <field name="arch" type="xml">
+        <form string="Tax Master">
+            <header>
+                <button name="button_confirm" type="object" string="Confirm" invisible="state != 'draft'" class="oe_highlight"/>
+                <button name="set_done" type="object" string="Validate" invisible="state != 'open'" class="oe_highlight" confirm="Are you sure you want to done the transaction? This action can't be undone." />
+                <button name="set_draft" type="object" string="Set to Draft" invisible="state not in ('hold','open','canceled','done')" />
+                <button name="execute_data" type="object" string="Execute POS" icon="fa-refresh" class="btn-outline-danger" invisible="1"/>
+                
+                <field name="state" widget="statusbar" statusbar_visible="draft,open,done"/>
+            </header>
+            <sheet>
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_open_tax_lines" type="object" class="oe_stat_button" icon="fa-bars">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_text">Open Items</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="oe_title">
+                    <h1>
+                        <field name="name" readonly="1" placeholder="New..."/>
+                    </h1>
+                </div>
+
+                <group>
+                    <group name="main_info" string="General Information">
+                        <field name="account_date" string="Document Date"/>
+                        <field name="type_tax_use" widget="radio" options="{'horizontal': true}"/>
+                        <field name="tax_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                    <group name="reference_info" string="Period &amp; Reference">
+                        <label for="date_range_id" string="Period"/>
+                        <div class="o_row">
+                            <field name="date_range_id" options="{'no_open': True, 'no_create': True}" placeholder="Select Period..."/>
+                            <field name="date_from" widget="daterange" options="{'related_end_date': 'date_to'}" class="oe_inline"/>
+                            <span class="o_sep">-</span>
+                            <field name="date_to" widget="daterange" options="{'related_start_date': 'date_from'}" class="oe_inline"/>
+                        </div>
+                        <field name="reference" placeholder="Ref. Number"/>
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Invoice Taxes" name="invoice_taxes">
+                        <header>
+                            <button name="get_data" type="object" string="Fetch Tax Data" 
+                                    invisible="state not in ('draft','open')" 
+                                    class="btn-primary" icon="fa-download"/>
+                        </header>
+                        <field name="tax_line_ids" nolabel="1" readonly="state not in ('draft','open')" >
+                            <tree editable="bottom" decoration-muted="state == 'cancel'">
+                                <field name="tax_invoice_number"/>
+                                <field name="tax_invoice_date"/>
+                                <field name="reference" optional="show"/>
+                                <field name="branch_id" optional="show"/>
+                                <field name="partner_id" optional="show"/>
+                                <field name="tax_id"/>
+                                <field name="tax_base_amount" sum="Total Base"/>
+                                <field name="balance" sum="Total Tax"/>
+                                <field name="state" widget="badge" 
+                                       decoration-info="state == 'draft'" 
+                                       decoration-success="state == 'done'"/>
+                            </tree>
+                        </field>
+                        
+                        <group name="note_group" col="6" class="mt-2">
+                            <group colspan="4">
+                                <field name="manual_tax"/>
+                                <field name="narration" placeholder="Internal notes..." nolabel="1" colspan="2"/>
+                            </group>
+                            <group class="oe_subtotal_footer oe_right" colspan="2" name="tax_totals">
+                                <field name="base" string="มูลค่าสินค้าหรือบริการ"  readonly="manual_tax == False"/>
+                                <field name="amount" string="ภาษีมููลค่าเพิ่ม" readonly="manual_tax == False"/>
+                                <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                    <label for="base0"/>
+                                </div>
+                                <field name="base0" nolabel="1" string="มูลค่าสินค้าอัตรา 0" class="oe_subtotal_footer_separator"/>
+                                <field name="base_total" class="oe_subtotal_footer_separator" string="รวมมูลค่าสินค้า" widget="monetary"/>
+                                <button name="set_compute" type="object" string="Recompute" 
+                                        class="oe_link oe_edit_only" icon="fa-refresh"
+                                        invisible="state == 'done' or manual_tax != False"/>
+                            </group>
+                            <div class="oe_clear"/>
+                        </group>
+
+                    </page>
+                </notebook>
+            </sheet>
+        </form>
+    </field>
+</record>
+    <!-- <record id="view_tax_master_search" model="ir.ui.view">
+        <field name="model">tax.master</field>
+        <field name="arch" type="xml">
+            <search string="Tax Invoices">
+                <field name="name" />
+                <group string="Group By">
+                    <filter string="Type Tax" domain="[]" context="{'group_by':'type_tax_use'}"/>
+                </group>
+            </search>
+        </field>
+    </record> -->
+    <record model="ir.actions.act_window" id="act_open_tax_master_view">
+        <field name="name">Taxes Management</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">tax.master</field>
+        <field name="view_mode">tree,form</field>
+        <!-- <field name="search_view_id" ref="view_tax_master_search"/> -->
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="view_tax_invoice_tree_inherit_master" model="ir.ui.view">
+        <field name="name">account.move.tax.invoice.inherit</field>
+        <field name="model">account.move.tax.invoice</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_tax_invoice_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='balance']" position="after">
+                <field name="tax_master_id" optional="hide" />
+            </xpath>
+        </field>
+    </record>
+
+
+    <menuitem
+        id="menu_action_tax_master"
+        name="Tax Management"
+        parent="l10n_th_account_tax.account_reports_l10n_th_menu"
+        action="act_open_tax_master_view"
+        sequence="0"
+    />
+
+
+
+
+</odoo>

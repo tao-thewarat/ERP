@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="account_aged_balance_view" model="ir.ui.view">
+        <field name="name">Aged Partner Balance</field>
+        <field name="model">account.aged.trial.balance</field>
+        <field name="inherit_id" ref="account.account_aged_balance_view"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//field[@name='target_move']" position="after">
+                    <field name="output_type"/>
+                </xpath>
+            </data>
+        </field>
+    </record>
+
+
+    <report id="action_report_aged_partner_balance"
+        model="account.aged.trial.balance"
+        string="Partner Aged Balance"
+        menu="False"
+        report_type="qweb-pdf"
+        name="ac_account_thai.report_agedpartnerbalance"
+        file="ac_account_thai.report_agedpartnerbalance"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="action_xlsx_aged_partner_balance"
+        string="Partner Aged Balance"
+        model="account.aged.trial.balance"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_agedpartnerbalance"
+        file="Partner Aged Balance"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+
+    <template id="report_agedpartnerbalance">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: loma;color: black; font-size: 13px;">
+
+                <table style="width:100%;">
+                    <thead>
+                        <tr colspan="8">
+                            <td colspan="8">
+                                <div class="text-center" style="font-size: 18px;font-weight: bold;">
+                                    <strong>Aged Partner Balance</strong><br/>
+                                    <t t-if="data['date_from']">
+                                        <strong> Start Date </strong>
+                                        <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                    </t>
+                                    <t t-if="data['date_to']">
+                                        <strong> End Date </strong>
+                                        <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                    </t>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">
+                                <div class="text-left" style="font-size: 15px;font-weight: bold;">
+                                    <strong>Period Length (days) : </strong>
+                                    <t t-esc="data['period_length']"/>
+                                </div>
+                            </td>
+                            <td colspan="3">
+                                <div class="text-right" style="font-size: 15px;font-weight: bold;">
+                                    <strong>Partner's : </strong>
+                                    <span t-if="data['result_selection'] == 'customer'">Receivable Accounts</span>
+                                    <span t-if="data['result_selection'] == 'supplier'">Payable Accounts</span>
+                                    <span t-if="data['result_selection'] == 'customer_supplier'">Receivable and Payable Accounts</span>
+                                </div>
+                            </td>
+                            <td colspan="2">
+                                <div class="text-right" style="font-size: 15px;font-weight: bold;">
+                                    <strong>Target Moves : </strong>
+                                    <span t-if="data['target_move'] == 'all'">All Entries</span>
+                                    <span t-if="data['target_move'] == 'posted'">All Posted Entries</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr style="border-top:1px solid black; border-bottom:1px solid black;">
+                            <th style="padding: 5px;" class="text-left">Partners</th>
+                            <th style="padding: 5px;" class="text-right"><span>Not due</span></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="data['4']['name']"/></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="data['3']['name']"/></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="data['2']['name']"/></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="data['1']['name']"/></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="data['0']['name']"/></th>
+                            <th style="padding: 5px;" class="text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="get_partner_lines" t-as="partner">
+                            <td style="padding: 5px;" class="text-left">
+                                <span t-esc="partner['name']"/>
+                            </td>
+                            <td style="padding: 5px;" class="text-right">
+                                <span t-esc="'{0:,.2f}'.format(partner['direction'])"/>
+                            </td>
+                            <td style="padding: 5px;" class="text-right">
+                                <span t-esc="'{0:,.2f}'.format(partner['4'])"/>
+                            </td>
+                            <td style="padding: 5px;" class="text-right">
+                                <span t-esc="'{0:,.2f}'.format(partner['3'])"/>
+                            </td>
+                            <td style="padding: 5px;" class="text-right">
+                                <span t-esc="'{0:,.2f}'.format(partner['2'])"/>
+                            </td>
+                            <td style="padding: 5px;" class="text-right">
+                                <span t-esc="'{0:,.2f}'.format(partner['1'])"/>
+                            </td>
+                            <td style="padding: 5px;" class="text-right">
+                                <span t-esc="'{0:,.2f}'.format(partner['0'])"/>
+                            </td>
+                            <td style="padding: 5px;" class="text-right">
+                                <span t-esc="'{0:,.2f}'.format(partner['total'])"/>
+                            </td>
+                        </tr>
+                        <tr t-if="get_partner_lines" style="border-top:1px solid black; border-bottom:1px solid black;">
+                            <th style="padding: 5px;">Account Total</th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="'{0:,.2f}'.format(get_direction[6])"/></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="'{0:,.2f}'.format(get_direction[4])"/></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="'{0:,.2f}'.format(get_direction[3])"/></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="'{0:,.2f}'.format(get_direction[2])"/></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="'{0:,.2f}'.format(get_direction[1])"/></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="'{0:,.2f}'.format(get_direction[0])"/></th>
+                            <th style="padding: 5px;" class="text-right"><span t-esc="'{0:,.2f}'.format(get_direction[5])"/></th>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+        </t>
+    </template>
+
+    <menuitem id="account.menu_aged_trial_balance" name="Partner Aged Balance"
+        action="account.action_account_aged_balance_view" parent="account.menu_finance_legal_statement" sequence="19"/>
+
+</odoo>

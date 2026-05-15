@@ -1,0 +1,455 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="account_report_general_ledger_view" model="ir.ui.view">
+        <field name="name">General Ledger</field>
+        <field name="model">account.report.general.ledger</field>
+        <field name="inherit_id" ref="account.account_report_general_ledger_view"/>
+        <field name="arch" type="xml">
+            <data>
+            <!--<xpath expr="//field[@name='target_move']" position="before">-->
+            <!--<field name="branch_id"/>-->
+            <!--</xpath>-->
+                <xpath expr="//form/group/field[@name='date_to']" position="after">
+                    <field name="filter_account"/>
+                    <newline/>
+                    <field name="account_id_start" attrs="{'invisible': [('filter_account', '!=', 'range')]}"/>
+                    <field name="account_id_end" attrs="{'invisible': [('filter_account', '!=', 'range')]}"/>
+                    <field name="analytic_account_id_start" attrs="{'invisible': [('print_type', '!=', 'anl')]}"/>
+                    <field name="analytic_account_id_end" attrs="{'invisible': [('print_type', '!=', 'anl')]}"/>
+                    <newline/>
+                    <field name="print_type"/>
+                    <field name="output_type"/>
+                </xpath>
+                <xpath expr="//field[@name='journal_ids']" position="before">
+                    <field name="account_ids" attrs="{'invisible': [('filter_account', '!=', 'list')]}"/>
+                    <field name="analytic_tag_ids" attrs="{'invisible': [('print_type', '!=', 'anl')]}"/>
+                </xpath>
+                <xpath expr="//field[@name='journal_ids']" position="replace">
+                    <field name="journal_ids" widget="many2many" options="{'no_create': True}"/>
+                </xpath>
+            </data>
+        </field>
+    </record>
+
+
+    <report id="action_report_general_ledger_detail"
+        string="General Ledger (Detail)"
+        model="account.report.general.ledger"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_general_ledger_detail"
+        name="ac_account_thai.report_general_ledger_detail"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="action_report_general_ledger_summary"
+        string="General Ledger (Summary)"
+        model="account.report.general.ledger"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_general_ledger_summary"
+        name="ac_account_thai.report_general_ledger_summary"
+        paperformat="ac_account_thai.paperformat_print_form_portrait"
+        />
+
+    <report id="action_report_general_ledger_analytic"
+        string="General Ledger (Analytic)"
+        model="account.report.general.ledger"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_general_ledger_analytic"
+        name="ac_account_thai.report_general_ledger_analytic"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="action_xlsx_general_ledger_detail"
+        string="General Ledger (Detail)"
+        model="account.report.general.ledger"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_general_ledger_detail"
+        file="General Ledger (Detail)"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="action_xlsx_general_ledger_summary"
+        string="General Ledger (Summary)"
+        model="account.report.general.ledger"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_general_ledger_summary"
+        file="General Ledger (Summary)"
+        paperformat="ac_account_thai.paperformat_print_form_portrait"
+        />
+
+    <report id="action_xlsx_general_ledger_analytic"
+        string="General Ledger (Analytic)"
+        model="account.report.general.ledger"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_general_ledger_analytic"
+        file="General Ledger (Analytic)"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+
+    <template id="report_general_ledger_detail">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="row">
+                    <div style="font-size: 13px;font-weight: bold;">
+                        <t t-foreach="accounts" t-as="account">
+                            <table style="width:100%;" class="table table-condensed">
+                                <thead>
+                                    <tr>
+                                        <th colspan="10" style="border:0px">
+                                            <div class="text-center" style="font-size: 18px;font-weight: bold;">
+                                                <strong>General Ledger Detail</strong><br/>
+                                            </div>
+                                            <div class="text-center" style="font-size: 18px;font-weight: bold;">
+                                                <t t-if="data['date_from']">
+                                                    <strong> Start Date </strong>
+                                                    <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                                </t>
+                                                <t t-if="data['date_to']">
+                                                    <strong> End Date </strong>
+                                                    <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                                </t>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="10" style="border:0px">
+                                            <div style="font-size: 15px;font-weight: bold;">
+                                                <t t-if="data['branch_id']">
+                                                    <strong>Branch : </strong>
+                                                    <span t-esc="data['branch_id'][1]"/>
+                                                </t>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="4" style="border:0px">
+                                            <div class="text-left" style="padding-bottom: 10px;">
+                                                <strong>Journals : </strong>
+                                                <span t-esc="account['code']"/>
+                                                <span t-esc="account['name']"/>
+                                            </div>
+                                        </th>
+                                        <th colspan="2" style="border:0px">
+                                            <div class="text-right" style="padding-bottom: 10px;">
+                                                <strong>Display Account : </strong>
+                                                <span t-if="data['display_account'] == 'all'">All accounts</span>
+                                                <span t-if="data['display_account'] == 'movement'">With movements</span>
+                                                <span t-if="data['display_account'] == 'not_zero'">With balance not equal to zero</span>
+                                            </div>
+                                        </th>
+                                        <th colspan="2" style="border:0px">
+                                            <div class="text-right" style="padding-bottom: 10px;">
+                                                <strong>Target Moves : </strong>
+                                                <t t-if="data['target_move'] == 'all'">All Entries</t>
+                                                <t t-if="data['target_move'] == 'posted'">All Posted Entries</t>
+                                            </div>
+                                        </th>
+                                        <th colspan="2" style="border:0px">
+                                            <div class="text-right" style="padding-bottom: 10px;">
+                                                <strong>Sorted By : </strong>
+                                                <t t-if="data['sortby'] == 'sort_date'">Date</t>
+                                                <t t-if="data['sortby'] == 'sort_journal_partner'">Journal and Partner</t>
+                                            </div>
+                                        </th>
+                                   </tr>
+                                    <tr style="border-top:1px solid black; border-bottom:1px solid black;">
+                                        <th class="text-center" style="padding: 5px; width:100px;border-top:1px solid black; border-bottom:1px solid black;">Date</th>
+                                        <th class="text-center" style="padding: 5px; width:50px;border-top:1px solid black; border-bottom:1px solid black;">JRNL</th>
+                                        <th class="text-left" style="padding: 5px; width:120px;border-top:1px solid black; border-bottom:1px solid black;">Number</th>
+                                        <th class="text-left" style="padding: 5px; width:120px;border-top:1px solid black; border-bottom:1px solid black;">Source Document</th>
+                                        <th class="text-left" style="padding: 5px; width:150px;border-top:1px solid black; border-bottom:1px solid black;">Reference</th>
+                                        <th class="text-left" style="padding: 5px; width:120px;border-top:1px solid black; border-bottom:1px solid black;">Description</th>
+                                        <th class="text-left" style="padding: 5px; width:120px;border-top:1px solid black; border-bottom:1px solid black;">Contact</th>
+                                        <th class="text-right" style="padding: 5px; width:100px;border-top:1px solid black; border-bottom:1px solid black;">Debit</th>
+                                        <th class="text-right" style="padding: 5px; width:100px;border-top:1px solid black; border-bottom:1px solid black;">Credit</th>
+                                        <th class="text-right" style="padding: 5px; width:100px;border-top:1px solid black; border-bottom:1px solid black;">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="account['move_lines']" t-as="line">
+                                        <td class="text-center" style="padding: 5px; width:100px;border:0px">
+                                            <t t-if="line['ldate']" t-esc="time.strftime('%d/%m/%Y',time.strptime(line['ldate'],'%Y-%m-%d'))"/>
+                                        </td>
+                                        <td class="text-center" style="padding: 5px; width:50px;border:0px"><span t-esc="line['lcode']"/></td>
+                                        <td class="text-left" style="padding: 5px; width:120px;border:0px"><span t-esc="line['move_name']"/></td>
+                                        <td class="text-left" style="padding: 5px; width:120px;border:0px"><span t-if="line['origin']" t-esc="line['origin']"/></td>
+                                        <td class="text-left" style="padding: 5px; width:150px;border:0px"><span t-if="line['lref']" t-esc="line['lref']"/></td>
+                                        <td class="text-left" style="padding: 5px; width:120px;border:0px"><span t-esc="line['lname']"/></td>
+                                        <td class="text-left" style="padding: 5px; width:120px;border:0px"><span t-esc="line['partner_name']"/></td>
+                                        <td class="text-right" style="width:100px; padding: 5px;border:0px">
+                                            <t t-set="amount" t-value="line.get('debit')"/>
+                                            <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="width:100px; padding: 5px;border:0px">
+                                            <t t-set="amount" t-value="line.get('credit')"/>
+                                            <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="width:100px; padding: 5px;border:0px">
+                                            <t t-set="amount" t-value="line.get('balance')"/>
+                                            <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="font-weight: bold;">
+                                        <td colspan="7" style="border:0px"/>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black;">
+                                            <t t-set="total" t-value="sum(line.get('debit') for line in account['move_lines'] if line['ldate'])"/>
+                                            <!--<t t-set="total" t-value="account['debit']"/>-->
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black;">
+                                            <t t-set="total" t-value="sum(line.get('credit') for line in account['move_lines'] if line['ldate'])"/>
+                                            <!--<t t-set="total" t-value="account['credit']"/>-->
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black;">
+                                            <t t-set="total" t-value="account['balance']"/>
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div style="page-break-after: always;"/>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_general_ledger_summary">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="oe_structure"/>
+                <body>
+                    <div style="font-size: 13px;font-weight: bold;">
+                            <table style="width:100%;">
+                                <thead>
+                                    <tr>
+                                        <th colspan="5">
+                                            <div class="text-center">
+                                                <div style="font-size: 18px;font-weight: bold;">
+                                                    <strong>General Ledger Summary</strong><br/>
+                                                    <t t-if="data['date_from']">
+                                                        <strong> Start Date </strong>
+                                                        <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                                    </t>
+                                                    <t t-if="data['date_to']">
+                                                        <strong> End Date </strong>
+                                                        <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                                    </t>
+                                                </div>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="5">
+                                            <div style="font-size: 15px;font-weight: bold;">
+                                                <t t-if="data['branch_id']">
+                                                    <strong>Branch : </strong>
+                                                    <span t-esc="data['branch_id'][1]"/>
+                                                </t>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                    <tr style="border-top:1px solid black; border-bottom:1px solid black;">
+                                        <th class="text-left" style="padding: 5px;">Account Code</th>
+                                        <th class="text-left" style="padding: 5px;">Account Name</th>
+                                        <th class="text-right" style="padding: 5px; width:100px;">Debit</th>
+                                        <th class="text-right" style="padding: 5px; width:100px;">Credit</th>
+                                        <th class="text-right" style="padding: 5px; width:100px;">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="accounts" t-as="account">
+                                        <td class="text-left" style="padding: 5px;"><span t-esc="account['code']"/></td>
+                                        <td class="text-left" style="padding: 5px;"><span t-esc="account['name']"/></td>
+                                        <td class="text-right" style="width:100px; padding: 5px;">
+                                            <t t-set="amount" t-value="account['debit']"/>
+                                            <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="width:100px; padding: 5px;">
+                                            <t t-set="amount" t-value="account['credit']"/>
+                                            <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="width:100px; padding: 5px;">
+                                            <t t-set="amount" t-value="account['balance']"/>
+                                            <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="font-weight: bold;">
+                                        <td colspan="2" class="text-right">Total</td>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black;">
+                                            <t t-set="total" t-value="sum(line.get('debit') for line in accounts)"/>
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black;">
+                                            <t t-set="total" t-value="sum(line.get('credit') for line in accounts)"/>
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black;">
+                                            <t t-set="total" t-value="sum(line.get('balance') for line in accounts)"/>
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                    </div>
+                </body>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_general_ledger_analytic">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="row">
+                    <div style="font-size: 13px;font-weight: bold;">
+                        <t t-foreach="accounts" t-as="account">
+                            <table style="width:100%;" class="table table-condensed">
+                                <thead>
+                                    <tr>
+                                        <th colspan="11" style="border:0px">
+                                            <div class="text-center" style="font-size: 18px;font-weight: bold;">
+                                                <strong>General Ledger Analytic</strong><br/>
+                                            </div>
+                                            <div class="text-center" style="font-size: 18px;font-weight: bold;">
+                                                <t t-if="data['date_from']">
+                                                    <strong> Start Date </strong>
+                                                    <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                                </t>
+                                                <t t-if="data['date_to']">
+                                                    <strong> End Date </strong>
+                                                    <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                                </t>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="11" style="border:0px">
+                                            <div style="font-size: 15px;font-weight: bold;">
+                                                <t t-if="data['branch_id']">
+                                                    <strong>Branch : </strong>
+                                                    <span t-esc="data['branch_id'][1]"/>
+                                                </t>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="3" style="border:0px">
+                                            <div class="text-left" style="padding-bottom: 10px;">
+                                                <strong>Account : </strong>
+                                                <span t-esc="account['code']"/>
+                                                <span t-esc="account['name']"/>
+                                            </div>
+                                        </th>
+                                        <th colspan="2" style="border:0px">
+                                            <div class="text-left" style="padding-bottom: 10px;">
+                                                <strong>Display Account : </strong>
+                                                <span t-if="data['display_account'] == 'all'">All accounts'</span>
+                                                <span t-if="data['display_account'] == 'movement'">With movements</span>
+                                                <span t-if="data['display_account'] == 'not_zero'">With balance not equal to zero</span>
+                                            </div>
+                                        </th>
+                                        <th colspan="5" style="border:0px">
+                                            <div class="text-left" style="padding-bottom: 10px;">
+                                                <strong>Target Moves : </strong>
+                                                <t t-if="data['target_move'] == 'all'">All Entries</t>
+                                                <t t-if="data['target_move'] == 'posted'">All Posted Entries</t>
+                                            </div>
+                                        </th>
+                                        <th colspan="2" style="border:0px">
+                                            <div class="text-left" style="padding-bottom: 10px;">
+                                                <strong>Sorted By : </strong>
+                                                <t t-if="data['sortby'] == 'sort_date'">Date</t>
+                                                <t t-if="data['sortby'] == 'sort_journal_partner'">Journal and Partner</t>
+                                            </div>
+                                        </th>
+                                   </tr>
+                                    <tr style="border-top:1px solid black; border-bottom:1px solid black;">
+                                        <th class="text-center" style="padding: 5px; width:100px;border-top:1px solid black; border-bottom:1px solid black;">Date</th>
+                                        <th class="text-center" style="padding: 5px; width:50px;border-top:1px solid black; border-bottom:1px solid black;">JRNL</th>
+                                        <th class="text-left" style="padding: 5px; width:120px;border-top:1px solid black; border-bottom:1px solid black;">Number</th>
+                                        <th class="text-left" style="padding: 5px; width:120px;border-top:1px solid black; border-bottom:1px solid black;">Source Document</th>
+                                        <th class="text-left" style="padding: 5px; width:150px;border-top:1px solid black; border-bottom:1px solid black;">Reference</th>
+                                        <th class="text-left" style="padding: 5px; width:120px;border-top:1px solid black; border-bottom:1px solid black;">Description</th>
+                                        <th class="text-left" style="padding: 5px;border-top:1px solid black; border-bottom:1px solid black;">Contact</th>
+                                        <th class="text-left" style="padding: 5px;border-top:1px solid black; border-bottom:1px solid black;">Analytic</th>
+                                        <th class="text-left" style="padding: 5px;border-top:1px solid black; border-bottom:1px solid black;">Tags</th>
+                                        <th class="text-right" style="padding: 5px; width:100px;border-top:1px solid black; border-bottom:1px solid black;">Debit</th>
+                                        <th class="text-right" style="padding: 5px; width:100px;border-top:1px solid black; border-bottom:1px solid black;">Credit</th>
+                                        <th class="text-right" style="padding: 5px; width:100px;border-top:1px solid black; border-bottom:1px solid black;">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="account['move_lines']" t-as="line">
+                                        <td class="text-center" style="padding: 5px;border:0px" >
+                                            <t t-if="line['ldate']">
+                                                <span t-esc="time.strftime('%d/%m/%Y',time.strptime(line['ldate'],'%Y-%m-%d'))"/>
+                                            </t>
+                                        </td>
+                                        <td class="text-center" style="padding: 5px;border:0px"><span t-esc="line['lcode']"/></td>
+                                        <td class="text-left" style="padding: 5px;border:0px"><span t-esc="line['move_name']"/></td>
+                                        <td class="text-left" style="padding: 5px;border:0px"><span t-if="line['origin']" t-esc="line['origin']"/></td>
+                                        <td class="text-left" style="padding: 5px;border:0px"><span t-if="line['lref']" t-esc="line['lref']"/></td>
+                                        <td class="text-left" style="padding: 5px;border:0px"><span t-esc="line['lname']"/></td>
+                                        <td class="text-left" style="padding: 5px;border:0px"><span t-esc="line['partner_name']"/></td>
+                                        <td class="text-left" style="padding: 5px;border:0px">
+                                            <t t-if="line['analytic']">
+                                                <span t-esc="line['analytic']"/>
+                                            </t>
+                                        </td>
+                                        <td class="text-left" style="padding: 5px;border:0px">
+                                            <t t-if="line['tags']">
+                                                <t t-esc="', '.join([ lt or '' for lt in line['tags'] ])"/>
+                                                <!--<span t-esc="line['tags']"/>-->
+                                            </t>
+                                        </td>
+                                        <td class="text-right" style="width:100px; padding: 5px;border:0px">
+                                            <t t-set="amount" t-value="line.get('debit')"/>
+                                            <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="width:100px; padding: 5px;border:0px">
+                                            <t t-set="amount" t-value="line.get('credit')"/>
+                                            <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                        <td class="text-right" style="width:100px; padding: 5px;border:0px">
+                                            <t t-set="amount" t-value="line.get('balance')"/>
+                                            <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="font-weight: bold;">
+                                        <td colspan="9" style="border:0px"/>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black;">
+                                            <t t-set="total" t-value="sum(line.get('debit') for line in account['move_lines'] if line['ldate'])"/>
+                                            <!--<t t-set="total" t-value="account['debit']"/>-->
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black;">
+                                            <t t-set="total" t-value="sum(line.get('credit') for line in account['move_lines'] if line['ldate'])"/>
+                                            <!--<t t-set="total" t-value="account['credit']"/>-->
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black;">
+                                            <t t-set="total" t-value="account['balance']"/>
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div style="page-break-after: always;"/>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <menuitem id="account.menu_general_ledger" name="General Ledger" parent="account.menu_account_finance_report"
+        action="account.action_account_general_ledger_menu" groups="account.group_account_user" sequence="1"/>
+
+
+</odoo>
+

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wiz_create_asset_from_purchase_receipts_form" model="ir.ui.view">
+        <field name="name">Create Asset from Purchase Receipts</field>
+        <field name="model">create.asset.voucher</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Create Asset from Purchase Receipts">
+                <group col='2'>
+                    <group>
+                        <field name="voucher_id" readonly="1" />
+                        <field name="categ_id" domain="[('type', '=', 'purchase')]"/>
+                        <field name="method"  readonly="1"/>
+                        <field name="tax_method" invisible ='1'/>
+                    </group>
+                    <group>
+                        <field name="date_from"  readonly="1"/>
+                        <field name="duration" readonly="1"/>
+                        <field name="dep_rate" readonly="1"/>
+
+                        <field name="tax_duration" invisible ='1'/>
+                        <field name="tax_dep_rate" invisible ='1'/>
+
+                    </group>
+                </group>
+                <group string="Accounting" col='2'>
+                    <group>
+                        <field name="account_asset_id" readonly="1"/>
+                        <field name="account_depr_asset_id" readonly="1"/>
+                        <field name="account_depr_expense_id" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="account_profit_id" readonly="1"/>
+                        <field name="account_loss_id" readonly="1"/>
+                        <field name="tax_id" readonly="1"/>
+                    </group>
+                </group>
+                <group>
+                    <button string="Compute" type="object" name="btn_compute" class="oe_highlight"/>
+                </group>
+                <field name="lines" colspan="4" nolabel="1">
+                    <tree string="Assets">
+                        <field name="name"/>
+                        <field name="date_from"/>
+                        <field name="categ_id"/>
+                        <field name="duration"/>
+                        <field name="dep_rate" invisible ='1'/>
+                        <field name="tax_duration" invisible ='1'/>
+                        <field name="tax_dep_rate" invisible ='1'/>
+                        <field name="amount_compute"/>
+                        <field name="ref_purchase"/>
+                        <field name="qty"/>
+                        <field name="salvage"/>
+                        <field name="analytic_id" invisible ='1'/>
+                        <!--<field name="analytic_tag_ids" invisible ='1'/>-->
+                    </tree>
+                    <form string="Assets">
+                        <group col = '2'>
+                            <group>
+                                <field name="date_from" readonly="1"/>
+                                <field name="amount_compute" readonly="1"/>
+                                <field name="duration" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="amount_purchase" readonly="1"/>
+                                <field name="categ_id" on_change="on_change_categ_id(categ_id)" readonly="1"/>
+                            </group>
+                        </group>
+                        <group string="Accounting" col = '2'>
+                            <group>
+                                <field name="account_asset_id" readonly="1"/>
+                                <field name="account_depr_asset_id" readonly="1"/>
+                                <field name="account_depr_expense_id" readonly="1"/>
+                                <field name="analytic_id"/>
+                            </group>
+                            <group>
+                                <field name="account_profit_id" readonly="1"/>
+                                <field name="account_loss_id" readonly="1"/>
+                                <field name="tax_id" readonly="1"/>
+                            </group>
+                        </group>
+                    </form>
+                </field>
+            </form>
+            <footer>
+                <button string="Done" type="object" name="btn_done" class="btn-primary"/>
+                <button string="Cancel" class="btn-default" special="cancel"/>
+            </footer>
+        </field>
+    </record>
+
+
+    <act_window id="act_create_asset_voucher"
+                name="Create Fixed Asset"
+                src_model="account.voucher"
+                res_model="create.asset.voucher"
+                view_type="form"
+                view_mode="form"
+                target="new"
+                context="{'action_id':active_id}"/>
+
+</odoo>
+

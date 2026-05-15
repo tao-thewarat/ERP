@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="by_view_account_withholding_tax_form" model="ir.ui.view">
+        <field name="name">view.account.withholding.tax.form.inherit</field>
+        <field name="model">account.withholding.tax</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_account_withholding_tax_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='pit_id']" position="after">
+                <field name="active" widget="boolean_toggle" />
+                <field
+                    name="start_date"
+                    widget="daterange"
+                    options="{'min_date': 'today','related_end_date': 'end_date'}"
+                />
+                <field
+                    name="end_date"
+                    options="{'min_date': 'today'}"
+                />
+                <field name="tax_type" />
+            </xpath>
+            <xpath expr="//field[@name='name']" position="before">
+                <field name="company_id" />
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="description" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="by_view_account_withholding_tax_tree" model="ir.ui.view">
+        <field name="name">view.account.withholding.tax.tree.inherit</field>
+        <field name="model">account.withholding.tax</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_account_withholding_tax_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="description" />
+            </xpath>
+            <xpath expr="//field[@name='account_id']" position="after">
+                <field name="income_tax_form" />
+                <field name="amount" />
+                <field name="tax_type" />
+                <field name="start_date" />
+                <field name="end_date" />
+                <field name="company_id" />
+                <field name="active" widget="boolean_toggle" />
+            </xpath>
+        </field>
+    </record>
+
+
+    <record id="view_account_withholding_tax_search" model="ir.ui.view">
+        <field name="name">view.withholding.tax.search</field>
+        <field name="model">account.withholding.tax</field>
+        <field name="arch" type="xml">
+            <search string="">
+                <field name="name" string="Name"/>
+                <filter
+                    name="filter_tax_type_sale"
+                    string="Sales"
+                    domain="[('tax_type', '=', 'sale')]"
+                />
+                <filter
+                    name="filter_tax_type_purchase"
+                    string="Purchases"
+                    domain="[('tax_type', '=', 'purchase')]"
+                />
+                <separator name="filter_income_type" />
+                <filter
+                    name="filter_active_true"
+                    string="Active"
+                    domain="[('active', '=', True)]"
+                />
+                <filter
+                    name="filter_active_false"
+                    string="Inactive"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+</odoo>

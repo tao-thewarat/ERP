@@ -1,0 +1,172 @@
+body {
+    &.o_web_client.tree_form_split_view .o_view_controller.tree-form-viewer > .o_content > .o_form_view {
+        display: block;
+        height: 100%;
+
+        .o_form_sheet_bg {
+            width: 100%;
+            padding: 0;
+
+            .o_form_statusbar {
+                margin: 0;
+            }
+        }
+
+        .o_FormRenderer_chatterContainer {
+            min-height: 100%;
+            width: 100%;
+            margin: 0;
+            padding-bottom: 1rem;
+            flex-basis: 100%;
+            padding-left: 1rem;
+            scrollbar-width: none;
+
+                &::-webkit-scrollbar {
+                    display: none;
+                }
+
+                .o_Chatter {
+                    height: 100%;
+                }
+
+                .o_Chatter_scrollPanel {
+                    scrollbar-width: none;
+
+                    &::-webkit-scrollbar {
+                        display: none;
+                    }
+                }
+        }
+    }
+
+    .rmt_list_view {
+        height: 100%;
+    }
+
+    &.tree_form_split_view {
+        .o_action_manager.tree_form_split {
+            > .o_view_controller.split-screen-tree-viewer > .o_content {
+                display: -webkit-box;
+                display: -webkit-flex;
+                display: flex;
+                > {
+                    .rmt_list_view {
+                        flex-shrink: 0;
+                        position: sticky;
+                        top: 0;
+                        left: 0;
+                        overflow: auto;
+                        min-width: 30%;
+                        max-width: 35%;
+                        z-index: 1;
+                    }
+
+                    .formview-panel {
+                        position: static !important;
+                        min-width: 50%;
+                        flex-grow: 1;
+                        overflow: auto;
+                        padding-right: 10px;
+                        height: 100%;
+
+                        &.tree-form-viewer {
+                            .o_content {
+                                margin-bottom: 1rem;
+
+                                .o_form_sheet_bg .o_form_sheet {
+                                    min-width: 100%;
+                                    max-width: 100%;
+
+                                    .oe_button_box .oe_stat_button {
+                                    width: 20%;
+                                    }
+                                }
+
+                                .o_group .o_group_col_6 {
+                                    width: auto;
+                                }
+
+                                .o_form_statusbar {
+                                    align-items: center;
+
+                                    .o_field_statusbar {
+                                    align-self: auto;
+                                    }
+                                }
+
+                                .o_form_editable, .flex-nowrap {
+                                    -webkit-box-orient: vertical;
+                                    -webkit-box-direction: normal;
+                                    -webkit-flex-direction: column;
+                                    flex-direction: column;
+                                }
+                            }
+
+                            .o_form_view .o_FormRenderer_chatterContainer {
+                                width: 100%;
+                            }
+                        }
+                    }
+                }
+            }
+
+            .table-hover tbody tr.o_data_row.side-selected {
+                background-color: #d1ecf1 !important;
+                color: #1b1b1b !important;
+            }
+        }
+
+        .close_form_view {
+            position: absolute;
+            top: 0;
+            right: 10px;
+            text-align: center;
+            cursor: pointer;
+
+            // border-radius: var(--border-radius-md);
+            width: 35px;
+            height: 35px;
+            line-height: 35px;
+
+            // background-color: var(--biz-theme-primary-color);
+            // color: var(--biz-theme-primary-text-color);
+            z-index: 1;
+        }
+    }
+}
+
+.split_view_separator {
+    cursor: col-resize;
+    width: 6px;
+    margin: 0 10px;
+    background: #b8b8b847 url(/rmt_advance_list_form/static/src/image/pallet_1.png) no-repeat center !important;
+    background-size: 9px;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    flex-shrink: 0;
+    height: auto;
+    position: sticky;
+    top: 0;
+    opacity: 1;
+}
+
+.oe_kanban_global_click.active {
+    background: #ececec !important;
+    outline: thin solid mix(map-get($theme-colors, "primary"), map-get($grays, "400"));
+    outline-offset: -1px;
+}
+
+.o_data_row.active {
+    background: #ececec !important;
+    outline: thin solid mix(map-get($theme-colors, "primary"), map-get($grays, "400"));
+    outline-offset: -1px;
+    td {
+        background: #ececec !important;
+    }
+}

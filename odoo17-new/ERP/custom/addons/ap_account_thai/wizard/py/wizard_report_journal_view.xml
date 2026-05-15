@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_report_journal_form" model="ir.ui.view">
+            <field name="name">wizard.report.journal</field>
+            <field name="model">wizard.report.journal</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id"/>-->
+                        <newline/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="target"/>
+                        <field name="sort_by" attrs="{'invisible': [('print_type','in',('sum'))]}"/>
+                        <newline/>
+                        <field name="print_type"/>
+                        <field name="output_type"/>
+                    </group>
+                    <group colspan="2">
+                        <field name="journal_ids" options="{'no_create': True}"/>
+                        <!--<field name="journal_ids" widget="many2many_tags" options="{'no_create': True}"/>-->
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <record id="actions_report_journal" model="ir.actions.act_window">
+        <field name="name">Account Journal Report</field>
+        <field name="res_model">wizard.report.journal</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_report_journal" parent="account.menu_finance_general_report" 
+        action="actions_report_journal" sequence="5"/>
+
+
+    <report id="wizard_report_journal_detail"
+        string="Account Journal Detail Report"
+        model="wizard.report.journal"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_journal_detail"
+        name="ac_account_thai.report_journal_detail"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_report_journal_summary"
+        string="Account Journal Summary Report"
+        model="wizard.report.journal"
+        report_type="qweb-pdf"
+        file="ac_account_thai.report_journal_summary"
+        name="ac_account_thai.report_journal_summary"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_xlsx_journal_detail"
+        string="Account Journal Detail Report"
+        model="wizard.report.journal"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_journal_detail"
+        file="Account Journal Detail Report"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_xlsx_journal_summary"
+        string="Account Journal Summary Report"
+        model="wizard.report.journal"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_journal_summary"
+        file="Account Journal Summary Report"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+
+    <template id="report_journal_detail">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="row"/>
+                    <div style="font-size: 13px;">
+                        <t t-foreach="lines" t-as="group">
+                        <table class="table table-condensed" style="width:100%;">
+                            <thead>
+                                <tr style="border: 0px">
+                                    <th colspan="5" style="border: 0px">
+                                        <div class="text-center" style="font-size: 17px;font-weight: bold;">
+                                            <strong>รายงานสมุดรายวัน</strong><br/>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr style="border: 0px">
+                                    <th colspan="5" style="border: 0px">
+                                        <div class="text-center" style="font-size: 17px;font-weight: bold; padding-bottom: 10px;">
+                                            <t t-if="data['date_from']">
+                                                <strong> วันที่เริ่มต้น </strong>
+                                                <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                            </t>
+                                            <t t-if="data['date_to']">
+                                                <strong> วันที่สิ้นสุด </strong>
+                                                <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr style="border: 0px">
+                                    <th colspan="3" style="border: 0px">
+                                        <div class="text-left" style="font-size: 17px;font-weight: bold;">
+                                            <t t-if="data['branch_id']">
+                                                <strong>สาขา : </strong>
+                                                <strong t-esc="data['branch_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr style="border: 0px">
+                                    <th colspan="3" style="border: 0px">
+                                        <div class="text-left" style="font-size: 15px;font-weight: bold;">
+                                            <strong>Journal : </strong>
+                                            <strong t-esc="group.get('journal_id').display_name"/>
+                                        </div>
+                                    </th>
+                                    <th style="border: 0px">
+                                        <div class="text-right" style="font-size: 15px;font-weight: bold; padding-bottom: 10px;">
+                                            <t t-if="data['sort_by']">
+                                                <strong>เรียงลำดับจาก : </strong>
+                                                <t t-if="data['sort_by'] == 'date'">Date    </t>
+                                                <t t-if="data['sort_by'] == 'ref'">Reference    </t>
+                                            </t>
+                                        </div>
+                                    </th>
+                                    <th style="border: 0px">
+                                        <div class="text-right" style="font-size: 15px;font-weight: bold; padding-bottom: 10px;">
+                                            <t t-if="data['target']">
+                                                <strong>แสดงผล : </strong>
+                                                <t t-if="data['target'] == 'post'"><strong>All Posted Entries</strong></t>
+                                                <t t-if="data['target'] == 'all'"><strong>All Entries</strong></t>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="group.get('lines')" t-as="line">
+
+                                    <tr style="border-top:1px solid black; border-bottom:1px solid black;">
+                                        <th class="text-left" style="padding: 5px; width:15%;border-top:1px solid black; border-bottom:1px solid black;">วันที่</th>
+                                        <th class="text-left" style="padding: 5px; width:15%;border-top:1px solid black; border-bottom:1px solid black;">เลขที่เอกสาร</th>
+                                        <th class="text-left" style="padding: 5px; width:15%;border-top:1px solid black; border-bottom:1px solid black;">เอกสารอ้างอิง</th>
+                                        <th class="text-left" style="padding: 5px; width:25%;border-top:1px solid black; border-bottom:1px solid black;">คำอธิบายรายการ</th>
+                                        <th class="text-left" style="padding: 5px; width:30%;border-top:1px solid black; border-bottom:1px solid black;">คู่ค้า</th>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="text-left" style="padding: 5px;"><span t-field="line.date"/></td>
+                                        <td class="text-left" style="padding: 5px;"><span t-field="line.name"/></td>
+                                        <td class="text-left" style="padding: 5px;"><span t-field="line.origin"/></td>
+                                        <td class="text-left" style="padding: 5px;"><span t-field="line.ref"/></td>
+                                        <td class="text-left" style="padding: 5px;"><span t-field="line.partner_id.name"/></td>
+                                    </tr>
+
+                                    <tr>
+                                        <td colspan="5">
+                                            <table style="width:95%; margin-left:5%;">
+                                                <thead>
+                                                    <tr style="border-bottom:1px dotted black;">
+                                                        <th class="text-left" style="padding: 5px;">รหัสบัญชี</th>
+                                                        <th class="text-left" style="padding: 5px;">ชื่อบัญชี</th>
+                                                        <th class="text-left" style="padding: 5px;">บัญชีวิเคราะห์</th>
+                                                        <th class="text-right" style="padding: 5px;">เดบิต</th>
+                                                        <th class="text-right" style="padding: 5px;">เครดิต</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr t-foreach="line.line_ids" t-as="sub">
+                                                        <td class="text-left" style="padding: 5px;"><span t-field="sub.account_id.code"/></td>
+                                                        <td class="text-left" style="padding: 5px;"><span t-field="sub.account_id.name"/></td>
+                                                        <td class="text-left" style="padding: 5px;"><span t-field="sub.analytic_account_id"/></td>
+                                                        <td class="text-right" style="padding: 5px;">
+                                                            <t t-if="sub.debit != 0">
+                                                                <t t-set="amount" t-value="sub.debit"/>
+                                                                <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                                            </t>
+                                                        </td>
+                                                        <td class="text-right" style="padding: 5px;">
+                                                            <t t-if="sub.credit != 0">
+                                                                <t t-set="amount" t-value="sub.credit"/>
+                                                                <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                                            </t>
+                                                        </td>
+                                                    </tr>
+                                                    <tr style="border: 0px">
+                                                        <th class="text-right" style="padding: 5px;" colspan="3">รวม</th>
+                                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black; width:100px;">
+                                                            <t t-set="subtotal" t-value="sum(l.debit for l in line.line_ids)"/>
+                                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                                        </td>
+                                                        <td class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black; width:100px;">
+                                                            <t t-set="subtotal" t-value="sum(l.credit for l in line.line_ids)"/>
+                                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+
+                                    <tr style="border: 0px"><td style="border: 0px" colspan="5"><br/><br/></td></tr>
+                                </t>
+                            </tbody>
+                        </table>
+                            <div style="page-break-after: always;"/>
+                        </t>
+                    </div>
+            </div>
+        </t>
+    </template>
+
+
+    <template id="report_journal_summary">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="row">
+                    <div style="font-size: 13px;">
+                        <t t-foreach="lines" t-as="sub">
+                            <table class="table table-condensed" style="width:100%;">
+                                <thead>
+                                    <tr>
+                                        <th style="border: 0px" colspan="5">
+                                            <div class="text-center" style="font-size: 17px;font-weight: bold;">
+                                                <strong>รายงานสรุปสมุดรายวัน</strong><br/>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="5" style="border: 0px">
+                                            <div class="text-center" style="font-size: 17px;font-weight: bold; padding-bottom: 10px;">
+                                                <t t-if="data['date_from']">
+                                                    <strong> วันที่เริ่มต้น </strong>
+                                                    <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                                </t>
+                                                <t t-if="data['date_to']">
+                                                    <strong> วันที่สิ้นสุด </strong>
+                                                    <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                                </t>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="5" style="border: 0px">
+                                            <div class="text-left" style="font-size: 17px;font-weight: bold;">
+                                                <t t-if="data['branch_id']">
+                                                    <strong>สาขา : </strong><strong t-esc="data['branch_id'][1]"/>
+                                                </t>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="2" style="border: 0px">
+                                            <div class="text-left" style="padding: 5px;font-size: 15px;font-weight: bold;">
+                                                <span>สมุดรายวัน : </span>
+                                                <span t-esc="sub.get('group').display_name"/>
+                                            </div>
+                                        </th>
+                                        <th colspan="3" style="border: 0px">
+                                            <div class="text-right" style="font-size: 15px;font-weight: bold; padding-bottom: 10px;">
+                                                <t t-if="data['target']">
+                                                    <strong>แสดงผล : </strong>
+                                                    <t t-if="data['target'] == 'post'"><strong>All Posted Entries</strong></t>
+                                                    <t t-if="data['target'] == 'all'"><strong>All Entries</strong></t>
+                                                </t>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                    <tr style="border-top:1px solid black; border-bottom:1px solid black;">
+                                        <th class="text-left" style="padding: 5px;border-bottom:1px solid black;border-top:1px solid black;">รหัสบัญชี</th>
+                                        <th class="text-left" style="padding: 5px;border-bottom:1px solid black;border-top:1px solid black;">ชื่อบัญชี</th>
+                                        <th class="text-right" style="padding: 5px;border-bottom:1px solid black;border-top:1px solid black;">เดบิต</th>
+                                        <th class="text-right" style="padding: 5px;border-bottom:1px solid black;border-top:1px solid black;">เครดิต</th>
+                                        <th class="text-right" style="padding: 5px;border-bottom:1px solid black;border-top:1px solid black;">ยอดคงเหลือ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="sub.get('values')" t-as="line">
+                                        <td class="text-left" style="padding: 5px;border: 0px"><span t-esc="line.get('account_id').code"/></td>
+                                        <td class="text-left" style="padding: 5px;border: 0px"><span t-esc="line.get('account_id').name"/></td>
+                                        <td class="text-right" style="padding: 5px;border: 0px">
+                                            <t t-if="line.get('debit') != 0">
+                                                <t t-set="amount" t-value="line.get('debit')"/>
+                                                <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                            </t>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px;border: 0px">
+                                            <t t-if="line.get('credit') != 0">
+                                                <t t-set="amount" t-value="line.get('credit')"/>
+                                                <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                            </t>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px;border: 0px">
+                                            <t t-if="line.get('balance') != 0">
+                                                <t t-set="amount" t-value="line.get('balance')"/>
+                                                <t t-esc="'{0:,.2f}'.format(amount)"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th class="text-right" style="padding: 5px;border: 0px" colspan="2">รวม</th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black; width:150px;">
+                                            <t t-set="subtotal" t-value="sum(line.get('debit') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black; width:150px;">
+                                            <t t-set="subtotal" t-value="sum(line.get('credit') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                        <th class="text-right" style="padding: 5px; border-top:1px solid black; border-bottom:2px solid black; width:150px;">
+                                            <t t-set="subtotal" t-value="sum(line.get('balance') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                        </th>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div style="page-break-after: always;"/>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
+

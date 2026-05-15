@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_request_form_inherit_secondary_uom" model="ir.ui.view">
+        <field name="name">stock.request.form.inherit.secondary.uom</field>
+        <field name="model">stock.request</field>
+        <field name="inherit_id" ref="by_stock_request.view_stock_request_form"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='uom_id']" position="before">
+                <field name="secondary_product_uom_qty" string="QTY" readonly="is_secondary_readonly == False"/>
+            </xpath>
+
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='uom_id']" position="after">
+                <field name="is_secondary_readonly" column_invisible="1"/>
+                <field name="ratio" readonly="is_secondary_readonly == False"/>
+
+                <!-- <field name="secondary_product_uom_qty" string="Quantity²ⁿᵈ" readonly="is_secondary_readonly == False"/>
+                <field name="secondary_product_uom_id" string="UoM²ⁿᵈ" readonly="is_secondary_readonly == False" domain="[('id', 'in', secondary_uom_ids)]"/> -->
+                <field name="secondary_uom_ids"  column_invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='quantity']" position="attributes">
+                <attribute name="readonly">is_secondary_readonly == True</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='uom_id']" position="attributes">
+               <attribute name="domain">[('id', 'in', secondary_uom_ids)]</attribute>
+           </xpath>
+
+
+
+
+
+        </field>
+    </record>
+</odoo>

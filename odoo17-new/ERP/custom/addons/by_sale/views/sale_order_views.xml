@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="sale_order_view_search_inherit_quotation_filter" model="ir.ui.view">
+        <field name="name">sale.order.search.inherit.quotation</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_view_search_inherit_quotation"/>
+        <field name="arch" type="xml">
+            <filter name="my_quotation" position="replace">
+                <filter string="My Quotations" name="my_quotation" domain="[('user_id', '=', uid),('state', 'in', ('draft', 'sent'))]"/>
+            </filter>
+        </field>
+    </record>
+
+
+
+  <record id="sale_order_inherit_form_view" model="ir.ui.view">
+    <field name="name">sale.order.inherit.form.view</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form" />
+    <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='button_box']/button[@name='action_view_delivery']" position="before">
+               <!-- <button name="action_pdf_sale_order" type="object" class="oe_stat_button" icon="fa-print" invisible="reference_payment_count == 0" -->
+
+                <button name="action_pdf_quotation" type="object" 
+                        class="oe_stat_button" icon="fa-print" 
+                        invisible="state != 'draft'"
+                        style="float: left !important; border-right: 1px solid #ccc !important;">
+                    <div class="o_form_field o_stat_info">
+                        <span class="o_stat_text">ใบเสนอราคา</span>
+                    </div>
+                </button>
+                <button name="action_pdf_sale_booking" type="object" class="oe_stat_button" icon="fa-print" 
+                    invisible="state == 'draft'" 
+                    style="float: left !important; border-right: 1px solid #ccc !important;">
+                    <div class="o_form_field o_stat_info">
+                        <span class="o_stat_text">
+                            <!-- <field name="reference_payment_count"/> -->
+                            <span> ใบจองสินค้า</span>
+                        </span>
+                    </div>
+                </button>
+
+                <button name="action_pdf_sale_job" type="object" class="oe_stat_button" icon="fa-print" 
+                    invisible="state == 'draft'" 
+                    style="float: left !important; border-right: 1px solid #ccc !important;">
+                    <div class="o_form_field o_stat_info">
+                        <span class="o_stat_text">
+                            <!-- <field name="reference_payment_count"/> -->
+                            <span> ใบสั่งบริษัท</span>
+                        </span>
+                    </div>
+                </button>
+             </xpath>   
+                <!-- <button name="action_pdf_sale_order" type="object" class="oe_stat_button" icon="fa-print" invisible="state == 'draft'" >
+                    <div class="o_form_field o_stat_info">
+                        <span class="o_stat_text">
+                   
+                            <span> ใบสั่งขาย</span>
+                        </span>
+                    </div>
+                </button> -->
+
+
+
+     
+
+
+
+      <xpath expr="//field[@name='partner_id']" position="before">
+        <field name="subject"  placeholder="Source WH description..." />
+      </xpath>
+
+      <xpath expr="//field[@name='partner_id']" position="attributes">
+        <attribute name="context">{
+          'res_partner_search_mode': 'customer', 
+          'show_address': 1, 
+          'show_vat': True, 
+          'show_branch': True
+        }</attribute>
+        <attribute name="domain">[('parent_id', '=', False) ,('type', '=', "contact"),('is_a_customer', '=', True)]</attribute>
+      </xpath>
+
+ 
+      <xpath expr="//field[@name='partner_invoice_id']" position="after">
+          <field name="partner_invoice_children_ids" invisible="True"/>
+          <field name="partner_delivery_children_ids" invisible="True"/>
+      </xpath>
+      <xpath expr="//field[@name='partner_invoice_id']" position="attributes">
+        <attribute name="context">{
+          'res_partner_search_mode': 'customer', 
+          'show_address': 0, 
+          'show_vat': False,  
+          'show_branch': True
+        }</attribute>
+        <attribute name="domain">partner_invoice_children_ids</attribute>
+        
+      </xpath>
+
+      <xpath expr="//field[@name='partner_shipping_id']" position="attributes">
+        <attribute name="context">{
+          'res_partner_search_mode': 'customer', 
+          'show_address': 0, 
+          'show_vat': False,  
+          'show_branch': True
+        }</attribute>
+        <attribute name="domain">partner_delivery_children_ids</attribute>
+      </xpath>
+      <button name="action_quotation_send" position="replace" />
+      <button name="action_preview_sale_order" position="replace" />
+
+      <xpath expr="/form/header/button[1]" position="before"> 
+        <button name="action_quotation_send" id="send_by_email_primary" string="Send by Email" type="object" data-hotkey="g"
+            invisible="state != 'draft'" class="btn-primary"
+            context="{'validate_analytic': True}"/>
+        <button name="action_quotation_send" id="send_proforma_primary" type="object" string="Send PRO-FORMA Invoice" class="btn-primary"
+            groups="sale.group_proforma_sales"
+            invisible="state != 'draft' or invoice_count &gt;= 1" context="{'proforma': True, 'validate_analytic': True}"/>
+
+      </xpath>
+    <xpath expr="//tree//field[@name='name']" position="attributes">
+        <attribute name="style">padding-left: 80px !important;</attribute>
+    </xpath>
+
+      <xpath expr="//group[@name='partner_details']" position="inside">  
+                            <span class="o_form_label o_td_label" name="address_contact">
+                                <b>Contact </b>
+                            </span>
+                            <div class="o_address_format">
+                                <field name="contact_person" placeholder="Name..." class="o_address_street"/>
+
+                                <div name="contact_desc" class="d-flex justify-content-between">
+                                    <field name="contact_email" placeholder="@email" class="o_address_country" />
+                                    <field name="contact_phone" placeholder="Phone.." class="o_address_country" />
+                                </div>
+                            </div>
+      </xpath>
+
+      <xpath expr="//group[@name='order_details']/field[@name='date_order'][1]" position="attributes">  
+        <attribute name="invisible">1</attribute>
+      </xpath>
+      <xpath expr="//group[@name='order_details']/div[1]" position="attributes">  
+        <attribute name="invisible">1</attribute>
+      </xpath>
+      <xpath expr="//group[@name='order_details']/div[2]" position="attributes">  
+        <attribute name="invisible">1</attribute>
+      </xpath>
+
+      <xpath expr="//group[@name='order_details']/field[@name='validity_date']" position="before">  
+        
+        <field name="date_quotation"  invisible="state in ['sale', 'cancel']" readonly="state in ['cancel', 'sale']"/>
+
+          <field name="commitment_date"  invisible="state not in ['sale', 'cancel']" readonly="state in ['cancel']"/>
+      </xpath>
+
+
+      <xpath expr="//group[@name='order_details']/field[@name='validity_date']" position="replace" /> 
+
+      <xpath expr="//group[@name='order_details']/field[@name='date_order'][2]" position="attributes">  
+        <attribute name="nolabel">0</attribute>
+      </xpath>
+      <xpath expr="//group[@name='order_details']/field[@name='date_order'][2]" position="after">  
+        <field name="validity_date" invisible="state == 'sale'" readonly="state in ['cancel', 'sale']"/>
+      </xpath>
+      <xpath expr="//group[@name='sale_total']/field[@name='tax_totals']" position="before">  
+         <field name="total" readonly="1" invisible="discount_total == 0" tyle="font-weight: bold;" />
+         <field name="discount_total" readonly="1" invisible="discount_total == 0" tyle="font-weight: bold;" />
+      </xpath>
+
+      <xpath expr="//group[@name='note_group']/group[1]" position="inside">  
+     
+         <field name="origin" string="เลขที่ใบสั่งลูกค้า" placeholder="ระบุ Ref..." />
+         <field name="carrier_id" />
+         <field name="warranty" string="การรับประกัน" placeholder="การรับประกัน..." />
+         <field colspan="2" name="delivery_condition" nolabel="1" placeholder="Partner note..."/>
+      </xpath>
+      <xpath expr="//group[@name='sales_person']/field[@name='user_id']" position="before">  
+         <field name="create_uid" widget="many2one_avatar_user"/>
+      </xpath>
+
+    </field>
+  </record>
+</odoo>

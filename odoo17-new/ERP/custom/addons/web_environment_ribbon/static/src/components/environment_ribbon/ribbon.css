@@ -1,0 +1,27 @@
+.test-ribbon {
+    width: 300px;
+    top: 25px;
+    
+    /* 1. ยกเลิกค่าฝั่งซ้าย และกำหนดฝั่งขวาแทน */
+    left: auto; 
+    right: -100px; 
+    
+    text-align: center;
+    padding: 10px;
+    line-height: 20px;
+    letter-spacing: 1px;
+    color: #f0f0f0;
+
+    /* 2. เปลี่ยนองศาการหมุนจาก -45 เป็น 45 องศา */
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    -moz-transform: rotate(45deg);
+    -o-transform: rotate(45deg);
+    transform: rotate(45deg);
+
+    z-index: 9999;
+    position: fixed;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 0, 0, 0.6);
+    pointer-events: none;
+}

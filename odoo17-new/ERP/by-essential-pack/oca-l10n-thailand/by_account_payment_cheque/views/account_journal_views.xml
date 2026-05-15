@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_account_journal_form_inherited" model="ir.ui.view">
+    <field name="name">account.journal.form.inherited</field>
+    <field name="model">account.journal</field>
+    <field name="inherit_id" ref="account_check_printing.view_account_journal_form_inherited" />
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='check_next_number']" position="after">
+        <field name="non_manual_starting_check_number"
+          invisible="check_manual_sequencing" 
+          required="not check_manual_sequencing" 
+          groups="base.group_no_one"
+        />
+      </xpath>
+    </field>
+  </record>
+</odoo>

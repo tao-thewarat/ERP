@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="account_report_partner_ledger_view" model="ir.ui.view">
+        <field name="name">Partner Ledger</field>
+        <field name="model">account.report.partner.ledger</field>
+        <field name="inherit_id" ref="account.account_report_partner_ledger_view"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//field[@name='result_selection']" position="replace"/>
+                <xpath expr="//field[@name='amount_currency']" position="replace"/>
+                <xpath expr="//field[@name='reconciled']" position="replace"/>
+                <!--<xpath expr="//field[@name='']" position="replace"/>-->
+                <xpath expr="//field[@name='target_move']" position="replace">
+                <!--<field name="branch_id"/>-->
+                    <field name="target_move" widget="radio"/>
+                    <newline/>
+                    <field name="amount_currency" groups="base.group_multi_currency"/>
+                    <field name="reconciled"/>
+                    <newline/>
+                    <field name="result_selection"/>
+                    <field name="sort_by"/>
+                </xpath>
+                <xpath expr="//field[@name='date_to']" position="after">
+                    <field name="output_type"/>
+                </xpath>
+                <xpath expr="//field[@name='journal_ids']" position="replace">
+                    <field name="partner_ids" widget="many2many" options="{'no_create': True}"/>
+                    <field name="journal_ids" widget="many2many" options="{'no_create': True}"/>
+                </xpath>
+                <xpath expr="//field[@name='date_from']" position="attributes">
+                    <attribute name="required">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='date_to']" position="attributes">
+                    <attribute name="required">1</attribute>
+                </xpath>
+            </data>
+        </field>
+    </record>
+
+    <menuitem id="account.menu_partner_ledger" name="Partner Ledger" parent="account.menu_finance_legal_statement"
+        action="account.action_account_partner_ledger_menu" groups="account.group_account_user" sequence="22"/>
+
+    <report id="action_report_partnerledger"
+        model="account.report.partner.ledger"
+        string="Partner Ledger"
+        report_type="qweb-pdf"
+        name="ac_account_thai.report_partnerledger"
+        file="ac_account_thai.report_partnerledger"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="action_xlsx_partnerledger"
+        string="Partner Ledger"
+        model="account.report.partner.ledger"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_partnerledger"
+        file="Partner Ledger"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+
+    <template id="report_partnerledger">
+    <!--<t t-call="web.html_container">-->
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: loma;color: black;font-size: 13px;">
+                <t t-foreach="lines" t-as="o">
+
+                    <table style="width:100%;">
+                        <thead>
+                            <tr>
+                                <th colspan="8">
+                                    <br/>
+                                    <div class="text-center" style="font-size: 18px;font-weight: bold;">
+                                        <strong>Partner Ledger</strong><br/>
+                                        <t t-if="data['form']['date_from']">
+                                            <strong> Start Date </strong>
+                                            <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['form']['date_from'],'%Y-%m-%d'))"/>
+                                        </t>
+                                        <t t-if="data['form']['date_to']">
+                                            <strong> End Date </strong>
+                                            <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['form']['date_to'],'%Y-%m-%d'))"/>
+                                        </t>
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th colspan="8">
+                                    <div style="font-size: 15px;font-weight: bold;">
+                                        <t t-if="data['form']['branch_id']">
+                                            <strong>Branch : </strong>
+                                            <span t-esc="data['form']['branch_id'][1]"/>
+                                        </t>
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th colspan="3">
+                                    <strong>Partner Type : </strong>
+                                    <t t-if="data['form']['result_selection'] == 'customer'">Receivable Accounts</t>
+                                    <t t-if="data['form']['result_selection'] == 'supplier'">Payable Accounts</t>
+                                    <t t-if="data['form']['result_selection'] == 'customer_supplier'">Receivable and Payable Accounts</t>
+                                </th>
+                                <th class="text-right">
+                                    <strong>Entries : </strong>
+                                    <t t-if="data['form']['reconciled'] == True">Reconciled</t>
+                                    <t t-if="data['form']['reconciled'] == False">Unreconciled</t>
+                                </th>
+                                <th class="text-right">
+                                    <strong>Sort By : </strong>
+                                    <t t-if="data['form']['sort_by'] == 'date'">Date</t>
+                                    <t t-if="data['form']['sort_by'] == 'jrnl'">Journal</t>
+                                </th>
+                                <th class="text-right" colspan="3">
+                                    <strong>Target Moves : </strong>
+                                    <span t-if="data['form']['target_move'] == 'all'">All Entries</span>
+                                    <span t-if="data['form']['target_move'] == 'posted'">All Posted Entries</span>
+                                </th>
+                            </tr>
+                            <tr style="border-top:1px solid black; border-bottom:1px solid black;">
+                                <th class="text-center" style="padding: 5px; width:100px;">Date</th>
+                                <th class="text-center" style="padding: 5px; width:60px;">JRNL</th>
+                                <th class="text-left" style="padding: 5px; width:120px;">Source Document</th>
+                                <th class="text-left" style="padding: 5px; width:220px;">Account</th>
+                                <th class="text-left" style="padding: 5px;">Reference</th>
+                                <th class="text-right" style="padding: 5px; width:100px;">Debit</th>
+                                <th class="text-right" style="padding: 5px; width:100px;">Credit</th>
+                                <th class="text-right" style="padding: 5px; width:100px;">Balance</th>
+                                <th t-if="data['form']['amount_currency']">Currency</th>
+                            </tr>
+                            <tr>
+                                <th style="padding: 5px;" colspan="8">
+                                    <strong t-esc="o['partner_id'].ref"/> - <strong t-esc="o['partner_id'].name"/>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="o['lines']" t-as="line">
+                                <td class="text-center" style="padding: 5px;">
+                                    <span t-if="line['date']" t-esc="time.strftime('%d/%m/%Y',time.strptime(line['date'],'%Y-%m-%d'))"/>
+                                </td>
+                                <td class="text-center" style="padding: 5px;">
+                                    <span t-esc="line['code']"/>
+                                </td>
+                                <td style="padding: 5px;">
+                                    <span t-esc="line['origin']"/>
+                                </td>
+                                <td style="padding: 5px;">
+                                    <span t-esc="line['a_code']"/>
+                                    <span t-esc="line['a_name']"/>
+                                </td>
+                                <td style="padding: 5px;">
+                                    <span t-esc="line['displayed_name']"/>
+                                </td>
+                                <td class="text-right" style="padding: 5px;">
+                                    <t t-set="amount" t-value="line.get('debit')"/>
+                                    <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    <!--<span t-esc="line['debit']" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>-->
+                                </td>
+                                <td class="text-right" style="padding: 5px;">
+                                    <t t-set="amount" t-value="line.get('credit')"/>
+                                    <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    <!--<span t-esc="line['credit']" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>-->
+                                </td>
+                                <td class="text-right" style="padding: 5px;">
+                                    <t t-set="amount" t-value="line.get('balance')"/>
+                                    <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    <!--<span t-esc="line['progress']" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>-->
+                                </td>
+                                <td class="text-right" style="padding: 5px;" t-if="data['form']['amount_currency']">
+                                    <t t-if="line['currency_id']">
+                                        <t t-set="amount" t-value="line.get('amount_currency')"/>
+                                        <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                        <!--<span t-esc="line['amount_currency']" t-options="{'widget': 'monetary', 'display_currency': line['currency_id']}"/>-->
+                                    </t>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-right" style="padding: 5px;" colspan="5"><strong>Total</strong></th>
+                                <th class="text-right" style="border-top:1px solid; border-bottom:2px solid; padding: 5px;">
+                                    <t t-set="amount" t-value="o['debit']"/>
+                                    <!--<t t-set="amount" t-value="sum(line.get('debit') for line in o['lines'])"/>-->
+                                    <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    <!--<span t-esc="sum(line.get('debit') for line in o['lines'])" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>-->
+                                </th>
+                                <th class="text-right" style="border-top:1px solid; border-bottom:2px solid; padding: 5px;">
+                                    <t t-set="amount" t-value="o['credit']"/>
+                                    <!--<t t-set="amount" t-value="sum(line.get('credit') for line in o['lines'])"/>-->
+                                    <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    <!--<span t-esc="sum(line.get('credit') for line in o['lines'])" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>-->
+                                </th>
+                                <th class="text-right" style="border-top:1px solid; border-bottom:2px solid; padding: 5px;">
+                                    <t t-set="amount" t-value="o['balance']"/>
+                                    <!--<t t-set="debit" t-value="sum(line.get('debit') for line in o['lines'])"/>-->
+                                    <!--<t t-set="credit" t-value="sum(line.get('credit') for line in o['lines'])"/>-->
+                                    <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    <!--<span t-esc="sum(line.get('progress') for line in o['lines'])" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>-->
+                                </th>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div style="page-break-after: always;"/>
+                </t>
+            </div>
+        </t>
+        <!--</t>-->
+    </template>
+
+
+</odoo>

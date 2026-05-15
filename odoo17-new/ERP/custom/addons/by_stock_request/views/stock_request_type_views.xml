@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_request_type_tree" model="ir.ui.view">
+        <field name="name">stock.request.type.tree</field>
+        <field name="model">stock.request.type</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="is_approve == True">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="branch_id" options="{'no_create': True}"/>
+                <field name="picking_type_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="is_approve" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_stock_request_type_form" model="ir.ui.view">
+        <field name="name">stock.request.type.form</field>
+        <field name="model">stock.request.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Request Type Name"/>
+                        <h1><field name="name" placeholder="e.g. Internal Requisition"/></h1>
+                    </div>
+                    <group>
+                        <group string="Logistics &amp; Partners">
+                            <field name="picking_type_id" options="{'no_create': True}"/>
+                            <field name="stock_location_src_id" domain="[]"/>
+                            <field name="stock_location_id" domain="[]"/>
+                            <field name="default_partner_id"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="branch_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Options">
+                            <field name="is_approve"/>
+                            <field name="is_production"/>
+                            <field name="is_rm"/>
+                            <field name="is_asset_create"/>
+                            <field name="is_depart_acc"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Approval Workflow" name="approvers">
+                            <field name="user_approve_ids" widget="many2many_tags" required="is_approve == True" options="{'no_create': True}"/>
+                        </page>
+
+                        <page string="Accounting" name="accounting" invisible="1">
+                            <group>
+                                <field name="acc_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stock_request_type" model="ir.actions.act_window">
+        <field name="name">Request Types</field>
+        <field name="res_model">stock.request.type</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</odoo>

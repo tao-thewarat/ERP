@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="view_billing_schedule_form" model="ir.ui.view">
+        <field name="name">billing.schedule.form</field>
+        <field name="model">billing.schedule</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Forwarder 2026"/></h1>
+                    </div>
+                    <group>
+                        <field name="active"/>
+                    </group>
+                    <notebook>
+                        <page string="Monthly Schedule">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="invoice_month"/>
+                                    
+                                    <field name="submit_start_day" string="เริ่มวางบิล (วันที่)"/>
+                                    <field name="submit_end_day" string="สิ้นสุดวางบิล (วันที่)"/>
+                                    <field name="submit_month_offset" string="+ เดือน"/>
+                                    
+                                    <field name="payment_day" string="วันที่รับเช็ค" invisible="is_last_day == True"/>
+                                    <field name="is_last_day" string="สิ้นเดือน"/>
+                                    
+                                    <field name="time_start" widget="float_time" string="เวลาเริ่ม"/>
+                                    <field name="time_end" widget="float_time" string="เวลาเลิก"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+
+    <record id="action_billing_schedule" model="ir.actions.act_window">
+            <field name="name">Billing Schedules</field>
+            <field name="res_model">billing.schedule</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    สร้างตารางกำหนดการวางบิลใหม่
+                </p>
+                <p>
+                    คุณสามารถกำหนดช่วงวันที่วางบิล และวันรับเช็คแยกตามเดือน 
+                    เพื่อนำไปผูกกับ Vendor แต่ละกลุ่มได้ที่นี่
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_billing_schedule"
+                name="Billing Schedules"
+                action="action_billing_schedule"
+                parent="account.menu_finance_payables"
+                sequence="99"/>
+
+
+    <record id="view_partner_property_form_billing_inherit" model="ir.ui.view">
+        <field name="name">res.partner.billing.schedule.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='purchase']" position="inside">
+                <field name="billing_schedule_id" options="{'no_create': True}" placeholder="ระเบียบการวางบิล.."/>
+            </xpath>
+        </field>
+    </record>
+                
+
+</odoo>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_vat_line_form" model="ir.ui.view">
+            <field name="name">wizard.vat.line</field>
+            <field name="model">wizard.vat.line</field>
+
+            <field name="arch" type="xml">
+                <form>
+                    <group >
+                        <group >
+                            <field name="posted_tax"/>
+                            <field name="move_date"  string="Journal As of Date" />
+                            <field name="company_id"/>
+                            <field name="branch_id" options="{'no_create': True}" />
+                            <newline/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+
+                        </group>
+                         <group >
+                            <field name="tax_type"/>
+                            <field name="suspend_type" invisible = "1" />
+                        
+                 
+                            <!-- <field name="tax_id" />  -->
+                            <field name="tax_ids" widget="many2many_tags" />
+
+                            
+                            <field name="target_move"/>
+                            <field name="tax_state" invisible = "1" />
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report_sql' type="object" class="btn-primary"/>
+                        <button string="Print Tax" groups="base.group_no_one" name='generate_report' type="object" class="btn-success"/>
+                        <button string="Post TAX"  groups="base.group_no_one" name='post_tax' type="object" class="btn-warning"/>
+
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+
+
+
+        <record id="act_wizard_vat_line" model="ir.actions.act_window">
+            <field name="name">รายงานภาษีซื้อ ภาษีขาย</field>
+            <field name="res_model">wizard.vat.line</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_wizard_vat_line_form"/>
+            <field name="target">new</field>
+            <!-- <field name="context">{'default_report': 'A'}</field> -->
+        </record>
+
+
+
+        <menuitem id="menu_wizard_vat_line" parent="menu_report_tax" action="act_wizard_vat_line" sequence="5"/>
+
+</odoo>
+
+

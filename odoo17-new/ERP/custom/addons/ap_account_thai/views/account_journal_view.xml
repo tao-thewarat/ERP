@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_journal_tree_branch_id" model="ir.ui.view">
+        <field name="name">account.journal.tree</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_tree" />
+        <field name="arch" type="xml">
+                <field name="company_id" position="before">
+                    <field name="branch_id" options="{'no_create': True}" />
+                </field>
+
+        </field>
+    </record>
+
+
+    <record id="view_account_move_filter_inherit" model="ir.ui.view">
+        <field name="name">account.move.select.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_move_filter" />
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="filter[@name='misc_filter']" position="replace"/>
+            </data>
+        </field>
+    </record>
+    <record id="view_account_journal_form_inherit" model="ir.ui.view">
+        <field name="name">account.journal.form.inherit</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form" />
+        <field name="arch" type="xml">
+            <data>
+                <field name="company_id" position="after">
+                    <field name="branch_id" options="{'no_create': True}" />
+                </field>
+
+                <xpath expr="//page[@id='inbound_payment_settings']" position="attributes">
+                    <attribute name="invisible">type not in ['cash', 'bank' ,'payment','receipt']</attribute>
+                </xpath>
+                <xpath expr="//page[@id='outbound_payment_settings']" position="attributes">
+                    <attribute name="invisible">type not in ['cash', 'bank' ,'payment','receipt']</attribute>
+                </xpath>
+
+            </data>
+        </field>
+    </record>
+<!-- commend for odoo15 -->
+    <!-- <record id="view_account_bank_journal_form_inherit" model="ir.ui.view"> -->
+        <!-- <field name="name">account.bank.journal.inherit</field> -->
+        <!-- <field name="model">account.journal</field> -->
+        <!-- <field name="inherit_id" ref="account.view_account_bank_journal_form" /> -->
+        <!-- <field name="arch" type="xml"> -->
+            <!-- <data> -->
+
+
+
+                <!-- <field name="bank_id" position="after"> -->
+                    <!-- <field name="branch"/> -->
+                <!-- </field> -->
+                <!-- <field name="currency_id" position="after"> -->
+                    <!-- <field name="partner_id"/> -->
+                <!-- </field> -->
+                <!-- <xpath expr="//group" position="after"> -->
+                    <!-- <group name = "account"> -->
+                        <!-- <group> -->
+                            <!-- <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/> -->
+                            <!-- <field name="creditcard_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/> -->
+                        <!-- </group> -->
+                        <!-- <group> -->
+                            <!-- <field name="postdate_payment_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/> -->
+                            <!-- <field name="postdate_receipt_account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/> -->
+                        <!-- </group> -->
+                    <!-- </group> -->
+                <!-- </xpath> -->
+
+
+
+            <!-- </data> -->
+        <!-- </field> -->
+    <!-- </record> -->
+</odoo>
+
+
+
+
+
+
+

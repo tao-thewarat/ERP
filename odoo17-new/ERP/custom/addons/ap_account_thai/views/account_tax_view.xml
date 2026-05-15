@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tax_form" model="ir.ui.view">
+        <field name="name">account.tax.form</field>
+        <field name="model">account.tax</field>
+        <field name="inherit_id" ref="account.view_tax_form" />
+        <field name="arch" type="xml">
+            <data>
+                <field name="tax_group_id" position="after">
+                    
+                    <field name="tax_group" />
+                    <field name="type_tax_use"  invisible="1"/>
+                    <field name="amortized_tax_id" invisible="tax_group != 'vat'"  domain="[('id','!=',id), ('type_tax_use','=',type_tax_use)]"/>
+                </field>
+            </data>
+        </field>
+    </record>
+</odoo>

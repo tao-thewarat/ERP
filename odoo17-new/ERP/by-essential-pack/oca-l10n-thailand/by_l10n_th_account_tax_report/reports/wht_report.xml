@@ -1,0 +1,92 @@
+
+<odoo>
+    <template id="l10n_th_account_tax_report.line_report_withholding_tax">
+        <div class="act_as_row lines">
+            <div class="act_as_cell">
+                <span t-esc="i" />
+            </div>
+            <div class="act_as_cell">
+                <span t-field="line.cert_id.partner_vendor_vat" />
+            </div>
+            <div class="act_as_cell left">
+                <span t-out="not cancel and line.cert_id.partner_vendor_display_name or 'Cancelled'" />
+            </div>
+            <div class="act_as_cell left">
+                <t t-if="not cancel">
+                    <t t-if="line.computed_address">
+                        <span t-field="line.computed_address" />
+                    </t>
+                    <t t-else="">
+                        <t t-if="line.cert_id.partner_vendor_address_street">
+                            <span t-field="line.cert_id.partner_vendor_address_street" />
+                        </t>
+                        <t t-if="line.cert_id.partner_vendor_address_street2">
+                            <span>,</span>
+                            <span t-field="line.cert_id.partner_vendor_address_street2" />
+                        </t>
+                        <t t-if="line.cert_id.partner_vendor_address_city">
+                            <span>,</span>
+                            <span t-field="line.cert_id.partner_vendor_address_city" />
+                        </t>
+                        <t t-if="line.cert_id.partner_vendor_address_state_id">
+                            <span>,</span>
+                            <span t-field="line.cert_id.partner_vendor_address_state_id" />
+                        </t>
+                        <t t-if="line.cert_id.partner_vendor_address_zip">
+                            <span t-field="line.cert_id.partner_vendor_address_zip" />
+                        </t>
+                        <t t-if="line.cert_id.partner_vendor_address_country_id">
+                            <span>,</span>
+                            <span t-field="line.cert_id.partner_vendor_address_country_id" />
+                        </t>
+                    </t>
+                </t>
+            </div>
+            <div class="act_as_cell">
+                <span t-out="line.cert_id.date.strftime('%d/%m/%Y')" />
+            </div>
+            <div class="act_as_cell left">
+                <span t-field="line.wht_cert_income_desc" />
+            </div>
+            <div class="act_as_cell right">
+                <span t-field="line.wht_percent" />
+                <span>%</span>
+            </div>
+            <div class="act_as_cell amount">
+                <span
+                    t-out="not cancel and line.base or 0.0"
+                    t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"
+                />
+            </div>
+            <div class="act_as_cell amount">
+                <span
+                    t-out="not cancel and line.amount or 0.0"
+                    t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"
+                />
+            </div>
+            <div class="act_as_cell">
+                <span t-field="line.cert_id.tax_payer" />
+            </div>
+            <div class="act_as_cell left">
+                <span t-field="line.cert_id.name" />
+            </div>
+        </div>
+    </template>
+    <template id="l10n_th_account_tax_report.header_line_report_withholding_tax">
+        <div class="act_as_thead">
+            <div class="act_as_row labels">
+                <div class="act_as_cell">No.</div>
+                <div class="act_as_cell">Tax ID</div>
+                <div class="act_as_cell">Cus./Sup.</div>
+                <div class="act_as_cell">Address</div>
+                <div class="act_as_cell">Date</div>
+                <div class="act_as_cell">Tax Description</div>
+                <div class="act_as_cell">Tax</div>
+                <div class="act_as_cell">Base Amount</div>
+                <div class="act_as_cell">Tax Amount</div>
+                <div class="act_as_cell">Tax Payer</div>
+                <div class="act_as_cell">Ref Doc.</div>
+            </div>
+        </div>
+    </template>
+</odoo>

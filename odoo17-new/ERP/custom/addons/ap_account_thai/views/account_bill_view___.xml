@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ account.bill -->
+    <record id="view_bill_tree" model="ir.ui.view">
+        <field name="name">account.bill.tree</field>
+        <field name="model">account.bill</field>
+        <field name="arch" type="xml">
+            <tree string="Bill Issues" decoration-info="state == 'draft'" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="branch_id" readonly="1" />
+                <field name="type"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="total"/>
+                <field name="currency_id"/>
+                <field name="date_collect"/>
+                <field name="state"/>
+                <field name="paid"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_bill_form" model="ir.ui.view">
+        <field name="name">account.bill.form</field>
+        <field name="model">account.bill</field>
+        <field name="arch" type="xml">
+            <form string="Bill Issue">
+                <header>
+                    <button string="Confirm" class="oe_highlight" name="button_confirm" type="object" states="draft" confirm="Are you sure you want to Confirm?"/>
+                    <button string="Cancel" name="button_cancel" type="object" states="confirmed" confirm="Are you sure you want to Cancel?" groups="account.group_account_manager"/>
+                     <button string="Select Invoice" class="oe_highlight" name="%(action_select_invoice)d" type="action" states="draft"/>
+                    <field name="state" widget="statusbar" nolabel="1" statusbar_visible="draft,confirmed,done,cancelled"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="partner_id" context="{'search_default_customer':1, 'show_address': 1}" options='{"always_reload": True}' domain="[(type=='out' and 'customer' or 'supplier','=',1)]"/>
+                            <field name="date"/>
+                            <field name="date_collect"/>
+                           
+                        </group>
+                        <group>
+                            <field name="type"/>
+                            <!--<field name="address_invoice_id"/>-->
+                            <field name="partner_invoice_id" context="{'search_default_customer':1, 'show_address': 1}" options='{"always_reload": True}'/>
+                            <field name="currency_id"/>
+                            <field name="remain_amount" invisible="1"/>
+                            <field name="amount_word" invisible="1"/>
+                            <field name="amount_word_eng" invisible="1"/>
+                            <field name="employee_id" readonly="1" />
+                            <field name="branch_id" readonly="1" />
+                            <field name="department_id" readonly="1" />
+
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Invoices">
+                            <field name="lines" nolabel="1" widget="many2many" options="{'not_delete': True,'not_create':True}">
+                                <tree string="Bill Issue Lines">
+                                    <field name="ref"/>
+                                    <field name="date"/>
+                                    <field name="date_due"/>
+                                    <field name="amount_total"/>
+                                    <field name="amount_unbill"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="paid"/>
+                                </tree>
+                                <form>
+                                    <group cols='2'>
+                                        <field name="ref" readonly="1"/>
+                                        <field name="date" readonly="1"/>
+                                        <field name="date_due" readonly="1"/>
+                                        <field name="amount_total" readonly="1"/>
+                                        <field name="amount_unbill" readonly="1"/>
+                                        <field name="amount" readonly="0"/>
+                                        <field name="paid"/>
+                                    </group>
+                                </form>
+                            </field>
+                            <!--<group>-->
+                            <!--<field name="paid"/>-->
+                            <!--</group>-->
+                        </page>
+                        <page string="Other Info">
+                            <group cols='2'>
+                                <group name ='company'>
+                                    <field name="company_id" colspan="4"/>
+                                </group>
+                            </group>
+                            <group>
+                                <separator string="Notes" colspan="4"/>
+                                <field name="notes" colspan="4" nolabel="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bill_cal_place" model="ir.ui.view">
+        <field name="name">view.bill.cal.place</field>
+        <field name="model">account.bill</field>
+        <field name="arch" type="xml">
+            <calendar color="partner_id" date_start="date">
+                <field name="partner_id"/>
+                <field name="type"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_bill_cal_collect" model="ir.ui.view">
+        <field name="name">view.bill.cal.collect</field>
+        <field name="model">account.bill</field>
+        <field name="arch" type="xml">
+            <calendar color="partner_id" date_start="date_collect">
+                <field name="partner_id"/>
+                <field name="type"/>
+            </calendar>
+        </field>
+    </record>
+    <!--}}}-->
+
+    <!--{{{ account.bill.line -->
+    <record id="view_bill_line_tree" model="ir.ui.view">
+        <field name="name">account.bill.line.tree</field>
+        <field name="model">account.bill.line</field>
+        <field name="arch" type="xml">
+            <tree string="Bill Issue Lines">
+                <field name="bill_id"/>
+                <field name="invoice_id"/>
+                <field name="date"/>
+                <field name="amount_total"/>
+                <field name="amount_unbill"/>
+                <field name="amount"/>
+                <field name="paid"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_bill_line_form" model="ir.ui.view">
+        <field name="name">account.bill.line.form</field>
+        <field name="model">account.bill.line</field>
+        <field name="arch" type="xml">
+            <form string="Bill Issue Item">
+                <notebook>
+                    <page string="Line">
+                        <field name="invoice_id" domain="[('state','=','open'),('amount_unbill','>',0)]" on_change="onchange_invoice(invoice_id)"/>
+                        <field name="move_line_id"/>
+                        <field name="amount"/>
+                    </page>
+                    <page string="History">
+                        <field name="payment_lines" colspan="4" nolabel="1"/>
+                    </page>
+                </notebook>
+            </form>
+        </field>
+    </record>
+    <!--}}}-->
+
+    <!--{{{ Action Bill Issues -->
+    <record id="act_view_bill_cust" model="ir.actions.act_window">
+        <field name="name">Customer Bill Issues</field>
+        <field name="res_model">account.bill</field>
+        <field name="view_mode">tree,form</field>
+        <field eval="False" name="view_id"/>
+        <field name="domain">[('type','=','out')]</field>
+        <field name="context">{'type':'out'}</field>
+    </record>
+
+    <record id="act_view_bill_supp" model="ir.actions.act_window">
+        <field name="name">Bill Acceptance</field>
+        <field name="res_model">account.bill</field>
+        <field name="view_mode">tree,form</field>
+        <field eval="False" name="view_id"/>
+        <field name="domain">[('type','=','in')]</field>
+        <field name="context">{'type':'in'}</field>
+    </record>
+    <!--}}}-->
+
+    <!--{{{ Menu Bill Issues -->
+    <menuitem action="act_view_bill_cust" id="menu_act_view_bill_cust" parent="account.menu_finance_receivables" sequence="16"/>
+
+    <menuitem action="act_view_bill_supp" id="menu_act_view_bill_supp" parent="account.menu_finance_payables" sequence="16"/>
+    <!--}}}-->
+
+</odoo>
+<!-- vim: set fdm=marker: -->

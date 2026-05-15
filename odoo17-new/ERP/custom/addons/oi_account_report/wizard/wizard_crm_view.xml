@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_crm_report_form" model="ir.ui.view">
+            <field name="name">wizard.crm.report</field>
+            <field name="model">wizard.crm.report</field>
+
+            <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="company_id"  options="{'no_create':True, 'no_open':True}"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="id" />
+                         <field name="report_type" invisible="1"/>
+
+                        <field name="print_format" />
+                    </group>
+                     <!-- <group colspan="6" string="Products" attrs="{'invisible': [('report_type','!=','by_prod' )]}" >
+				       <field name="product_ids" widget="many2many" options="{'no_create':True, 'no_open':True}"  nolabel="1" >
+							<tree>
+								<field name="default_code" />
+								<field name="name" />
+								<field name="lst_price" />
+								<field name="uom_id" />
+							</tree>
+						</field>
+                     </group> -->
+                     <group colspan="6" string="Employees" attrs="{'invisible': [('report_type','in',['by_emp','by_lead'] )]}" >
+				       <field name="user_ids" widget="many2many" options="{'no_create':True, 'no_open':True}"  nolabel="1" >
+							<tree>
+								<field name="login" />
+								<field name="name" />
+								<field name="employee_id" />
+							</tree>
+						</field>
+                     </group>
+                     <group colspan="6" string="Topics" attrs="{'invisible': [('report_type','not in ',['by_lead','by_topic'] )]}" >
+				        <field name="topic_id" options="{'no_create':True, 'no_open':True}"   />
+                     </group> 
+                </group>
+
+                <footer>
+                    <button string="Print" name="generate_report" type="object" class="btn-primary"/>
+                    <button name="button_dummy" string="Apply" type="object" class="oe_highlight_green"/>
+                    <button name="print_bi_1_xls" string="Print Excel" attrs="{'invisible': [('id', '=', False)]}" type="object" default_focus="1" class="oe_highlight"/>
+                    <button name="print_bi_1_pdf" string="Print PDF" attrs="{'invisible': [('id', '=', False)]}" type="object" default_focus="0" class="oe_highlight"/>
+                or
+                    <button name="print_bi_1_xls_all" string="Export All" attrs="{'invisible': [('id', '=', False)]}" type="object" default_focus="0" class="oe_highlight"/>
+                    <button string="Cancel" class="oe_link" special="cancel"/>
+                    <button string="Cancel" class="btn-default" special="cancel"/>
+                </footer>
+            </form>
+            </field>
+        </record>
+ 
+
+
+
+
+
+</odoo>
+
+

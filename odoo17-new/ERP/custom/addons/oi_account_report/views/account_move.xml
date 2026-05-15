@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="account_move_bill_print_form_inherit" model="ir.ui.view">
+        <field name="name">account.move.bill.form.print</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <!-- <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button type="object"
+                    name="action_print_bill"
+                    class="oe_stat_button"
+                    invisible="move_type not in ('in_invoice','in_refund')"
+                    icon="fa-print" >
+                    Print
+                </button>
+            </xpath> -->
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button type="object"
+                    name="action_print_invoice"
+                    class="oe_stat_button"
+                    invisible="move_type in ('out_refund','in_refund')"
+                    icon="fa-print" >
+                    Print ใบแจ้งหนี้/ใบกำกับภาษี
+                </button>
+
+
+
+                <button type="object"
+                    name="action_print_invoice"
+                    class="oe_stat_button"
+                    context="{'non_vat': False}"
+                    invisible="move_type not in ('out_refund','in_refund')"
+                    icon="fa-print" >
+                    ใบลดหนี้/ใบกำกับภาษี
+                </button>
+
+                <button type="object"
+                    name="action_print_invoice"
+                    class="oe_stat_button"
+                    context="{'non_vat': True}"
+                    invisible="move_type not in ('out_refund','in_refund')"
+                    icon="fa-print" >
+                    ใบลดหนี้
+                </button>
+
+
+                <button type="object"
+                    name="action_print_invoice"
+                    class="oe_stat_button"
+                    invisible="payment_state == 'not_paid' or move_type in ('in_invoice','in_refund')"
+                    context="{'receipt': True}"
+                    icon="fa-print" >
+                    ใบเสร็จรับเงิน
+                </button>
+
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

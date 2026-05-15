@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_report_move_form" model="ir.ui.view">
+            <field name="name">wizard.report.move</field>
+            <field name="model">wizard.report.move</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id"/>-->
+                        <newline/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="account_id"/>
+                        <field name="partner_id"/>
+                        <field name="analytic_account_id"/>
+                        <field name="analytic_tag_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <newline/>
+                        <field name="print_type"/>
+                        <field name="output_type"/>
+                    </group>
+                    <footer>
+                        <button string="Print" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <record id="actions_report_move" model="ir.actions.act_window">
+        <field name="name">Account Transactions Report</field>
+        <field name="res_model">wizard.report.move</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_report_move" parent="account.menu_finance_general_report" 
+        action="actions_report_move" sequence="4"/>
+
+
+    <report id="wizard_report_move_detail"
+        string="Account Transactions Report"
+        model="wizard.report.move"
+        report_type="qweb-pdf"
+        file="Account Transactions Report"
+        name="ac_account_thai.report_move_detail"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_report_move_summary"
+        string="Account Summary Report"
+        model="wizard.report.move"
+        report_type="qweb-pdf"
+        file="Account Summary Report"
+        name="ac_account_thai.report_move_summary"
+        paperformat="ac_account_thai.paperformat_print_form_portrait"
+        />
+
+    <report id="wizard_xlsx_move_detail"
+        string="Account Transactions Report"
+        model="wizard.report.move"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_move_detail"
+        file="Account Transactions Report"
+        paperformat="ac_account_thai.paperformat_print_form_landscape"
+        />
+
+    <report id="wizard_xlsx_move_summary"
+        string="Account Summary Report"
+        model="wizard.report.move"
+        report_type="xlsx"
+        name="ac_account_thai.xlsx_move_summary"
+        file="Account Summary Report"
+        paperformat="ac_account_thai.paperformat_print_form_portrait"
+        />
+
+    <!--Account Transactions-->
+    <template id="report_move_detail">
+    <t t-call="web.external_layout">
+        <div class="page" style="font-family: loma;color: black;">
+            <div class="row">
+                <table class="table table-condensed" style="width:100%;">
+                    <thead>
+                        <tr style="border: 0px">
+                            <th colspan="10">
+                                <div class="text-center" style="padding-bottom: 10px;">
+                                    <div style="font-size: 18px;font-weight: bold;">
+                                        <strong>Account Transactions</strong><br/>
+                                        <strong t-esc="data['account_id'][1]"/><br/>
+                                        <t t-if="data['date_from']">
+                                            <strong> วันที่เริ่มต้น </strong>
+                                            <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                        </t>
+                                        <t t-if="data['date_to']">
+                                            <strong> วันที่สิ้นสุด </strong>
+                                            <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                        </t>
+                                    </div>
+                                </div>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th colspan="10">
+                                <div class="text-left" style="font-size: 15px;font-weight: bold;">
+                                    <t t-if="data['branch_id']">
+                                        <strong>สาขา : </strong><strong t-esc="data['branch_id'][1]"/>
+                                    </t>
+                                </div>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th class="text-center" style="border:1px solid black; padding: 5px;">Date</th>
+                            <th class="text-left" style="border:1px solid black; padding: 5px; width:120px;">Number</th>
+                            <th class="text-left" style="border:1px solid black; padding: 5px;">Reference</th>
+                            <th class="text-left" style="border:1px solid black; padding: 5px;">Description</th>
+                            <th class="text-left" style="border:1px solid black; padding: 5px;">Contact</th>
+                            <th class="text-left" style="border:1px solid black; padding: 5px; width:100px;">Analytic Account</th>
+                            <th class="text-left" style="border:1px solid black; padding: 5px; width:100px;">Analytic tags</th>
+                            <th class="text-right" style="border:1px solid black; padding: 5px;">Debit</th>
+                            <th class="text-right" style="border:1px solid black; padding: 5px;">Credit</th>
+                            <th class="text-right" style="border:1px solid black; padding: 5px;">Currency Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="docids" t-as="line" >
+                            <td class="text-center" style="border:1px solid; padding: 5px;"><span t-field="line.date"/></td>
+                            <td class="text-left" style="border:1px solid; padding: 5px;"><span t-field="line.move_id"/></td>
+                            <td class="text-left" style="border:1px solid; padding: 5px;"><span t-field="line.name"/></td>
+                            <td class="text-left" style="border:1px solid; padding: 5px;"><span t-field="line.ref"/></td>
+                            <td class="text-left" style="border:1px solid; padding: 5px;"><span t-field="line.partner_id"/></td>
+                            <td class="text-left" style="border:1px solid; padding: 5px;"><span t-field="line.analytic_account_id"/></td>
+                            <td class="text-left" style="border:1px solid; padding: 5px;">
+                                <t t-esc="', '.join([ lt.code or '' for lt in line.analytic_tag_ids ])"/>
+                            </td>
+                            <td class="text-right" style="border:1px solid; padding: 5px;">
+                                <t t-set="amount" t-value="line.debit"/>
+                                <span t-esc="'{0:,.2f}'.format(amount)"/>
+                            </td>
+                            <td class="text-right" style="border:1px solid; padding: 5px;">
+                                <t t-set="amount" t-value="line.credit"/>
+                                <span t-esc="'{0:,.2f}'.format(amount)"/>
+                            </td>
+                            <td class="text-right" style="border:1px solid; padding: 5px;">
+                                <t t-set="amount" t-value="line.amount_currency"/>
+                                <span t-esc="'{0:,.2f}'.format(amount)"/>
+                            </td>
+                            <div style="page-break-after: auto;"/>
+                        </tr>
+                        <tr>
+                            <th class="text-right" style="border-top:1px solid; border-left:1px solid; border-right:1px solid; padding: 5px;" colspan="7">Total</th>
+                            <td class="text-right" style="border:1px solid; padding: 5px; width:100px;">
+                                <t t-set="subtotal" t-value="sum(line.debit for line in docids)"/>
+                                <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                            </td>
+                            <td class="text-right" style="border:1px solid; padding: 5px; width:100px;">
+                                <t t-set="subtotal" t-value="sum(line.credit for line in docids)"/>
+                                <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                            </td>
+                            <td class="text-right" style="border:1px solid; padding: 5px; width:120px;">
+                                <t t-set="subtotal" t-value="sum(line.amount_currency for line in docids)"/>
+                                <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="text-right" style="border-bottom:1px solid; border-left:1px solid; border-right:1px solid; padding: 5px;" colspan="7">Balance</th>
+                            <t t-set="debit" t-value="sum(line.debit for line in docids)"/>
+                            <t t-set="credit" t-value="sum(line.credit for line in docids)"/>
+                            <t t-set="amount" t-value="sum(line.amount_currency for line in docids)"/>
+                            <td class="text-right" style="border:1px solid; padding: 5px;">
+                                <t t-if="debit > credit" t-set="total" t-value="debit - credit"/>
+                                <t t-else="" t-set="total" t-value="0"/>
+                                <t t-esc="'{0:,.2f}'.format(total)"/>
+                            </td>
+                            <td class="text-right" style="border:1px solid; padding: 5px;">
+                                <t t-if="debit &gt; credit" t-set="total" t-value="0"/><!-- &gt; is greater -->
+                                <t t-if="debit &lt; credit" t-set="total" t-value="credit - debit"/><!-- &lt; is lower -->
+                                <t t-esc="'{0:,.2f}'.format(total)"/>
+                            </td>
+                            <td class="text-right" style="border:1px solid; padding: 5px;">
+                                <t t-set="total" t-value="0"/>
+                                <t t-esc="'{0:,.2f}'.format(total)"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </t>
+    </template>
+
+
+    <template id="report_move_summary">
+    <t t-call="web.external_layout">
+    <!--<div class="article">-->
+        <!--<t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})" />-->
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="oe_structure"/>
+                <body>
+                    <div style="font-size: 13px;">
+                        <table style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th colspan="3">
+                                        <div class="text-center" style="padding-bottom: 10px">
+                                            <div style="font-size: 18px;font-weight: bold;">
+                                                <strong>Account Summary</strong><br/>
+                                                <strong t-esc="data['account_id'][1]"/><br/>
+                                                <t t-if="data['date_from']">
+                                                    <strong> วันที่เริ่มต้น </strong>
+                                                    <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/>
+                                                </t>
+                                                <t t-if="data['date_to']">
+                                                    <strong> วันที่สิ้นสุด </strong>
+                                                    <strong t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="3">
+                                        <div class="text-left" style="font-size: 15px;font-weight: bold;">
+                                            <t t-if="data['branch_id']">
+                                                <strong>สาขา : </strong>
+                                                <strong t-esc="data['branch_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th class="text-left" style="border:1px solid black; padding: 5px;">Month</th>
+                                    <th class="text-right" style="border:1px solid black; padding: 5px;">Balance THB (Company Cur.)</th>
+                                    <th class="text-right" style="border:1px solid black; padding: 5px;">Balance THB (Account Cur.)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="lines" t-as="line" >
+                                    <td class="text-left" style="border:1px solid black; padding: 5px;"><span t-esc="line.get('display')"/></td>
+                                    <td class="text-right" style="border:1px solid black; padding: 5px;">
+                                        <t t-set="amount" t-value="line.get('balance')"/>
+                                        <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    </td>
+                                    <td class="text-right" style="border:1px solid black; padding: 5px;">
+                                        <t t-set="amount" t-value="line.get('balance')"/>
+                                        <span t-esc="'{0:,.2f}'.format(amount)"/>
+                                    </td>
+                                    <div style="page-break-after: auto;"/>
+                                </tr>
+                                <tr>
+                                    <th class="text-center" style="border:1px solid; padding: 5px;" colspan="1">Total</th>
+                                    <th class="text-right" style="border:1px solid; padding: 5px; width:100px;">
+                                        <t t-set="subtotal" t-value="sum(line.get('balance') for line in lines)"/>
+                                        <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                    </th>
+                                    <th class="text-right" style="border:1px solid; padding: 5px; width:100px;">
+                                        <t t-set="subtotal" t-value="sum(line.get('balance') for line in lines)"/>
+                                        <t t-esc="'{0:,.2f}'.format(subtotal)"/>
+                                    </th>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                            </tfoot>
+                        </table>
+                    </div>
+                </body>
+            </div>
+            <!--</div>-->
+        </t>
+    </template>
+
+
+
+</odoo>
+

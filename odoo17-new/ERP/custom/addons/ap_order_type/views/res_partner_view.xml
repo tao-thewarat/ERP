@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record model="ir.ui.view" id="res_partner_apc_type_form_view">
+        <field name="name">res.partner.apc_type.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+<!--            <xpath expr="//group[@name='sale']" position="inside">-->
+<!--                <field name="sale_type" options="{'no_create': True}" />-->
+<!--            </xpath>-->
+<!--            <xpath expr="//group[@name='purchase']" position="inside">-->
+<!--                <field name="purchase_type" options="{'no_create': True}" />-->
+<!--            </xpath>-->
+            <xpath expr="//field[@name='customer']" position="after">
+                <field name="customer_bill_term" options="{'no_create': True}" />
+            </xpath>
+            <xpath expr="//field[@name='supplier']" position="after">
+                <field name="supplier_bill_term" options="{'no_create': True}" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

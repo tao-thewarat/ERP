@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Pharmaco Group Tree View -->
+    <record id="view_pharmaco_group_tree" model="ir.ui.view">
+        <field name="name">pharmaco.group.tree</field>
+        <field name="model">pharmaco.group</field>
+        <field name="arch" type="xml">
+            <tree string="Pharmaco Groups" create="true" editable="top" default_order="id" duplicate="false">
+                <field name="name" readonly="id != False"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Pharmaco Group Action -->
+    <record id="action_pharmaco_group" model="ir.actions.act_window">
+        <field name="name">Pharmaco Groups</field>
+        <field name="res_model">pharmaco.group</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!-- Pharmaco Groups Menu Item -->
+    <menuitem id='menu_update_pharmaco_group'
+            name='Pharmaco Groups'
+            parent='purchase.menu_purchase_config'
+            sequence='2'
+            action='action_pharmaco_group'/>
+</odoo>

@@ -1,0 +1,1 @@
+from . import account_payment_wht_move_partner_xlsx

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- เพิ่มฟิลด์ใน Sale Order -->
+    <record id="view_order_form_inherit_logistic" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.logistic</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="route_id" options="{'no_create': True}"/>
+                <field name="vehicle_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- เพิ่มฟิลด์ใน Stock Picking (หน้าจัดส่ง) -->
+    <record id="view_picking_form_inherit_logistic" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.logistic</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="route_id"/>
+                <field name="vehicle_id"/>
+                <field name="total_weight" decoration-bf="1"/>
+                <field name="subject" placeholder="WH description.." />
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

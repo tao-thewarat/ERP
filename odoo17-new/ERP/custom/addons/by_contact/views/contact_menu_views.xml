@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <menuitem id="res_partner_category_menu_contacts_config" 
+            name="Partner Category"
+            action="pways_partner_category.action_res_partner_category"
+            parent="contacts.res_partner_menu_config"
+            sequence="10"
+        />
+    </data>
+</odoo>

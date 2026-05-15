@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_pos_pos_form_backend" model="ir.ui.view">
+            <field name="name">pos.order.form.backend</field>
+            <field name="model">pos.order</field>
+            <field name="arch" type="xml">
+                <form string="Point of Sale Orders" create="1" edit="1" >
+                    <header>
+                        <button name="%(point_of_sale.action_pos_payment)d" 
+                                string="Payment" 
+                                class="oe_highlight" 
+                                type="action"
+                                invisible="state != 'draft'"/>
+                        
+                        <button name="action_pos_order_invoice" 
+                                string="Invoice" 
+                                type="object"
+                                invisible="state != 'paid'"/>
+                        
+                        <button name="refund" 
+                                string="Return Products" 
+                                type="object"
+                                invisible="state == 'draft'"/>
+                        
+                        <field name="state" widget="statusbar" statusbar_visible="draft,paid,done"/>
+                    </header>
+                    <sheet>
+                        <field name="failed_pickings" invisible="1"/>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_stock_picking"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-truck"
+                                    invisible="picking_count == 0">
+                                <field name="picking_count" widget="statinfo" string="Pickings"
+                                       invisible="failed_pickings"/>
+                                <field name="picking_count" widget="statinfo" string="Pickings" class="text-danger"
+                                       invisible="not failed_pickings"/>
+                            </button>
+                            <button name="action_view_invoice"
+                                    string="Invoice"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-pencil-square-o"
+                                    invisible="state != 'invoiced'">
+                            </button>
+                        </div>
+                        <group col="4" colspan="4" name="order_fields">
+                            <field name="name"/>
+                            <field name="date_order"/>
+                            <field name="session_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field string="Sales Person" name="user_id" options="{'no_create': True}"/>
+                            <field name="partner_id" 
+                                   context="{'res_partner_search_mode': 'customer'}"
+                                   readonly="state == 'invoiced'"/>
+                            <!-- <field name="invoice_group" invisible="1"/> -->
+                        </group>
+                        <notebook colspan="4">
+                            <page string="Products" name="products">
+                                <field name="lines" colspan="4" nolabel="1">
+                                    <tree string="Order lines" editable="bottom">
+                                        <field name="product_id"/>
+                                         <field name="desc" placeholder="ระบุรายละเอียด..." />
+                                        <field name="pack_lot_ids" widget="many2many_tags"
+                                               groups="stock.group_production_lot" column_invisible="1"/>
+                                        <field name="qty"/>
+                                        <field name="product_uom_id" string="UoM" groups="uom.group_uom"/>
+                                        <field name="price_unit" widget="monetary"/>
+                                        
+                                        <field name="discount_fixed" widget="monetary" 
+                                                        decoration-info="discount_fixed > 0" 
+                                                        string="ส่วนลด (บาท)"/>
+                                        <field name="discount" string="ส่วนลด %" decoration-primary="discount > 0" widget="monetary"/>
+                                        <field name="tax_ids_after_fiscal_position" widget="many2many_tags"
+                                               domain="[('type_tax_use','=','sale')]"
+                                               string="Taxes" column_invisible="True"/>
+                                        <field name="tax_ids" domain="[('type_tax_use','=','sale')]" widget="many2many_tags" column_invisible="False"/>
+                                        <field name="price_subtotal" widget="monetary" force_save="1"/>
+                                        <field name="price_subtotal_incl" widget="monetary" force_save="1"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                    </tree>
+                                    <form string="Order lines">
+                                        <group>
+                                            <group col="2">
+                                                <field name="product_id"/>
+                                                <field name="qty"/>
+                                                <field name="discount" widget="monetary"/>
+                                                <field name="price_unit" widget="monetary"/>
+                                            </group>
+                                            <group col="2">
+                                                <field name="tax_ids_after_fiscal_position" widget="many2many_tags"
+                                                       string="Taxes"/>
+                                                <field name="pack_lot_ids" widget="many2many_tags"
+                                                       groups="stock.group_production_lot"/>
+                                                <field name="notice"/>
+                                            </group>
+                                            <field name="price_subtotal" invisible="1" force_save="1"/>
+                                            <field name="price_subtotal_incl" invisible="1" force_save="1"/>
+                                            <field name="tax_ids" invisible="1"/>
+                                            <field name="currency_id" invisible="1"/>
+                                        </group>
+                                    </form>
+                                </field>
+                                    <group col="6" class="mt-2">
+                                        <group colspan="4">
+                                            <separator string="บันทึกข้อความ (Notes)"/>
+                                            <field name="note" placeholder="ใส่หมายเหตุการขาย หรือเงื่อนไขพิเศษ..." 
+                                                nolabel="1" 
+                                                style="width: 100%; min-height: 100px; border: 1px solid #dee2e6; padding: 10px; border-radius: 4px;"/>
+                                        </group>
+
+                                        <group colspan="2" class="oe_subtotal_footer oe_right">
+                                            <field name="amount_base" widget="monetary" string="ยอดรวมก่อนลด" style="color: #666;"/>
+                                            <field name="amount_discount" widget="monetary" string="ส่วนลดรวม" decoration-danger="amount_discount > 0"/>
+                                            
+                                            <!-- <field name="amount_total_before_tax" widget="monetary" string="ยอดหลังหักส่วนลด"/> -->
+                                            
+                                            <field name="amount_tax" widget="monetary" string="ภาษี (VAT)"/>
+                                            
+                                            <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                                <label for="amount_total" style="font-weight: bold; font-size: 1.2em;"/>
+                                            </div>
+                                            <field name="amount_total" nolabel="1" widget="monetary" class="oe_subtotal_footer_separator" 
+                                                style="font-size: 1.2em; color: #00A09D; font-weight: bold;"/>
+                                            
+                                            <separator style="margin-top: 15px; border-top: 1px double #ccc;"/>
+                                            
+                                            <field name="amount_paid" widget="monetary" string="ยอดรับเงินจริง" decoration-success="amount_paid > 0"/>
+                                            <field name="amount_return" widget="monetary" string="เงินทอน" 
+                                                decoration-info="amount_return > 0" 
+                                                style="font-weight: bold; font-size: 1.1em;"/>
+                                        </group>
+                                    </group>
+                                     <div class="oe_clear"/>
+                            </page>
+                            <page string="Payments" name="payments">
+                                <field name="payment_ids" colspan="4" nolabel="1">
+                                    <tree string="Payments">
+                                        <field name="currency_id" column_invisible="True"/>
+                                        <field name="payment_date"/>
+                                        <field name="payment_method_id"/>
+                                        <field name="amount"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page name="extra" string="Extra Info">
+                                <group>
+                                    <group string="Accounting"
+                                           groups="account.group_account_manager"
+                                           invisible="not session_move_id or state == 'invoiced'">
+                                        <field name="session_move_id" readonly="1"/>
+                                    </group>
+                                    <group string="Other Information">
+                                        <field name="pos_reference"/>
+                                        <field name="company_id" groups="base.group_multi_company"/>
+                                        <field name="pricelist_id" groups="product.group_product_pricelist"/>
+                                    </group>
+                                </group>
+                            </page>
+                            <page string="Notes" name="notes">
+                                <field name="note"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

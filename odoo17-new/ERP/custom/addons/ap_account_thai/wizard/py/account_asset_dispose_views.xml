@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+        <record id="account_asset_post_view" model="ir.ui.view">
+            <field name="name">account.asset.post.form</field>
+            <field name="model">account.asset.post</field>
+            <field name="arch" type="xml">
+                <form string="Confirm Post Period Assets">
+                    <p class="oe_grey">
+                        Once Open Registered Asset are confirmed, you will not be able
+                        to modify them. The Asset will Post Move Period Entry
+                        number and journal items will be created.
+                    </p>
+
+					<group >
+					  <field name="period_yyyymm" placeholder="All" string="Select Month" />
+					  <field name="crm_year" placeholder="All" string="Select Year"  />	
+					</group>
+                    <group >
+			
+						<field name="date_from" string="From" />
+                        <field name="date_to" string="To" />
+                        <field name="id" invisible="1" />
+                        <field name="accounting_date" string="Accounting Date" />
+				
+      
+                    </group>
+
+
+
+
+                <footer>
+                    <button name="button_dummy" string="Apply" type="object" class="oe_highlight"/>
+                     <button string="Post Current Period" name="post_period" attrs="{'invisible': [('id', '=', False)]}" type="object" default_focus="1" class="btn-primary"/>
+                    <button string="Cancel" class="oe_link" special="cancel"/>
+                </footer>
+
+
+
+                </form>
+            </field>
+        </record>
+
+        <act_window id="action_account_asset_post_view"
+            multi="True"
+            key2="client_action_multi" name="Post Current Period Assets"
+            res_model="account.asset.post" src_model="account.asset.asset"
+            view_mode="form" target="new" view_type="form" />
+
+
+
+
+
+
+
+
+
+    <record id="view_asset_dispose_wizard" model="ir.ui.view">
+        <field name="name">account fixed asset dispose</field>
+        <field name="model">account.fixed.asset.dispose</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string ="Asset Dispose">
+                <group col ='2'>
+                    <group>
+                        <field name="asset_id" invisible ='1'/>
+                        <field name="date"/>
+                        <field name="amount_per_day"/>
+                        <field name="amount_gain_loss"/>
+                    </group>
+                    <group>
+                        <field name="loss_acc_id"/>
+                        <field name="remaining_value"/>
+                    </group>
+                </group>
+            </form>
+            <footer>
+                <button string="Dispose" type="object" name="btn_dispose" class="btn-primary"/>
+                <button string="Cancel" class="btn-default" special="cancel"/>
+            </footer>
+        </field>
+    </record>
+    <!--
+    <act_window id="view_asset_dispose_wizard"
+            name="Asset Dispose"
+            src_model="account.asset.asset"
+            res_model="account.fixed.asset.dispose"
+            view_type="form"
+            view_mode="form"
+            multi="True"
+            target="new"
+            key2="client_action_multi"
+            context="{'action_id':active_id}"/>
+-->
+
+</odoo>

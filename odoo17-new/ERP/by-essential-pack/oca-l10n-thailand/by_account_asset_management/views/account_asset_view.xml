@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="account_asset_confirm_action" model="ir.actions.server">
+        <field name="name">Confirm</field>
+        <field name="model_id" ref="account_asset_management.model_account_asset"/>
+        <field name="binding_model_id" ref="account_asset_management.model_account_asset"/>
+        <field name="state">code</field>
+        <field name="sequence">1</field>
+        <field name="code">
+            action = env['account.asset'].browse(env.context.get('active_ids')).action_confirm()
+        </field>
+    </record>
+
+</odoo>

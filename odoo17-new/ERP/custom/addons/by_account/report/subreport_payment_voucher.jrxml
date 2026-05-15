@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.2.final using JasperReports Library version 6.21.2-8434a0bd7c3bbc37cbf916f2968d35e4b165821a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="sub2" pageWidth="595" pageHeight="842" columnWidth="525" leftMargin="35" rightMargin="35" topMargin="20" bottomMargin="20" uuid="f8c3e989-468d-44fd-9597-250b8f509d9a">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="05-princ-smarterp-test-dev-db"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<parameter name="paramID" class="java.lang.Integer" isForPrompting="false"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT
+	ami.name AS document_no
+    , ac.code AS account_code
+    , ac.name AS account_name
+    , aml.debit AS debit
+   , aml.credit AS credit
+FROM
+    account_payment ap
+LEFT JOIN public.res_partner p ON ap.partner_id = p.id
+LEFT JOIN account_move ami ON ap.id = ami.payment_id 
+LEFT JOIN public.account_move_line aml ON ap.move_id = aml.move_id
+LEFT JOIN public.account_account ac ON aml.account_id = ac.id
+WHERE ap.id =  $P{paramID}
+ORDER BY ac.code]]>
+	</queryString>
+	<field name="document_no" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="document_no"/>
+		<property name="com.jaspersoft.studio.field.label" value="document_no"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="account_move"/>
+	</field>
+	<field name="account_code" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="account_code"/>
+		<property name="com.jaspersoft.studio.field.label" value="account_code"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="account_account"/>
+	</field>
+	<field name="account_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="account_name"/>
+		<property name="com.jaspersoft.studio.field.label" value="account_name"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="account_move_line"/>
+	</field>
+	<field name="debit" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="debit"/>
+		<property name="com.jaspersoft.studio.field.label" value="debit"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="account_move_line"/>
+		<fieldDescription><![CDATA[Debit]]></fieldDescription>
+	</field>
+	<field name="credit" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="credit"/>
+		<property name="com.jaspersoft.studio.field.label" value="credit"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="account_move_line"/>
+		<fieldDescription><![CDATA[Credit]]></fieldDescription>
+	</field>
+	<variable name="total_debit" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{debit}]]></variableExpression>
+	</variable>
+	<variable name="total_credit" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{credit}]]></variableExpression>
+	</variable>
+	<background>
+		<band height="11" splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="22">
+			<staticText>
+				<reportElement x="0" y="0" width="80" height="20" uuid="4c5c138a-6b91-4d7b-9be5-ee5df44bb9fe">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="1928bec0-7ead-4e01-8f92-6ed383ae58d9"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Account Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="80" y="1" width="305" height="20" uuid="c87cc200-4cd3-47a6-9211-ab85d3f5ae3a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="28521744-b913-4fa7-aa0b-86d01a00ec68"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Account Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="435" y="1" width="30" height="20" uuid="c0d87ab5-7980-4029-97a1-b3b1fb21873a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="d46a0ccd-7c89-43be-800b-ff4d9c8ab141"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Debit]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="495" y="1" width="30" height="20" uuid="0b22881b-ef02-411a-b73a-d1f3f8d2323b">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="fb1b08fc-a5a7-404e-b7d3-a3fbbb42e83a"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Credit]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="0" width="525" height="1" uuid="31f4a58d-42dc-410d-b485-98130c3ce78c"/>
+			</line>
+			<line>
+				<reportElement x="0" y="21" width="525" height="1" uuid="3e98c58a-e087-4ffd-888e-9f3ed191d4c3"/>
+			</line>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="19" splitType="Stretch">
+			<textField>
+				<reportElement x="11" y="-2" width="80" height="20" uuid="715a5261-0873-47d1-9676-4ddec5314d16">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="1928bec0-7ead-4e01-8f92-6ed383ae58d9"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{account_code} == null ? "" : $F{account_code})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="80" y="-1" width="305" height="20" uuid="a94eb11d-78d5-4ec2-86fc-7e2c10bbc155">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="28521744-b913-4fa7-aa0b-86d01a00ec68"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(new org.json.JSONObject(Objects.toString($F{account_name}, "{}"))).has("en_US") ? (new org.json.JSONObject(Objects.toString($F{account_name}, "{}"))).getString("en_US") : ""]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#">
+				<reportElement x="415" y="0" width="50" height="19" uuid="a404f94a-0152-497c-a681-a5bec7d6d424">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="d46a0ccd-7c89-43be-800b-ff4d9c8ab141"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{debit}== null ? "" : $F{debit})]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#">
+				<reportElement x="475" y="0" width="50" height="19" uuid="85b3b834-bfb5-4fa8-89bb-27002ce50ad8">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="fb1b08fc-a5a7-404e-b7d3-a3fbbb42e83a"/>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{credit}== null ? "" : $F{credit})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="21">
+			<textField pattern="#,##0.00#">
+				<reportElement x="415" y="1" width="50" height="19" uuid="43b876b9-9275-44c1-8aab-fab8a4aae379"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{total_debit}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00#">
+				<reportElement x="475" y="1" width="50" height="19" uuid="f855cdf9-ca2f-4737-b9f4-3773a68bbee7"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Jasper Sarabun" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{total_credit}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="0" width="525" height="1" uuid="c10b3a77-9044-4db1-b7cf-b86bebf27fb6"/>
+			</line>
+			<line>
+				<reportElement x="0" y="20" width="525" height="1" uuid="be837493-1437-4141-bf56-86c887c91195"/>
+			</line>
+		</band>
+	</columnFooter>
+</jasperReport>

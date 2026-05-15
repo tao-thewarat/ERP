@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="account_withholding_move_rule" model="ir.rule">
+            <field name="name">Account Withholding Move multi-company</field>
+            <field name="model_id" ref="model_account_withholding_move" />
+            <field name="domain_force">['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+
+    <data noupdate="0">
+        <record id="account_withholding_move_form_inherit" model="ir.ui.view">
+            <field name="name">view.account.withholding.move.tree.inherit</field>
+            <field name="model">account.withholding.move</field>
+            <field name="inherit_id" ref="l10n_th_account_tax.view_wht_move_tree"/>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="tax_type"/>
+                    <field name="move_id" />
+                </xpath>
+
+                <xpath expr="//field[@name='date']" position="before">
+                    <field name="display_document_numbers"/>
+                </xpath>
+
+                <xpath expr="//field[@name='amount_income']" position="before">
+                    <field name="base_amount" sum="Total Base Amount" />
+                </xpath>
+
+                <xpath expr="//field[@name='cancelled']" position="after">
+                    <field name="company_id" optional="hide"/>
+                </xpath>
+
+                <xpath expr="//field[@name='currency_id']" position="after">
+                    <field name="partner_vendor_title" optional="hide"/>
+                    <field name="partner_vendor_firstname" optional="hide"/>
+                    <field name="partner_vendor_lastname" optional="hide"/>
+                    <field name="partner_vendor_name_company" optional="hide"/>
+                    <field name="partner_vendor_vat" optional="hide"/>
+                    <field name="partner_vendor_branch" optional="hide"/>
+                    <field name="partner_vendor_address_street" optional="hide"/>
+                    <field name="partner_vendor_address_street2" optional="hide"/>
+                    <field name="partner_vendor_address_zip" optional="hide"/>
+                    <field name="partner_vendor_address_city" optional="hide"/>
+                    <field name="partner_vendor_address_state_id" optional="hide"/>
+                    <field name="partner_vendor_address_country_id" optional="hide"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="account_withholding_move_search_view" model="ir.ui.view">
+            <field name="name">account.withholding.move.search.inherit</field>
+            <field name="model">account.withholding.move</field>
+            <field name="inherit_id" ref="l10n_th_account_tax.view_wht_move_search"/>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[last()]" position="after">
+                    <filter name="tax_type" string="Tax Type"
+                            context="{'group_by':'tax_type'}"/>
+                    <filter name="tax_type_sale" string="Sales" domain="[('tax_type','=','sale')]"  />
+                    <filter name="tax_type_purchase" string="Purchases" domain="[('tax_type','=','purchase')]"  />
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

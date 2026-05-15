@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--{{{ Tree view -->
+
+<record id="view_bank_transfer_tree" model="ir.ui.view">
+    <field name="name">bank.transfer.tree</field>
+    <field name="model">account.bank.transfer</field>
+    <field name="type">tree</field>
+    <field name="arch" type="xml">
+        <tree string="Bank Transfers" decoration-info="state == 'draft'" decoration-muted="state == 'canceled'">
+            <field name="name"/>
+            <field name="date"/>
+            <field name="amount"/>
+            <field name="from_bank_account_id"/>
+            <field name="to_bank_account_id"/>
+            <field name="state"/>
+        </tree>
+    </field>
+</record>
+
+<!--}}}-->
+
+<!--{{{ Form view -->
+
+<record id="view_bank_transfer_form" model="ir.ui.view">
+    <field name="name">bank.transfer.form</field>
+    <field name="model">account.bank.transfer</field>
+    <field name="type">form</field>
+    <field name="arch" type="xml">
+        <form string="Bank Transfer">
+           <header>
+                <button string="Post" class="oe_highlight" name="button_post" states="draft" type="object" confirm="Are you sure you want to Post?"/>
+            <button class="oe_highlight" name="button_preview" string ="Preview Journal" type="object" context="{'action_id':active_id}" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+            <button string="Cancel" name="button_cancel" states="draft,posted" type="object" confirm="Are you sure you want to Post?"/>
+                <button string="To Draft" name="button_draft" states="canceled" type="object"  groups="base.group_no_one"/>
+                <button name="%(act_bank_transfer_to_bank_charge)d" type="action" states="posted" groups="base.group_no_one" string="Create Bank Charge"/>
+                <field name="state" widget="statusbar" nolabel="1" statusbar_visible="draft,posted,canceled"/>
+            </header>
+            <sheet>
+                <h1 class="mt0">
+                    <label string="Bank Transfer" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bank_move"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-pencil-square-o"
+                            attrs="{'invisible': [('bank_move_count', '=', 0)]}">
+                            <field name="bank_move_count" widget="statinfo" string="Bank Charges"/>
+                        </button>
+                    </div>
+                    <div>
+                        <field name="name" class="oe_inline" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                    </div>
+                </h1>
+                <notebook>
+                    <page string="General" name="page_general">
+                        <group cols='2'>
+                            <group>
+                            <!--<field name="name"/>-->
+                                <field name="date"/>
+                            </group>
+                            <group>
+                                <field name="amount"/>
+                                <field name="fee_amount"/>
+                            </group>
+                            <separator string="Transfer From" colspan="4"/>
+                            <group>
+                                <field name="from_bank_account_id" domain="[('company_id','=',company_id),('type', '=', 'bank')]"/>
+                            </group>
+                            <group>
+                            <!--<field name="from_account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id', '=', company_id)]" />-->
+                                <field name="from_account_id" options="{'no_create': True}" domain="[('company_id', '=', company_id),('deprecated', '=', False)]" />
+                            </group>
+
+                            <separator string="Transfer To" colspan="4"/>
+                            <group>
+                                <field name="to_bank_account_id" domain="[('company_id','=',company_id),('type', '=', 'bank')]"/>
+                            </group>
+                            <group>
+                            <!--<field name="to_account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id', '=', company_id)]"/>-->
+                            <field name="to_account_id" options="{'no_create': True}" domain="[('company_id', '=', company_id),('deprecated', '=', False)]"/>
+                            </group>
+
+                            <separator colspan="4"/>
+                            <group>
+                                <field name="description"/>
+                            </group>
+                            <separator string="Notes" colspan="4"/>
+                            <group>
+                                <field name="note" colspan="4" nolabel="1"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page string="Other Info" name="page_otherinfo">
+                        <group cols='2'>
+                            <group>
+                                <field name="company_id" on_change="onchange_company_id(company_id)"/>
+                            </group>
+                            <group>
+                                <field name="journal_id" domain="[('company_id','=',company_id)]" required="1"/>
+                                <!--<field name="fee_account_id" options="{'no_create': True}" domain="[('type','!=','view'),('company_id', '=', company_id)]"/>-->
+                                <field name="fee_account_id" options="{'no_create': True}" domain="[('company_id', '=', company_id),('deprecated', '=', False)]"/>
+                            </group>
+                            <separator colspan="4"/>
+                            <group>
+                                <field name="move_id"/>
+                            </group>
+                        </group>
+                    </page>
+                </notebook>
+            </sheet>
+        </form>
+    </field>
+</record>
+<record id="account_bank_transfer_search" model="ir.ui.view">
+    <field name="name">account.bank.transfer.search</field>
+    <field name="model">account.bank.transfer</field>
+    <field name="type">search</field>
+    <field name="priority">2</field>
+    <field name="arch" type="xml">
+        <search string="Search Bank Move">
+           <group col="10" colspan="4">
+                <filter name="draft" icon="terp-document-new" string="Draft" domain="[('state','=','draft')]" help="Draft Cheque Move"/>
+                <filter name="posted" icon="terp-camera_test" string="Posted" domain="[('state','=','posted')]" help="Posted Cheque Move"/>
+                <separator orientation="vertical"/>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="company_id"/>
+            </group>
+            <newline/>
+            <group expand="0" string="Extended Filters..." colspan="4">
+                <field name="from_bank_account_id"/>
+                <field name="to_bank_account_id"/>
+            </group>
+            <newline/>
+            <group expand="0" string="Group By...">
+                <filter string="From Bank Account" icon="terp-accessories-archiver" domain="[]" context="{'group_by':'from_bank_account_id'}"/>
+                <filter string="To Bank Account" icon="terp-accessories-archiver" domain="[]" context="{'group_by':'to_bank_account_id'}"/>
+                <filter string="Company" icon="terp-accessories-archiver" domain="[]" context="{'group_by':'company_id'}"/>
+                <filter string="State" icon="terp-accessories-archiver" domain="[]" context="{'group_by':'state'}"/>
+            </group>
+       </search>
+    </field>
+</record>
+<!--}}}-->
+
+<!--{{{ Action -->
+
+<record id="act_bank_transfer" model="ir.actions.act_window">
+    <field name="name">Bank Transfer</field>
+    <field name="res_model">account.bank.transfer</field>
+    <field name="view_type">form</field>
+    <field name="view_mode">tree,form</field>
+    <field eval="False" name="view_id"/>
+    <field name="domain">[]</field>
+    <field name="context">{}</field>
+    <field name="search_view_id" ref="account_bank_transfer_search"/>
+</record>
+
+<!--}}}-->
+
+<!--{{{ Menu -->
+
+<menuitem id="menu_bank_transfer" action="act_bank_transfer" parent="menu_bank" sequence="1"/>
+
+<!--}}}-->
+
+</odoo>
+
+<!-- vim: set fdm=marker: -->

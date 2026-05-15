@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_thai_payment_tree" model="ir.ui.view">
+        <field name="name">account.thai.payment.tree</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_tree"/>
+        <field eval="10" name="priority" />
+        <field name="arch" type="xml">
+            <field name="name" position="before">
+                <field name="doc_no" readonly="1" optional="show" />
+                <field name="partner_type" optional="hide" />
+            </field>
+
+                <field name="name" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </field>
+        </field>
+    </record>
+
+
+    <record id="view_account_payment_form_doc" model="ir.ui.view">
+        <field name="name">account.view.account.payment.form</field>
+        <field name="model">account.payment</field>
+        <field eval="2" name="priority" />
+        <field name="inherit_id" ref="account.view_account_payment_form" />
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[hasclass('oe_title')]" position="replace">
+                            <h1 invisible="state != 'draft'"><span>Doc no</span></h1>
+                            <h1 invisible="state == 'draft'"><field name="doc_no" readonly="0"/></h1>
+
+                            <!-- <h1 invisible="state != 'draft'"><span>Draft</span></h1>
+                            <h1 invisible="state == 'draft'"><field name="name" readonly="1"/></h1> -->
+            </xpath>
+
+            <xpath expr="//group[@name='group2']//field[@name='journal_id']" position="replace">
+            
+                                <field name="journal_id"
+                                       domain="[('type', 'in', ('receipt', 'payment'))]"
+                                       readonly="state != 'draft'"/>
+            </xpath>
+
+            <xpath expr="//group[@name='group2']"  position="inside">
+            
+                        <field name="accounting_date" readonly = "state != 'draft'" />
+                        <field name="branch_id" readonly="0" required="0" />
+                        <field name="department_id" readonly="0" />
+                        <field name="project_id" options="{'no_create': True}" />
+                        <field name="reciept_tax" readonly = "state != 'draft'" invisible = '1'/>
+     
+
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <record id="view_account_payment_form_inherit_thai" model="ir.ui.view">
+        <field name="name">account.payment.form</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="l10n_th_account_tax.view_account_payment_form" />
+        <field name="arch" type="xml">
+
+            <header position="replace">
+                <header>
+                    <button name="post" class="oe_highlight" invisible="state != 'draft'" string="Post" type="object" confirm="Are you sure you want to Post Payment?"/>
+                    <button string="Select Invoices" class="oe_highlight" name="%(action_select_invoice)d" type="action" invisible="state != 'draft'"/>
+                    <button string="Select Bills" class="oe_highlight" name="%(action_select_bill_issue)d" type="action" invisible="state != 'draft'"/>
+
+                    <button class="oe_highlight" name="create_payment_entry" string ="create_payment_entry" type="object" />
+                    <button class="oe_highlight" name="button_preview" string ="Preview Journal" type="object" context="{'action_id':active_id}" invisible="state != 'draft'"/>
+                    <button name="action_draft" class="btn btn-secondary" invisible="state == 'draft'" string="Reset To Draft" type="object"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted,cancel"/>
+                </header>
+            </header>
+
+
+
+
+
+
+            <xpath expr="//page[@name='tax_invoice']" position="before">
+                <field name="branch_id" invisible = '1'/>
+                <field name="department_id" invisible = '1'/>
+                <field name="project_id" invisible = '1'/>
+
+               <page string="Invoice Items" name="line_invoices">
+                    <field name="lines" readonly="state in ('posted', 'cancel')"  nolabel="1" context="{'default_branch_id': branch_id , 'default_department_id': department_id, 'default_project_id': project_id}">
+                        <tree string="Invoice Lines" editable="bottom" >
+                            <field name="invoice_id"/>
+                            <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                            <field name="currency_id" invisible = '1'/>
+                            <field name="branch_id" readonly="0" options="{'no_create': True}" optional="hide" />
+                            <field name="department_id" readonly="0" options="{'no_create': True}" optional="hide" />
+                            <field name="project_id" readonly="0" options="{'no_create': True}" optional="hide" />
+                            <field name="account_analytic_id" options="{'no_create': True}" optional="hide" />
+                            <field name="amount_untaxed" sum="Untaxed" />
+                            <field name="amount_total"/>
+                            <field name="amount_remain"/>
+                            <field name="amount" sum="Amount" />
+                        </tree>
+                        <form>
+                            <group col="2">
+                                <group>
+                                    <field name="invoice_id" readonly="1"/>
+                                    <field name="account_id" required="1" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                                    <field name="currency_id"/>
+                                    <field name="branch_id" options="{'no_create': True}" />
+                                    <field name="department_id" options="{'no_create': True}" />
+
+                                </group>
+                                <group>
+                                    <field name="project_id" options="{'no_create': True}" />
+                                    <!-- <field name="budget_id" options="{'no_create': True}" /> -->
+                                    <field name="account_analytic_id" options="{'no_create': True}" />
+                                    <field name="amount_total"/>
+                                    <field name="amount_remain"/>
+                                    <field name="amount"/>
+                                </group>
+                            </group>
+                        </form>
+                    </field>
+
+
+                            <group >
+                                <group  string="ภาษีมูลค่าเพิ่ม" >
+                                    <field name="vat_lines" readonly = "state != 'draft'" colspan="3" context="
+                                                {'partner_id':partner_id ,'type_tax_use':partner_type=='customer' and 'sale' or 'purchase'
+                                                ,'company_id':company_id
+                                                ,'tree_view_ref':'ap_account_thai.view_default_vat_line_tree'
+                                                ,'form_view_ref':'ap_account_thai.view_default_vat_line_form'
+                                        }"/>
+                                    <div class="row mt16 o_settings_container">
+                                        <div class="col-xs-12 col-md-6 o_setting_box">
+                                            <div class="o_setting_left_pane">
+                                                <field name="manual_vat"/>
+                                            </div>
+                                            <div class="o_setting_right_pane">
+                                                <label for="manual_vat" string='Manual VAT'/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </group>
+                                <group string="หัก ณ ที่จ่าย" >
+                                    <field name="amount_to_tax" invisible="1"/>
+                                    <field name="wht_lines" readonly = "state != 'draft'"  colspan="3"  context="
+                                                {'partner_id':partner_id ,'type_tax_use':partner_type=='customer' and 'sale' or 'purchase'
+                                                ,'company_id':company_id
+                                                ,'base':amount_to_tax
+                                                ,'tree_view_ref':'ap_account_thai.view_default_wht_line_tree'
+                                                ,'form_view_ref':'ap_account_thai.view_default_wht_line_form'
+                                        }"/>
+                                    <div class="row mt16 o_settings_container">
+                                        <div class="col-xs-12 col-md-6 o_setting_box">
+                                            <div class="o_setting_left_pane">
+                                                <field name="manual_wht"/>
+                                            </div>
+                                            <div class="o_setting_right_pane">
+                                                <label for= "manual_wht" string='Manual WHT'/>
+                                            </div>
+                                        </div>
+                                    </div>
+                
+                                </group>
+                            </group>
+              
+                  
+
+                      
+                   
+
+                        <button string='Compute Taxes' name="btn_compute_taxes" invisible="state != 'draft'"  type="object" class="btn-primary"/>
+             
+
+                </page>
+
+
+                    <page string="Payment Summary">
+                        <group col="6">
+                            <group colspan="4">
+                                <group string="Open Amount">
+                                    <field name="amount_inv"/>
+                                </group>
+                                <group col="4" string="Taxes">
+                                    <field name="amount_wht"/>
+                                    <field name="amount_wht_income"/>
+                                    <field name="amount_vat"/>
+                                    <field name="amount_vatsus"/>
+                                </group>
+                                <group>
+
+                                    <field name="amount_to_pay"/>
+                                </group>
+                            </group>
+                            <group colspan="2">
+                                <group string="Paid">
+                                    <field name="paid_cash"/>
+                                    <field name="paid_cheque"/>
+                   
+                                    <field name="paid_transfer"/>
+                                    <field name="amount_fee"/>
+                                    <field name="paid_total"/>
+                                </group>
+                            </group>
+                        </group>
+                        <group string="Payment Difference" invisible = "payment_difference == 0.0" >
+                            <label for="payment_difference"/>
+                            <div>
+                                <field name="payment_difference" readonly = "state != 'draft'" />
+                            </div>
+                        </group>
+                    </page>
+
+                    <page string="Payment" name = 'payment'>
+
+                        <field name="pay_type" invisible ='1'/>
+           
+                            <field name="cash_moves" readonly = "state != 'draft'"  nolabel="0" 
+                            context=" {'type':pay_type, 'amount':(amount_to_pay &lt; 0 and amount_to_pay * -1 or amount_to_pay) - paid_total,   'company_id':company_id,                                     'tree_view_ref':'ac_account_thai.view_default_cash_move_tree',                                     'form_view_ref':'ac_account_thai.view_default_cash_move_form'}">
+                                        <tree string="Cash" editable="bottom">
+                                                <field name="type"/>
+                                                <field name="fund_id" column_invisible = "parent.payment_type != 'outbound'"  />
+                                                <field name="amount"/>
+                                                <field name="account_id" options="{'no_create': True}" domain="[('company_id', '=', company_id),('deprecated', '=', False)]"/>
+                                                <field name="company_id"/>
+                                        </tree>
+                    
+                                </field>
+
+
+                      
+
+                  
+                                    <field name="bank_moves"   nolabel="0" context="{
+                                            'form_view_ref':'ac_account_thai.view_default_bank_move_form',
+                                            'tree_view_ref':'ac_account_thai.view_default_bank_move_tree',
+                                            
+                                            'amount':(amount_to_pay &lt; 0 and amount_to_pay * -1 or amount_to_pay) - paid_total,
+                                            'type': pay_type,
+                                            'subtype':'transfer',
+                                            }" >
+                                                <tree string="Transfer" editable="bottom" decoration-info="state == 'draft'" decoration-muted="state == 'canceled'">
+                                                    <field name="type"/>
+                                                    <field name="bank_account_id" />
+                                                    <field name="bank_id" column_invisible="1"/>
+                                                    <field name="branch" column_invisible="1"/>
+                                                    <field name="account_id" options="{'no_create': True}" domain="[('company_id', '=', company_id),('deprecated', '=', False)]"/>
+                                                    <field name="subtype" column_invisible="1"/>
+                                                    <field name="analytic_account_id" domain="[('company_id','=',company_id)]" groups="analytic.group_analytic_accounting" />
+                                                    <field name="fee_amount"/>
+                                                    <field name="amount"/>
+                                                    <field name="journal_id" column_invisible="1"/>
+                                                    <field name="state" column_invisible="1"/>
+                                                    <field name="branch_id" options="{'no_create': True}" />
+                                                    <field name="company_id" column_invisible="1"/>
+                                                </tree>
+
+                                     </field>
+
+
+
+
+
+
+                     
+                     
+                                    <field name="cheques"   nolabel="0" context="{
+                                            'form_view_ref':'ac_account_thai.view_account_cheque_form',
+                                            'tree_view_ref':'ac_account_thai.view_account_cheque_tree',
+                                            
+                                            'partner_id':partner_id,
+                                            'amount':(amount_to_pay &lt; 0 and amount_to_pay * -1 or amount_to_pay) - paid_total,
+                                            'currency_rate':currency_rate,
+                                            'currency_id':currency_id,
+                                            'type': pay_type,
+                                            }" />
+                            
+                     
+                    </page>
+                    <page string="Other Info">
+                        <group>
+                            <field name="employee_id" readonly="1" />
+                            <field name="move_id" required="0"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group string="Rate">
+                            <group>
+                                <field name='amount_inv_thb'/>
+                                <field name='amount_to_pay_thb'/>
+                                <field name='amount_diff_currency' invisible = "amount_diff_currency == 0.0" />
+                            </group>
+                            <group>
+                                <field name='currency_rate_invert'/>
+                                <field name='currency_rate'/>
+                                <field name='debit_exchange_rate_account_id'/>
+                                <field name='credit_exchange_rate_account_id'/>
+                            </group>
+                            <group string="Petty Cash" invisible = "partner_type == 'customer'" >
+                                <field name='fund_id'/>
+                                <field name='pay_received'/>
+                            </group>
+                        </group>
+                    </page>
+
+
+            </xpath>
+
+        </field>
+    </record>
+
+
+
+
+
+</odoo>

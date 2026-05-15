@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--view {{{-->
+    <record id="view_account_cheque_form" model="ir.ui.view">
+        <field name="name">account.cheque.form</field>
+        <field name="model">account.cheque</field>
+        <field name="arch" type="xml">
+            <form string="Cheque">
+                <header>
+                    <field name="state" widget="statusbar" nolabel="1" statusbar_visible="H,P,V,C"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <field name="cheque_move_id" invisible="1"/>
+                        <button class="oe_stat_button" name="button_get_cheque_move" invisible="cheque_move_id == False"  string="Cheque Honor" type="object" icon="fa-bars"/>
+
+                    </div>
+                    <group col="2">
+                        <group string="General">
+                            <field name="name" readonly="move_id != False"/>
+                            <field name="date" string="Date" />
+                            <field name="type" invisible="1"/>
+                            <field name="currency_rate" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_word" invisible="1"/>
+                        </group>
+                        <group string="Bank Info">
+                            <field name="bank_account_id" domain="[('company_id','=',company_id),('type', '=', 'bank')]" widget="selection" readonly="move_id != False"  required="type == 'out'" />
+                            <field name="bank_id" widget="selection" readonly="move_id != False" />
+                            <field name="branch" string="Bank Branch" readonly="move_id != False" />
+                            <field name="branch_id" options="{'no_create': True}" />
+                        </group>
+                        <group string="Cheque Info">
+                            <field name="cheque_booking_id" readonly="state != 'H'"  invisible="type == 'in'" required="type == 'out'"  options="{'no_create': True}" />
+                            <field name="cheque_number_id" readonly="state != 'H'"  invisible="type == 'in'" required="type == 'out'"  options="{'no_create': True}" />
+                            <field name="number" readonly="state != 'H'"  invisible="type != 'out'" required="type == 'out'"  />
+                            <field name="date_cheque" readonly="state != 'H'" />
+                            <field name="partner_id" readonly="move_id != False"  />
+                            <field name="partner_bank_id" options="{'no_create': True}" />
+                            <field name="partner_name" readonly="move_id != False" />
+                            <field name="amount" readonly="move_id != False" />
+                        </group>
+                        <group string="Other Info">
+                      
+                            <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" readonly="move_id != False" />
+                            <field name="company_id" widget="selection" readonly="move_id != False" />
+                            <field name="currency_id" readonly="1"/>
+                            <field name="currency_rate" readonly="1"/>
+                            <field name="pay_only" />
+                            <field name="move_id" readonly="1" invisible="1"/>
+                             <field name="payment_id" options="{'no_create': True}"  />
+                        </group>
+                    </group>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers" groups="base.group_user"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_account_cheque_tree" model="ir.ui.view">
+        <field name="name">account.cheque.tree</field>
+        <field name="model">account.cheque</field>
+        <field name="arch" type="xml">
+            <tree string="Cheques" decoration-info="state == 'H'" decoration-muted="state == 'C'">
+                <field name="name" optional="hide" />
+                <field name="payment_id"/>
+                 <field name="move_id"/>
+                <field name="cheque_number_id" options="{'no_create': True}" optional="hide" />
+                <field name="number"/>
+                <field name="date"/>
+                <field name="date_cheque"/>
+                <field name="bank_account_id" domain="[('company_id','=',company_id),('type', '=', 'bank')]"/>
+                <!-- <field name="partner_name"/> -->
+                <field name="partner_id" options="{'no_create': True}" />
+                <field name="amount"/>
+                <!--<field name="account_id" options="{'no_create': True}" domain="[('type','!=','view'),('deprecated', '=', False)]"/>-->
+                <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                <field name="branch_id" options="{'no_create': True}" optional="hide" />
+                <field name="company_id" optional="show" />
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cheque_move_tree" model="ir.ui.view">
+        <field name="name">account.cheque.move.tree</field>
+        <field name="model">account.cheque.move</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'draft'" decoration-muted="state == 'canceled'" string="Cheque Transactions">
+                <field name="name"/>
+                <field name="move_id"/>
+                <field name="date"/>
+                <field name="bank_account_id" />
+                <field name="from_account_id" string="Cheque Account" />
+                <field name="to_account_id" string="To Account" />
+                <field name="amount_total"/>
+                <field name="comment" string="Chq no." />
+                <field name="partner_id" />
+                <field name="state"/>
+                <field name="company_id" groups="base.group_no_one" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cheque_move_form" model="ir.ui.view">
+        <field name="name">account.cheque.move.form</field>
+        <field name="model">account.cheque.move</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Post" class="oe_highlight" name="button_post" type="object"  invisible="state !='draft'"  confirm="Are you sure you want to Post?"/>
+                    <button class="oe_highlight" name="button_preview" string ="Preview Journal" type="object" context="{'action_id':active_id}" invisible="state =='draft'" />
+
+
+                    <button string="Cancel" name="button_cancel" type="object" invisible="state not in ('draft','posted')"  confirm="Are you sure you want to Cancel?"/>
+                    <button string="To Draft" name="button_draft" type="object"  invisible="state != 'canceled'" groups="base.group_no_one" />
+                    <field name="state" widget="statusbar" nolabel="1" statusbar_visible="draft,posted,cancelled"/>
+                </header>
+                <sheet>
+                    <h1 class="mt0">
+                        <label for="name" string="Cheque Honor" invisible="state != 'draft'" />
+                        
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_bank_move" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="bank_move_count == 0" >
+                                <field name="bank_move_count" widget="statinfo" string="Bank Charges"/>
+                            </button>
+                        </div>
+                        <div>
+                            <field name="name" class="oe_inline" readonly="state != 'draft'"  />
+                        </div>
+                    </h1>
+
+                    <group col="2">
+                        <group>
+                            <field name="date" readonly="state != 'draft'"  />
+                            <field name="type" readonly="state != 'draft'"  />
+                            <field name="partner_id" invisible="1"/>
+                            <field name="type" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="company_id" on_change="onchange_company_id(company_id,type)" readonly="state != 'draft'"/>
+                            <field name="bank_account_id" on_change="onchange_bank_account(type,bank_account_id,subtype)" domain="[('company_id','=',company_id),('type', '=', 'bank')]" readonly="state != 'draft'" />
+                            <field name="fee_amount" invisible="type not in ('RP','RS')" readonly="state != 'draft'" />
+                            <field name="branch_id" options="{'no_create': True}" />
+                        </group>
+                        <notebook colspan="4">
+                            <page string="Details">
+                                <field name="cheque_ids" invisible="1"/>
+                                <field name="lines" colspan="4" nolabel="1"  readonly="state != 'draft'"  >
+                                    <tree string="Cheques">
+                                        <field name="cheque_id"/>
+                                        <field name="bank_account_id"/>
+                                        <field name="cheque_date"/>
+                                        <field name="cheque_state"/>
+                                        <field name="amount" sum="Amount"/>
+                                        <field name="fee_amount" invisible="1"/>
+                                        <field name="currency_rate"/>
+                                        <field name="name"/>
+                                    </tree>
+                                    <form string="Cheque">
+                                        <field name="cheque_date" invisible="1"/>
+                                        <field name="fee_amount" invisible="1"/>
+                                        <field name="amount" invisible="1"/>
+                                        <field name="currency_rate" invisible="1"/>
+                                        <group cols='2'>
+                                            <group>
+                                                <!-- <field name="cheque_id" domain="[('type','=',parent.type in ('RP','RS') and 'in' or 'out'),
+                                                    ('id','not in',parent.cheque_ids), ('state','=','H'),('name','not in',['/','Draft Payment'])]"/> -->
+
+                                                <field name="cheque_id" domain="[('type','=',parent.type in ('RP','RS') and 'in' or 'out'),
+                                                    ('id','not in',parent.cheque_ids), ('state','=','P')]"/>
+
+                                            </group>
+                                            <group>
+                                                <field name="name"/>
+                                            </group>
+                                        </group>
+                                    </form>
+                                </field>
+                                <group col="2">
+                                    <group>
+                                        <field name="description" colspan="4"  readonly="state != 'draft'" />
+                                    </group>
+                                    <group class="oe_subtotal_footer oe_right">
+                                        <field name="amount_vat" invisible="type == 'PP'" />
+                                        <field name="amount_wht" invisible="type == 'PP'" />
+                                        <field name="amount_charge" invisible="type == 'PP'" />
+                                        <field name="amount_cheque"/>
+                                        <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                                    </group>
+                                </group>
+                            </page>
+                            <page string="Taxes"  invisible="type in ('RP','RS')" >
+                                <group string="VAT">
+                                    <field name="vat_lines" nolabel="1" colspan="8" context="
+                                        {'date':date
+                                        ,'partner_id':partner_id
+                                        ,'company_id':company_id
+                                        ,'type_tax_use':type in ('out_invoice', 'out_refund') and 'sale' or 'purchase'
+                                        ,'tree_view_ref':'ac_account_thai.view_default_vat_line_tree'
+                                        ,'form_view_ref':'ac_account_thai.view_default_vat_line_form'}" />
+                                </group>
+                                <group string="WHT">
+                                    <field name="wht_lines" nolabel="1" colspan="8" context="
+                                        {'date':date
+                                        ,'partner_id':partner_id
+                                        ,'company_id':company_id
+                                        ,'type_tax_use':type in ('out_invoice', 'out_refund') and 'sale' or 'purchase'
+                                        ,'tree_view_ref':'ac_account_thai.view_default_wht_line_tree'
+                                        ,'form_view_ref':'ac_account_thai.view_default_wht_line_form'}" />
+                                </group>
+                            </page>
+                            <page string="GL">
+                                <group>
+                                    <group>
+                                        <field name="from_account_id" options="{'no_create': True}" domain="[('account_type','==',False),('deprecated', '=', False)]" readonly="state != 'draft'" />
+                                        <field name="to_account_id" options="{'no_create': True}" domain="[('account_type','==',False),('deprecated', '=', False)]" readonly="state != 'draft'" />
+                                        <field name="fee_account_id" options="{'no_create': True}" domain="[('account_type','==',False),('deprecated', '=', False)]" readonly="state != 'draft'" />
+                                        <field name="other_account_id" options="{'no_create': True}" domain="[('account_type','==',False),('deprecated', '=', False)]" readonly="state != 'draft'" />
+                                    </group>
+                                    <group>
+                                        <field name="company_id" on_change="onchange_company_id(company_id,type)" readonly="state != 'draft'" />
+                                        <field name="journal_id" readonly="state != 'draft'" />
+                                        <field name="move_id" readonly="state != 'draft'" />
+                                    </group>
+                                </group>
+                            </page>
+                        </notebook>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!--}}}-->
+
+    <!--action {{{-->
+    <record id="act_chq_receipt" model="ir.actions.act_window">
+        <field name="name">Received Cheques</field>
+        <field name="res_model">account.cheque</field>
+        <field name="domain">[('type','=','in')]</field>
+        <!-- <field name="domain">[('type','=','in'),('move_id','!=',False)]</field> -->
+        <field name="view_mode">tree,form</field>
+        <!--<field name="search_view_id" ref="account_cheque_in_search" />-->
+        <field name="context">{'type':'in'}</field>
+    </record>
+
+    <record id="act_chq_payment" model="ir.actions.act_window">
+        <field name="name">Paid Cheques</field>
+        <field name="res_model">account.cheque</field>
+        <!-- <field name="domain">[('type','=','out'),('move_id','!=',False)]</field> -->
+        <field name="domain">[('type','=','out')]</field>
+        <field name="view_mode">tree,form</field>
+        <!--<field name="search_view_id" ref="account_cheque_out_search" />-->
+        <field name="context">{'type':'out'}</field>
+    </record>
+
+    <record id="act_chq_receipt_honor" model="ir.actions.act_window">
+        <field name="name">Cheque Clearing (Received)</field>
+        <field name="res_model">account.cheque.move</field>
+        <field name="view_mode">tree,form</field>
+        <field eval="False" name="view_id"/>
+        <field name="domain">[('type','=','RP')]</field>
+        <field name="context">{'type':'RP'}</field>
+        <!--<field name="search_view_id" ref="account_cheque_move_in_search"/>-->
+        <!-- <field name="domain">[('type','=','RP'),('move_id','!=',False)]</field> -->
+    </record>
+
+    <record id="act_chq_receipt_sale" model="ir.actions.act_window">
+        <field name="name">Cheque Return (Received)</field>
+        <field name="res_model">account.cheque.move</field>
+        <field name="view_mode">tree,form</field>
+        <field eval="False" name="view_id"/>
+        <field name="domain">[('type','=','RS')]</field>
+        <field name="context">{'type':'RS'}</field>
+        <!--<field name="search_view_id" ref="account_cheque_move_in_search"/>-->
+        <!-- <field name="domain">[('type','=','RS'),('move_id','!=',False)]</field> -->
+    </record>
+
+    <record id="act_chq_payment_honor" model="ir.actions.act_window">
+        <field name="name">Cheque Clearing (Payment)</field>
+        <field name="res_model">account.cheque.move</field>
+        <field name="view_mode">tree,form</field>
+        <field eval="False" name="view_id"/>
+        <field name="domain">[('type','=','PP')]</field>
+        <field name="context">{'type':'PP'}</field>
+        <!--<field name="search_view_id" ref="account_cheque_move_out_search"/>-->
+    </record>
+
+
+    <!--Menu {{{-->
+    <!--<menuitem id="menu_finance_bank_and_cash" name="Bank and Cash" parent="account.menu_finance" sequence="5"/>-->
+
+    <menuitem id="menu_chq_receipt_" parent="menu_finance_bank_and_cash" sequence="1" name="Cheque Receipt"/> -->
+    <menuitem id="menu_chq_receipt" parent="menu_chq_receipt_" sequence="1" action="act_chq_receipt"/>
+    <menuitem id="menu_chq_receipt_trans" parent="menu_chq_receipt_" sequence="1" name="Cheque Transactions (Received)"/>
+    <menuitem id="menu_chq_receipt_honor" parent="menu_chq_receipt_" sequence="2" action="act_chq_receipt_honor"/>
+    <menuitem id="menu_chq_receipt_sale" parent="menu_chq_receipt_" sequence="3" action="act_chq_receipt_sale"/>
+
+    <menuitem id="menu_chq_payment_" parent="menu_finance_bank_and_cash" sequence="1" name="Cheque Payment"/>
+    <menuitem id="menu_chq_payment" parent="menu_chq_payment_" sequence="1" action="act_chq_payment"/>
+    <menuitem id="menu_chq_payment_trans" parent="menu_chq_payment_" sequence="1" name="Cheque Transactions (Payment)"/>
+    <menuitem id="menu_chq_payment_honor" parent="menu_chq_payment_" sequence="2" action="act_chq_payment_honor"/>
+
+</odoo>

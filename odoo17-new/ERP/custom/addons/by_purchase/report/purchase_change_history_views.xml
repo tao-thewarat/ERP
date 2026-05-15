@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Define Search View -->
+    <record id="view_purchase_change_history_report_search" model="ir.ui.view">
+        <field name="name">purchase.change.history.report.search</field>
+        <field name="model">purchase.change.history.report</field>
+        <field name="arch" type="xml">
+            <search string="Purchase Order Change History Report Search">
+
+                <field name="company_id" />
+                <field name="order_id" />
+                <field name="field_name" />
+                <field name="old_value" />
+                <field name="new_value" />
+                <field name="partner_id" string="Modified By" />
+
+                <group expand="0" string="Group By">
+                    <filter string="Company" name="company_id" domain="[]" context="{'group_by': 'company_id'}"/>
+                    <filter string="Purchase Order" name="order_id" domain="[]" context="{'group_by': 'order_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="purchase_change_history_report_tree" model="ir.ui.view">
+        <field name="name">purchase.change.history.report.tree</field>
+        <field name="model">purchase.change.history.report</field>
+        <field name="arch" type="xml">
+            <tree string="Purchase Order Change History" create="0" delete="0" duplicate="0">
+
+                <field name="company_id" widget="many2one" options="{'no_create': True}"/>
+                <field name="order_id" widget="many2one" options="{'no_create': True}"/>
+                <field name="field_name" />
+                <field name="old_value" />
+                <field name="new_value" />
+                <field name="create_date" />
+                <field name="update_date" />
+                <field name="partner_id" string="Modified By" widget="many2one_avatar"/>
+
+            </tree>
+        </field>
+    </record>
+
+    <!-- Define Action -->
+    <record id="action_purchase_change_history_report_tree_view" model="ir.actions.act_window">
+        <field name="name">Purchase Order Change History Report</field>
+        <field name="res_model">purchase.change.history.report</field>
+        <field name="search_view_id" ref="view_purchase_change_history_report_search"/>
+        <field name="view_mode">tree</field>
+    </record>
+
+</odoo>

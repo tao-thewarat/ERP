@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="by_purchase.purchase_order_form" model="ir.ui.view">
+            <field name="name">by_purchase.purchase_order_form.inherit.view.form</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_form" />
+            <field name="arch" type="xml">
+
+                <xpath expr="//field[@name='partner_id']" position="attributes">
+                    <attribute name="context">{
+                    'res_partner_search_mode': 'supplier', 
+                    'show_address': 1, 
+                    'show_vat': True, 
+                    'show_branch': True
+                    }</attribute>
+                    <attribute name="domain">[('parent_id', '=', False) ,('type', '=', "contact"),('is_a_vendor', '=', True)]</attribute>
+                    <attribute name="class">o_form_label o_td_label</attribute>
+                </xpath>
+                <xpath expr="//field[@name='date_order']" position="attributes">
+                    <attribute name="invisible">0</attribute>
+                </xpath>
+                 <xpath expr="//field[@name='partner_id']" position="after">
+                        <span class="o_form_label o_td_label" name="address_contact">
+                            <b>Contact </b>
+                        </span>
+                        <div class="o_address_format">
+                            <field name="contact_person" placeholder="Name..." class="o_address_street"/>
+
+                            <div name="contact_desc" class="d-flex justify-content-between">
+                                <field name="contact_email" placeholder="@email" class="o_address_country" />
+                                <field name="contact_phone" placeholder="Phone.." class="o_address_country" />
+                            </div>
+                        </div>
+                </xpath>
+
+
+
+                <xpath
+                    expr="//button[@name='action_rfq_send' and contains(@context, &quot;'send_rfq':False&quot;)]"
+                    position="attributes">
+                    <attribute name="string">Send PO</attribute>
+                </xpath>
+                <xpath expr="//page[@name='products']/field[@name='order_line']" position="after">
+                    <group>
+                        <field name="comments" placeholder="Add comments here..." />
+                    </group>
+                </xpath>
+
+                <xpath
+                    expr="//page[@name='purchase_delivery_invoice']/group/group[@name='other_info']/field[@name='user_id']"
+                    position="after">
+                    <field name="department_id" />
+                </xpath>
+
+                <xpath expr="//tree/field[@name='price_unit']" position="before">
+                            <field name="subtotal_before_discount" optional="show" force_save="1"/>
+                        </xpath>
+                        
+                        <xpath expr="//tree/field[@name='price_unit']" position="after">
+                            <field name="discount" string="Disc.%"/>
+                            <field name="discount_fixed" string="Disc. Fix"/>
+                            <field name="discount_amount" string="Total Disc." optional="hide" force_save="1"/>
+                        </xpath>
+
+
+                <!-- <xpath expr="//page[@name='purchase_delivery_invoice']" position="after">
+                    <page name="attachements" string="Document Attachments">
+                        <field name="attachment_ids" widget="many2many_binary" />
+                    </page>
+                    <page name="purchase_ship_to_address" string="Ship To Address">
+                        <group>
+                            <field name="ship_to_address" />
+                        </group>
+                    </page>
+                </xpath> -->
+                <xpath expr="//field[@name='tax_totals']" position="before">
+                    <field name="total" readonly="1" invisible="discount_total == 0" tyle="font-weight: bold;"/>
+                    <field name="discount_total" readonly="1" invisible="discount_total == 0" tyle="font-weight: bold;"/>
+                </xpath>
+
+            </field>
+        </record>
+
+    </data>
+</odoo>

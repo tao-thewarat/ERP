@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="account_asset_view_form">
+        <field name="name">account.asset.form.inherit</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset_management.account_asset_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='validate']" position="after">
+                <button name="action_modify" string="Modify" type="object" class="oe_highlight" invisible="state != 'open'"/>
+            </xpath>
+            <xpath expr="//field[@name='move_line_check']" position="after">
+                <field name="state" invisible="1" />
+                <field name="bill_no" readonly="state != 'draft'" />
+                <field name="engineering_code" readonly="state != 'draft'" />
+            </xpath>
+            <xpath expr="//field[@name='purchase_value']" position="after">
+                <field name="acquisition_date" readonly="state != 'draft'" />
+                <field name="accounting_date" readonly="state != 'draft'" />
+            </xpath>
+            <xpath expr="//field[@name='date_start']" position="after">
+                <field name="quantity" readonly="state != 'draft'" />
+            </xpath>
+            <xpath expr="//field[@name='analytic_distribution']" position="after">
+                <field name="tag_number" readonly="state != 'draft'" />
+            </xpath>
+            <xpath expr="//page[1]//field[@name='date_remove']" position="after">
+                <field name="removed_reason"/>
+            </xpath>
+            <xpath expr="//page[last()]" position="after">
+                <page string="Other Information">
+                    <group>
+                        <group>
+                            <field name="employee" readonly="state != 'draft'" />
+                            <field name="location" readonly="state != 'draft'" />
+                        </group>
+                        <group>
+                            <field name="serial_number" readonly="state != 'draft'" />
+
+                            <label for="guarantee_start" string="Guarantee" />
+                            <div class="o_row">
+                                <field name="guarantee_start" class="oe_inline" readonly="state != 'draft'" />
+                                <i class="fa fa-long-arrow-right" aria-label="Arrow icon" title="Arrow" />
+                                <field name="guarantee_end" readonly="state != 'draft'" />
+                            </div>
+
+                            <field name="model" readonly="state != 'draft'" />
+                            <field name="brand" readonly="state != 'draft'" />
+                        </group>
+                    </group>
+                </page>
+                <page string="Maintenance">
+                    <field name="maintenance_line_ids" invisible="state != 'draft'">
+                        <tree string="Maintenance Lines" editable="bottom">
+                            <field name="date" />
+                            <field name="reference" />
+                            <field name="description" />
+                        </tree>
+                    </field>
+                    <field name="maintenance_line_ids" invisible="state == 'draft'">
+                        <tree string="Maintenance Lines" editable="bottom" create="False"
+                            delete="False">
+                            <field name="date" readonly="True" />
+                            <field name="reference" readonly="True" />
+                            <field name="description" readonly="True" />
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//button[@name='unlink_move']" position="before">
+                <field name="base_group_no_one" column_invisible="1" />
+            </xpath>
+            <xpath expr="//button[@name='unlink_move']" position="attributes"> invisible="not
+                move_check" <attribute name="invisible">not move_check or not base_group_no_one</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="account_asset_view_tree">
+        <field name="name">account.asset.tree.inherit</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="l10n_th_account_asset_management.account_asset_view_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='profile_id']" position="after">
+                <field name="engineering_code" />
+            </xpath>
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="bill_no" optional="hide" />
+            </xpath>
+            <xpath expr="//field[@name='depreciation_rate']" position="after">
+                <field name="acquisition_date" optional="hide" />
+                <field name="accounting_date" optional="hide" />
+            </xpath>
+            <xpath expr="//field[@name='date_remove']" position="after">
+                <field name="quantity" optional="hide" />
+            </xpath>
+            <xpath expr="//field[@name='profile_id']" position="after">
+                <field name="tag_number" optional="hide" />
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="account_asset_view_search">
+        <field name="name">account.asset.search.inherit</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset_management.account_asset_view_search" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="number" />
+            </xpath>
+            <xpath expr="//field[last()]" position="after">
+                <field name="engineering_code" />
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

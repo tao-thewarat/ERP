@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_advance_request_form" model="ir.ui.view">
+        <field name="name">account.advance.request.form</field>
+        <field name="model">account.advance.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="oe_highlight" 
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" 
+                            invisible="state != 'confirmed'" groups="account.group_account_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_advance" type="object" class="oe_stat_button" icon="fa-money" 
+                                invisible="advance_count == 0">
+                            <field name="advance_count" widget="statinfo" string="Advances"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="department_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="currency_id" groups="base.group_multi_currency" readonly="state != 'draft'"/>
+                            <field name="company_id"  readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Request Details" name="lines">
+                            <field name="request_line_ids" readonly="state != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="name"/>
+                                    <field name="analytic_account_id" optional="show"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_account_advance_request_tree" model="ir.ui.view">
+        <field name="name">account.advance.request.tree</field>
+        <field name="model">account.advance.request</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'draft'" decoration-success="state == 'approved'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="amount_total" sum="Total Amount" widget="monetary"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" 
+                       decoration-warning="state == 'confirmed'" decoration-success="state == 'approved'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_account_advance_request_1" model="ir.actions.act_window">
+        <field name="name">Advances Request</field>
+        <field name="res_model">account.advance.request</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_account_advance_request" parent="menu_advance_main" sequence="1" action="action_account_advance_request_1"/>
+
+</odoo>

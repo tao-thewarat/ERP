@@ -1,0 +1,14 @@
+<odoo>
+    <record id="inherit_tax_report_wizard_form" model="ir.ui.view">
+        <field name="name">tax.report.wizard.form.inherit</field>
+        <field name="model">tax.report.wizard</field>
+        <field name="inherit_id" ref="l10n_th_account_tax_report.tax_report_wizard_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='show_cancel']" position="after">
+                <field name="allocation_of_input_tax"/>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

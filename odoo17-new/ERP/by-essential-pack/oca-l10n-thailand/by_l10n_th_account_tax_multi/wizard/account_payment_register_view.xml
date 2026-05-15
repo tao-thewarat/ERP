@@ -1,0 +1,21 @@
+<odoo>
+    <record id="view_account_payment_register_form_inherit" model="ir.ui.view">
+        <field name="name">view.account.payment.register.form.inherit</field>
+        <field name="model">account.payment.register</field>
+        <field
+            name="inherit_id"
+            ref="l10n_th_account_tax_multi.view_account_payment_register_form"
+        />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='deduction_ids']/tree/field[@name='wht_tax_id']"
+                position="replace"
+            >
+                <field
+                    name="wht_tax_id"
+                    string="WHT"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

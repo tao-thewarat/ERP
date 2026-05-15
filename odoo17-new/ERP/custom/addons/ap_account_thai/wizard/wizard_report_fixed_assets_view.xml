@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--{{{ View -->
+        <record id="view_wizard_report_fixed_assets_form" model="ir.ui.view">
+            <field name="name">wizard.report.fixed_assets</field>
+            <field name="model">wizard.report.fixed_assets</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group col="4">
+                        <field name="company_id"/>
+                        <!--<field name="branch_id"/>-->
+                        <newline/>
+                        <field name="asset_id_start"/>
+                        <field name="asset_id_end"/>
+                        <field name="state"/>
+                        <field name="sort_by"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="category_id"/>
+                        <field name="location_id"/>
+                        <field name="account_analytic_id"/>
+                        <field name="account_analytic_tag"/>
+                        <field name="output_type" invisible="1"/>
+                    </group>
+                    <footer>
+                        <button string="Print PDF" name='generate_report' type="object" class="btn-primary"/>
+                        <button string="Print Excel" name='generate_report_excel' type="object" class="btn-primary"/>
+
+                        <button string="Cancel" class="btn-default" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!--}}}-->
+
+
+    <record id="actions_report_fixed_assets" model="ir.actions.act_window">
+        <field name="name">Fixed Assets Report</field>
+        <field name="res_model">wizard.report.fixed_assets</field>
+        <field name="type">ir.actions.act_window</field>
+
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+
+    <menuitem id="menu_report_fixed_assets_main" name="Fixed Assets Report" parent="account.menu_finance_reports"  sequence="100"/>
+
+    <menuitem id="menu_report_fixed_assets" parent="menu_report_fixed_assets_main" 
+        action="actions_report_fixed_assets" sequence="15"/>
+
+
+    <report id="wizard_report_fixed_assets"
+        string="Fixed Assets Report"
+        model="wizard.report.fixed_assets"
+        report_type="qweb-pdf"
+        file="ap_account_thai.report_fixed_assets"
+        name="ap_account_thai.report_fixed_assets"
+ 
+        />
+		
+<!-- commend for odoo15 -->
+    <!-- <report id="wizard_xlsx_fixed_assets" -->
+        <!-- string="Fixed Assets Report" -->
+        <!-- model="wizard.report.fixed_assets" -->
+        <!-- report_type="xlsx" -->
+        <!-- name="ap_account_thai.xlsx_fixed_assets" -->
+        <!-- file="Fixed Assets Report" -->
+        <!-- paperformat="ap_account_thai.paperformat_print_form_landscape" -->
+        <!-- /> -->
+
+
+    <template id="report_fixed_assets">
+        <!-- <t t-call="web.external_layout"> -->
+        <t t-call="web.html_container">
+            <div class="page" style="font-family: loma;color: black;">
+                <div class="row">
+                    <div style="font-size: 14px;font-weight: bold;">
+                        <table class="table table-condensed" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th colspan="12" style="border: 0px">
+                                        <div class="text-center" style="font-size: 15px;font-weight: bold;">
+                                            <strong style="font-size: 17px;">Fixed Assets Report</strong><br/>
+                                            <t t-if="data['date_from']">
+                                                <strong style="font-size: 17px;"> วันที่เริ่มต้น </strong>
+                                                <!-- <strong style="font-size: 17px;" t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_from'],'%Y-%m-%d'))"/> -->
+                                            </t>
+                                            <t t-if="data['date_to']">
+                                                <strong style="font-size: 17px;"> ณ วันที่ </strong>
+                                                <!-- <strong style="font-size: 17px;" t-esc="time.strftime('%d/%m/%Y',time.strptime(data['date_to'],'%Y-%m-%d'))"/> -->
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="12" style="border: 0px">
+                                        <div class="text-center" style="font-size: 17px;font-weight: bold;">
+                                            <t t-if="data['asset_id_start']">
+                                                <strong style="font-size: 17px;"> จากชื่อทรัพยสิน </strong>
+                                                <strong style="font-size: 17px;" t-esc="data['asset_id_start']"/>
+                                            </t>
+                                            <t t-if="data['asset_id_end']">
+                                                <strong style="font-size: 17px;"> ถึงชื่อทรัพยสิน </strong>
+                                                <strong style="font-size: 17px;" t-esc="data['asset_id_end']"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th colspan="12" style="border: 0px">
+                                        <div class="text-left" style="font-size: 15px;font-weight: bold;">
+                                            <t t-if="data['branch_id']">
+                                                <strong style="font-size: 14px;">สาขา : </strong>
+                                                <strong style="font-size: 14px;" t-esc="data['branch_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 5px;border: 0px;" colspan="2">
+                                        <div class="text-left" style="font-size: 14px;font-weight: bold;">
+                                            <t t-if="data['category_id']">
+                                                <strong style="font-size: 14px;" >Category : </strong>
+                                                <strong style="font-size: 17px;" t-esc="data['category_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 5px;border: 0px;" colspan="3">
+                                        <div class="text-left" style="font-size: 14px;font-weight: bold;">
+                                            <t t-if="data['location_id']">
+                                                <strong style="font-size: 14px;">Location : </strong>
+                                                <strong style="font-size: 14px;" t-esc="data['location_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 5px;border: 0px;" colspan="5">
+                                        <div class="text-left" style="font-size: 14px;font-weight: bold;">
+                                            <t t-if="data['account_analytic_id']">
+                                                <strong style="font-size: 14px;">Analytic Account : </strong>
+                                                <strong style="font-size: 14px;" t-esc="data['account_analytic_id'][1]"/>
+                                            </t>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 5px;border: 0px;" colspan="2">
+                                        <div class="text-left" style="font-size: 14px;font-weight: bold;">
+                                            <t t-if="data['sort_by']">
+                                                <strong style="font-size: 14px;">Sort By : </strong>
+                                                <strong style="font-size: 14px;" t-if="data['sort_by'] == 'code'">Code</strong>
+                                                <strong style="font-size: 14px;" t-if="data['sort_by'] == 'date'">Date</strong>
+                                            </t>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr style="border-top:1px solid; border-bottom:1px solid;">
+                                    <th class="text-center" style="padding: 5px; width:120px; border-top:1px solid; border-bottom:1px solid;">รหัส</th>
+                                    <th class="text-center" style="padding: 5px;border-top:1px solid; border-bottom:1px solid;">ชื่อทรัพย์สิน</th>
+                                    <th class="text-center" style="padding: 5px;border-top:1px solid; border-bottom:1px solid;">จำนวน</th>
+                                    <th class="text-center" style="padding: 5px; width:120px;border-top:1px solid; border-bottom:1px solid;">เลขที่เอกสาร</th>
+                                    <th class="text-center" style="padding: 5px; width:100px;border-top:1px solid; border-bottom:1px solid;">วันที่ซื้อ</th>
+                                    <th class="text-center" style="padding: 5px; width:100px;border-top:1px solid; border-bottom:1px solid;">ราคาซื้อ</th>
+                                    <th class="text-center" style="padding: 5px;border-top:1px solid; border-bottom:1px solid;">อัตราค่าเสื่อม</th>
+                                    <th class="text-center" style="padding: 5px;border-top:1px solid; border-bottom:1px solid;">ค่าซาก</th>
+                                    <th class="text-center" style="padding: 5px;border-top:1px solid; border-bottom:1px solid;">ค่าเสื่อมต่องวด</th>
+                                    <th class="text-center" style="padding: 5px;border-top:1px solid; border-bottom:1px solid;">ค่าเสื่อมสะสม ณ งวด</th>
+                                    <th class="text-center" style="padding: 5px;border-top:1px solid; border-bottom:1px solid;">มูลค่าสุทธิ</th>
+                                    <th class="text-center" style="padding: 5px;border-top:1px solid; border-bottom:1px solid;">สถานะ</th>
+                                </tr>
+                                </thead>
+                            <tbody>
+                                <t t-foreach="lines" t-as="sub">
+                                    <tr>
+                                        <td style="padding: 5px; font-size: 14px;font-weight: bold;border: 0px" colspan="11">
+                                            <strong style="font-size: 14px;"> หมวดหมู่ : </strong>
+                                            <strong style="font-size: 14px;" t-esc="sub.get('category_id').name"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-foreach="sub.get('values')" t-as="line">
+                                        <td class="text-left" style="padding: 5px;border: 0px"><span t-esc="line.get('number')"/></td>
+                                        <td class="text-left" style="padding: 5px;border: 0px"><span t-esc="line.get('name')"/></td>
+                                        <td class="text-left" style="padding: 5px;border: 0px"><span t-esc="'{0:,.0f}'.format(line.get('qty'))"/></td>
+                                        <td class="text-left" style="padding: 5px;border: 0px"><span t-if="line.get('invoice_id')" t-esc="line.get('invoice_id').invoice_name"/></td>
+                                        <td class="text-center" style="padding: 5px;border: 0px">
+                                            <!-- <span t-esc="time.strftime('%d/%m/%Y',time.strptime(line.get('date_purchase'),'%Y-%m-%d'))"/> -->
+                                        </td>
+                                        <td class="text-right" style="padding: 5px;border: 0px">
+                                            <span t-esc="'{0:,.2f}'.format(line.get('price_purchase'))"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px;border: 0px">
+                                            <span t-esc="'{0:,.2f}'.format(line.get('dep_rate'))"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px;border: 0px">
+                                            <span t-esc="'{0:,.2f}'.format(line.get('salvage_value'))"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px;border: 0px">
+                                            <span t-esc="'{0:,.2f}'.format(line.get('amount'))"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px;border: 0px">
+                                            <span t-esc="'{0:,.2f}'.format(line.get('accum'))"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px;border: 0px">
+                                            <span t-esc="'{0:,.2f}'.format(line.get('net_value'))"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px;border: 0px">
+                                            <t t-if="line.get('state') == 'draft'">Pending</t>
+                                            <t t-if="line.get('state') == 'open'">Registered</t>
+                                            <t t-if="line.get('state') == 'close'">Sold</t>
+                                            <t t-if="line.get('state') == 'dispose'">Dispose</t>
+                                            <t t-if="line.get('state') == 'cancel'">Cancel</t>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-right" style="padding: 5px;border: 0px" colspan="5">รวมหมวดหมู่</th>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-set="total" t-value="sum(line.get('price_purchase') for line in sub.get('values'))"/>
+                                            <t t-esc="'{0:,.2f}'.format(total)"/>
+                                        </td>
+                                        <th class="text-right" style="padding: 5px;border: 0px" colspan="2"/>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(sub.get('amount'))"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(sub.get('accum'))"/>
+                                        </td>
+                                        <td class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                            <t t-esc="'{0:,.2f}'.format(sub.get('net_value'))"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr><td style="border: 0px" colspan="12"><br/><br/></td></tr>
+                                <tr>
+                                    <th class="text-right" style="padding: 5px;border: 0px" colspan="5">รวมทุกหมวดหมู่</th>
+                                    <td class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                        <t t-set="total" t-value="sum(line.price_purchase for line in docids)"/>
+                                        <t t-esc="'{0:,.2f}'.format(total)"/>
+                                    </td>
+                                    <th class="text-right" style="padding: 5px;border: 0px" colspan="2"/>
+                                    <td class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                        <t t-set="total" t-value="sum(line.get('amount') for line in lines)"/>
+                                        <t t-esc="'{0:,.2f}'.format(total)"/>
+                                    </td>
+                                    <td class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                        <t t-set="total" t-value="sum(line.get('accum') for line in lines)"/>
+                                        <t t-esc="'{0:,.2f}'.format(total)"/>
+                                    </td>
+                                    <td class="text-right" style="padding: 5px; border-top:1px solid; border-bottom:2px solid;">
+                                        <t t-set="total" t-value="sum(line.get('net_value') for line in lines)"/>
+                                        <t t-esc="'{0:,.2f}'.format(total)"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+
+</odoo>
+

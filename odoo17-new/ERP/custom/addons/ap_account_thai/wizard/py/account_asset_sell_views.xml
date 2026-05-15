@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_asset_sell_wizard" model="ir.ui.view">
+        <field name="name">account fixed asset sell</field>
+        <field name="model">account.fixed.asset.sell</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Sale Asset">
+                <group col='2'>
+                    <group>
+                        <field name="asset_id"/>
+                        <field name="partner_id"
+                            context="{'search_default_customer':1, 'show_address': 1, 'default_company_type': 'company'}"
+                            options='{"always_reload": True, "no_quick_create": True}'
+                            domain="[('customer', '=', True)]"/>
+                        <field name="amount_per_day"/>
+                        <field name="amount_gain_loss"/>
+                    </group>
+                    <group>
+                        <field name="sale_date"/>
+                        <field name="unit_price"/>
+                        <field name="remaining_value"/>
+                    </group>
+                </group>
+            </form>
+            <footer>
+                <button string="Sell" type="object" name="btn_done" class="btn-primary"/>
+                <button string="Cancel" class="btn-default" special="cancel"/>
+            </footer>
+        </field>
+    </record>
+</odoo>
+

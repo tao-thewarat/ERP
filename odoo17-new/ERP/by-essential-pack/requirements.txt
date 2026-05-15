@@ -1,0 +1,8 @@
+python-dateutil==2.8.2
+num2words==0.5.10
+xlrd==1.2.0
+chardet==4.0.0
+xlsxwriter==3.0.2
+odoo_test_helper==2.1.1
+astor==0.8.1
+mock==5.1.0

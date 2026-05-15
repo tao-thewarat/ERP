@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_petty_payment_tree" model="ir.ui.view">
+        <field name="name">account.petty.payment.tree</field>
+        <field name="model">account.petty.payment</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'draft'" decoration-muted="state == 'canceled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="fund_id"/>
+                <field name="currency_id"/>
+                <field name="employee_id"/>
+                <field name="desc"/>
+                <field name="paid_total"/>
+                <field name="state"/>
+
+                <field name="branch_id" readonly="1" />
+                <field name="department_id" readonly="1" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_account_petty_payment_calendar" model="ir.ui.view">
+        <field name="name">account.petty.payment.calendar</field>
+        <field name="model">account.petty.payment</field>
+        <field name="arch" type="xml">
+            <calendar string="Advance" date_start="date" color="journal_id">
+                <field name="fund_id"/>
+                <field name="paid_total"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_account_petty_payment_pivot">
+        <field name="name">account.petty.payment.pivot</field>
+        <field name="model">account.petty.payment</field>
+        <field name="arch" type="xml">
+            <pivot string="Advance" display_quantity="true">
+                <field name="fund_id"/>
+                <field name="paid_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_account_petty_payment_graph">
+        <field name="name">account.petty.payment.graph</field>
+        <field name="model">account.petty.payment</field>
+        <field name="arch" type="xml">
+            <graph string="Advance">
+                <field name="fund_id"/>
+                <field name="paid_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_account_petty_payment_kanban" model="ir.ui.view">
+        <field name="name">account.petty.payment.kanban</field>
+        <field name="model">account.petty.payment</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" default_group_by="state">
+                <field name="name"/>
+                <field name="fund_id"/>
+                <field name="paid_total"/>
+                <field name="date"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_card oe_kanban_global_click">
+                            <div class="row">
+                                <div class="col-xs-12">
+                                    <strong class="o_kanban_record_title">
+                                        <span>
+                                            <t t-esc="record.name.value"/>
+                                        </span>
+                                    </strong>
+                                    <strong class="o_kanban_record_subtitle pull-right">
+                                        <span class="text-right">
+                                            <t t-esc="record.paid_total.value"/>
+                                        </span>
+                                    </strong>
+                                </div>
+                            </div>
+                            <div class="row mt8">
+                                <div class="col-xs-6 text-muted">
+                                    <span>
+                                        <t t-esc="record.fund_id.value"/>
+                                        <t t-esc="record.date.value"/>
+                                    </span>
+                                </div>
+                                <div class="col-xs-6">
+                                    <span class="pull-right text-right">
+                                        <field name="state" widget="label_selection" options="{'classes': {'draft': 'default','posted':'success'}}" />
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_account_petty_payment_search" model="ir.ui.view">
+        <field name="name">account.petty.payment.search</field>
+        <field name="model">account.petty.payment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="branch_id" />
+                <field name="department_id" />
+            </search>
+        </field>
+    </record>
+
+    <record id="view_account_petty_payment_form" model="ir.ui.view">
+        <field name="name">account.petty.payment.form</field>
+        <field name="model">account.petty.payment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted,canceled" context="{'type_tax_use':'purchase'}"/>
+                    <button name="button_posted" string="Post" type="object" invisible="state != 'draft'"  class="oe_highlight" />
+                    <button class="oe_highlight" name="button_preview" string ="Preview Journal" type="object" context="{'action_id':active_id}" invisible="state != 'draft'" />
+                    <button name="button_cancel" string="Cancel" type="object" invisible="state  not in ('draft','posted')"    groups="account.group_account_manager" />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Document Name" nolabel="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="date"/>
+
+                            <field name="partner_id" context="{'search_default_customer':1, 'show_address': 1, 'default_company_type': 'company'}" options='{"always_reload": True, "no_quick_create": True}'  invisible='1'/>
+                            <field name="desc"/>
+                        </group>
+                        <group>
+                            <field name="employee_id" options="{'no_create': True}" />
+                            <field name="branch_id" readonly="0" options="{'no_create': True}" />
+                            <field name="department_id" readonly="1" />
+                            <field name="fund_id"/>
+                            <field name="paid_total"/>
+                            <field name="currency_id"/>
+                            <field name="assembly_type_other" invisible="1" />
+                            <field name="assembly_type_40_1" invisible="1"/>
+                            <field name="assembly_type_40_2" invisible="1"/>
+                            <field name="assembly_type_40_3" invisible="1"/>
+                            <field name="assembly_type_40_4a" invisible="1"/>
+                            <field name="assembly_type_40_4b_1_1" invisible="1"/>
+                            <field name="assembly_type_40_4b_1_2" invisible="1"/>
+                            <field name="assembly_type_40_4b_1_3" invisible="1"/>
+                            <field name="assembly_type_40_4b_1_4" invisible="1"/>
+                            <field name="assembly_type_40_4b_2_1" invisible="1"/>
+                            <field name="assembly_type_40_4b_2_2" invisible="1"/>
+                            <field name="assembly_type_40_4b_2_3" invisible="1"/>
+                            <field name="assembly_type_40_4b_2_4" invisible="1"/>
+                            <field name="assembly_type_40_4b_2_5" invisible="1"/>
+                            <field name="assembly_type_section_3" invisible="1"/>
+                            <field name="amount_base_wht" invisible="1"/>
+                            <field name="partner_wht_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details" name="page_details">
+                            <group name="group_details">
+                                <field name="lines" nolabel="1" context="{'default_branch_id': branch_id,'default_department_id': department_id}" >
+                                    <tree editable="bottom">
+                                        <field name="product_id"/>
+                                        <field name="name"/>
+                                        <field name="account_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                                        <field name="analytic_account_id"/>
+                                        <field name="department_id" options="{'no_create': True}" />
+                                        <field name="branch_id" options="{'no_create': True}" />
+                                        <field name="type_tax" invisible ='1'/>
+                                        <field name="type_wht" invisible ='1'/>
+                                        <field name="taxes" widget="many2many_tags" domain="[('type_tax_use','=','purchase'),('tax_group','!=',type_tax),('tax_group','!=',type_wht)]" context="{'default_type_tax_use': 'purchase'}" options="{'no_create': True}" />
+                                        <field name="currency_id" invisible = '1'/>
+                                        <field name="quantity"/>
+                                        <field name="price_unit"/>
+                                        <field name="tax_amount" invisible='1' />
+                                        <field name="wht_amount" invisible='1' />
+                                        <field name="subtotal"/>
+                                    </tree>
+                                </field>
+                            </group>
+                            <group>
+                                <button name="button_compute_tax" string="Compute Taxes" type="object" invisible="state != 'draft'" context="{'type_tax_use': 'purchase'}" class="oe_highlight" />
+                            </group>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_untaxed" widget='monetary' />
+                                <field name="amount_tax" widget='monetary' />
+                                <field name="amount_wht" widget='monetary' />
+                                <field name="amount_total" widget='monetary' />
+                            </group>
+                        </page>
+                        <page string="Taxes">
+                            <group string="VAT">
+                                <field name="vat_lines" readonly="state != 'draft'" nolabel="1" colspan="8" context="
+                                        {'date':date
+                                        ,'default_branch_id': branch_id ,'default_department_id': department_id
+                                        ,'partner_id':partner_id
+                                        ,'company_id':company_id
+                                        ,'type_tax_use': 'purchase'
+                                        ,'tree_view_ref':'ac_account_thai.view_default_vat_line_tree'
+                                        ,'form_view_ref':'ac_account_thai.view_default_vat_line_form'
+                                }"/>
+
+
+
+                                <div class="row mt16 o_settings_container">
+                                    <div class="col-xs-12 col-md-6 o_setting_box">
+                                        <div class="o_setting_left_pane">
+                                            <field name="manual_vat"/>
+                                        </div>
+                                        <div class="o_setting_right_pane">
+                                            <label for="manual_vat" string='Manual VAT'/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </group>
+                            <group string="WHT">
+                                <field name="wht_lines"  readonly="state != 'draft'"  nolabel="1" colspan="8" context="
+                                        {'date':date
+                                        ,'partner_id':partner_id
+                                        ,'company_id':company_id
+                                        ,'type_tax_use': 'purchase'
+                                        ,'tree_view_ref':'ac_account_thai.view_default_wht_line_tree'
+                                        ,'form_view_ref':'ac_account_thai.view_default_wht_line_form'
+                                }"/>
+                                <div class="row mt16 o_settings_container">
+                                    <div class="col-xs-12 col-md-6 o_setting_box">
+                                        <div class="o_setting_left_pane">
+                                            <field name="manual_wht"/>
+                                        </div>
+                                        <div class="o_setting_right_pane">
+                                            <label for="manual_wht" string='Manual WHT'/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </group>
+                            <!--<button string='Compute Taxes' name="button_compute_tax" invisible="state != 'draft'" type="object" class="btn-primary"/>-->
+                        </page>
+                        <page string="Other Info" name="page_otherinfo">
+                            <group>
+                                <group name ="company">
+                                    <field name="company_id"/>
+                                </group>
+                                <group>
+                                    <field name="move_id"/>
+                                </group>
+                                <group>
+                                    <field name="journal_id" domain="[('type','=','cash'),('branch_id','=',branch_id)]" options="{'no_create': True}" />
+                                </group>
+                            </group>
+                            <group cor ='2'>
+                                <group>
+                                    <field name="create_date"/>
+                                </group>
+                                <group>
+                                    <field name="write_date"/>
+                                </group>
+                            </group>
+                            <!--
+                            <group cor ='2'>
+                                <group>
+                                    <field name="payment_option"/>
+                                </group>
+                                <group>
+                                    <field name="writeoff_amount"/>
+                                </group>
+                            </group>
+                            -->
+                            <group cor ='2'>
+                                <group>
+                                    <field name="currency_rate"/>
+                                </group>
+                                <group>
+                                    <field name="currency_rate_date"/>
+                                </group>
+                            </group>
+                            <group invisible="payment_difference == 0.0" >
+                                <label for="payment_difference"/>
+                                <div>
+                                    <field name="payment_difference"/>
+                                    <field name="payment_difference_handling" widget="radio" nolabel="1"/>
+                                    <div  invisible="payment_difference_handling == 'open'" >
+                                        <label for="writeoff_account_id" class="oe_edit_only" string="Post Difference In"/>
+                                        <field name="writeoff_account_id" string="Post Difference In" domain="[('deprecated', '=', False)]" required="payment_difference_handling == 'reconcile'" />
+                                        <label for="writeoff_label" class="oe_edit_only" string="Label"/>
+                                        <field name="writeoff_label" required="payment_difference_handling == 'reconcile'"/>
+                                    </div>
+                                </div>
+                            </group>
+                            <group string="Notes" colspan="8">
+                                <field name="notes" nolabel="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_account_petty_payment" model="ir.actions.act_window">
+        <field name="name">Petty Cash Payment</field>
+        <field name="res_model">account.petty.payment</field>
+        <field name="view_mode">tree,kanban,form,calendar,pivot,graph</field>
+    </record>
+
+    <menuitem id="menu_petty_payment" parent="menu_petty" sequence="10" action="action_account_petty_payment"/>
+
+</odoo>

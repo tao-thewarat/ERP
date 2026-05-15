@@ -1,0 +1,71 @@
+.column-filter-button {
+    display: none;
+    float: right;
+    max-width: 20px;
+}
+
+.header-filter-button {
+    display: none;
+    float: right;
+    max-width: 20px;
+}
+
+th .o-dropdown.header-filter-button.show {
+    display: block !important;
+    background: var(--ListRenderer-thead-bg-color);
+    margin-right: 3px;
+}
+
+th:hover {
+    .header-filter-button {
+        display: block !important;
+        margin-right: 3px;
+        background: var(--ListRenderer-thead-bg-color);
+    }
+}
+
+.font-size-9 {
+    font-size: 9px;
+}
+
+.color-unset {
+    color: unset !important;
+}
+
+.o_data_cell.cursor-pointer:hover {
+    .column-filter-button {
+        display: block !important;
+        position: absolute;
+        top: 0px;
+        right: 0px;
+        background: var(--ListRenderer-thead-bg-color);
+        height: 100%;
+    }
+}
+
+.o_data_cell.cursor-pointer:has(.o-dropdown.column-filter-button.show) {
+    z-index: 2 !important;
+}
+
+.o_data_cell.cursor-pointer .o-dropdown.column-filter-button.show {
+    display: block !important;
+    background: var(--ListRenderer-thead-bg-color);
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    height: 100%;
+}
+
+
+.o_list_renderer .o_list_table thead {
+    z-index: 2;
+}
+
+.header-filter-button {
+    .dropdown-divider {
+        display: none !important;
+    }
+    .dropdown-item-studio {
+        display: none !important;
+    }
+}

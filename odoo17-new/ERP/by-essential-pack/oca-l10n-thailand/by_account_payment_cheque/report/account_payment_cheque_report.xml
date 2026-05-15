@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<odoo>
+    <template id="report_cheque_bay_extend" inherit_id="by_account_payment_cheque.report_cheque_bay" >
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <div style="position: absolute; top: 0.5in; left: 0.1in; margin: 0; display: inline;">
+                <img src="/by_account_payment_cheque/static/src/img/stamp.png" style="width: 1.5in; height: auto; position: absolute; z-index: -1;"/>
+            </div>
+            <div style="position: absolute; top: 0.65in; left: 6.2in; margin: 0; display: inline;">
+                <img src="/by_account_payment_cheque/static/src/img/stamp2.png" style="width: 0.7in; height: auto; position: absolute; z-index: -1;"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

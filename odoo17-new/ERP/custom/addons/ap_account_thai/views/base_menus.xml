@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.ui.menu" id="account.menu_finance">
+        <field name="name">Accounting</field>
+    </record>
+    <!-- menu Other Account -->
+    <menuitem id="menu_account_other" name="Tools" parent="account.menu_finance" sequence="4" />
+
+        <!-- <menuitem id="menu_accounting_journals_entries" name="Move Entry" sequence="25">
+            <menuitem id="menu_action_account_moves_journal_sales_custom" name="Move Entry Sales" action="account.action_account_moves_journal_sales"  sequence="1"/>
+            <menuitem id="menu_action_account_moves_journal_purchase_custom" name="Move Entry Purchase" action="account.action_account_moves_journal_purchase"  sequence="2"/>
+
+            <menuitem id="menu_action_account_moves_journal_receipt" name="RV / Journal Enties" action="action_account_moves_journal_rv_entry"  sequence="1"/>
+            <menuitem id="menu_action_account_moves_journal_payment" name="PV / Journal Enties" action="action_account_moves_journal_pv_entry"  sequence="2"/>
+
+            <menuitem id="menu_action_account_moves_journal_bank_cash_custom" name="Move Entry Bank Cash" action="account.action_account_moves_journal_bank_cash"  sequence="3"/>
+            <menuitem id="menu_action_account_moves_journal_misc_custom" name="Move Entry Misc" action="account.action_account_moves_journal_misc"  sequence="4"/>
+        </menuitem>
+
+    </menuitem> -->
+
+    <!-- menu bank and cash -->
+    <menuitem id="menu_finance_bank_and_cash" name="Bank and Cash" parent="account.menu_finance" sequence="5"/>
+    <menuitem id="menu_cash" name="Cash" parent="menu_finance_bank_and_cash" sequence="3"/>
+    <menuitem id="menu_bank" name="Bank" parent="menu_finance_bank_and_cash" sequence="4"/>
+    <menuitem id="menu_cheque_transfer" name="Cheque Transfer" parent="menu_finance_bank_and_cash" sequence="5"/>
+
+    <!-- menu accounting reports -->
+    <!-- <menuitem id="account.menu_finance_reports" name="Reporting" parent="account.menu_finance" sequence="7" groups="account.group_account_manager"/> -->
+
+    <!-- menu financial report -->
+    <!-- <menuitem id="account.account_reports_legal_statements_menu" name="Generic Statements" parent="account.menu_finance_reports" sequence="1" groups="account.group_account_user"/>
+    <menuitem id="account.account_reports_management_menu" name="Management" parent="account.menu_finance_reports" sequence="4"/>
+    <menuitem id="account.menu_account_finance_report" name="Financial Report" parent="account.menu_finance_reports" sequence="4"/>
+    <menuitem id="account.account_reports_business_intelligence_menu" name="Business Intelligence" parent="account.menu_finance_reports" sequence="5" groups="account.group_account_invoice"/>
+    <menuitem id="account.menu_finance_legal_statement" name="Partner Reports" parent="account.menu_finance_reports" sequence="7"/> -->
+
+     <menuitem id="menu_report_tax" name="Taxes" parent="account.menu_finance" sequence="4"/>
+
+    <!-- menu fixed asset reports -->
+    <!-- <menuitem id="account.menu_finance_fixed_assets_report" name="Fixed Assets Report" parent="account.menu_finance_reports" sequence="6"/>
+    <menuitem id="account.menu_finance_general_report" name="General Report" parent="account.menu_finance_reports" sequence="5"/> -->
+
+</odoo>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+    <record model="ir.ui.view" id="view_account_asset_category_tree_ac_thai">
+        <field name="name">account.asset.category.tree</field>
+        <field name="model">account.asset.category</field>
+        <field name="arch" type="xml">
+            <tree string="Asset category">
+                <field name="name"/>
+                <field name="account_asset_id" options="{'no_create': True}" />
+                <field name="dep_rate"/>
+                <field name="method"/>
+                <field name="account_depreciation_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]"/>
+                <field name="account_depreciation_expense_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" />
+            </tree>
+        </field>
+    </record>
+<record model="ir.ui.view" id="view_account_asset_category_form_ac_thai">
+        <field name="name">account.asset.category.form</field>
+        <field name="model">account.asset.category</field>
+        <field name="inherit_id" ref="om_account_asset.view_account_asset_category_form" />
+        <field name="arch" type="xml">
+             <xpath expr="//form/sheet/group" position="inside">
+                    <group string="Depreciate / Accounting">
+                        <field name="type" invisible="0"/>
+                        <field name="dep_rate"/>
+                        <field name="duration"/>
+                        <field name="method" widget="radio"/>
+                        <field name="method_progress_factor" attrs="{'invisible':[('method','=','linear')], 'required':[('method','=','degressive')]}"/>
+                    </group>
+
+
+            </xpath>
+        </field>
+    </record>
+
+    <!-- <record model="ir.ui.view" id="view_account_asset_category_form_ac_thai">
+        <field name="name">account.asset.category.form</field>
+        <field name="model">account.asset.category</field>
+        <field name="inherit_id" ref="om_account_asset.view_account_asset_category_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet/group" position="replace">
+                <group attrs="{'invisible': [('type','!=','purchase')]}">
+                    <div class="oe_title">
+                        <label for="name" string="Asset Category Name" class="oe_edit_only" attrs="{'invisible': [('type','!=','purchase')]}"/>
+                        <label for="name" string="Deferred Revenue Type" class="oe_edit_only" attrs="{'invisible': [('type','==','purchase')]}"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Computers" style ='width:70%'/>
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="type" invisible="0"/>
+                    </group>
+                    <group string="Depreciate / Accounting">
+                        <field name="dep_rate"/>
+                        <field name="duration"/>
+                        <field name="method" widget="radio"/>
+                        <field name="method_progress_factor" attrs="{'invisible':[('method','=','linear')], 'required':[('method','=','degressive')]}"/>
+                    </group>
+
+                    <group string="Depreciate / Tax">
+                        <field name="tax_dep_rate"/>
+                        <field name="tax_duration"/>
+                        <field name="tax_method" widget="radio"/>
+                        <field name="tax_method_progress_factor" attrs="{'invisible':[('tax_method','=','linear')], 'required':[('tax_method','=','degressive')]}"/>
+                    </group>
+                    <separator colspan="4" style ='border-bottom: 0.5px solid #e5e0e0'/>
+                    <group>
+                        <field name="account_asset_id" string = "Fixed Asset Account" options="{'no_create': True}" attrs="{'invisible': [('type','=', False)],'required':[('type','=','purchase')]} " domain="[('deprecated', '=', False)]"/>
+                        <field name="account_depreciation_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" attrs="{'invisible': [('type','=', False)],'required':[('type','=','purchase')]} "/>
+                        <field name="account_depreciation_expense_id" options="{'no_create': True}" domain="[('deprecated', '=', False)]" attrs="{'invisible': [('type','=', False)],'required':[('type','=','purchase')]} " />
+                        <field name="tax_id" string ="Output Vat" attrs="{'invisible': [('type','=', False)],'required':[('type','=','purchase')]} " />
+                        <field name="salvage_rate" invisible = '1'/>
+                    </group>
+                    <group>
+                        <field name="account_profit_id" string ="Gain from Asset Account" options="{'no_create': True}" domain="[('deprecated', '=', False)]" attrs="{'invisible': [('type','=', False)],'required':[('type','=','purchase')]} "/>
+                        <field name="account_loss_id" string ="Loss from Asset Account" options="{'no_create': True}" domain="[('deprecated', '=', False)]" attrs="{'invisible': [('type','=', False)],'required':[('type','=','purchase')]} " />
+                        <field name="account_analytic_id" groups="analytic.group_analytic_accounting"/>
+                        <field name="sequence_id"/>
+                        <field name="description" string = 'Note'/>
+                    </group>
+                    <separator colspan="4" style ='border-bottom: 0.5px solid #e5e0e0'/>
+                    <group>
+                        <field name="company_id"/>
+                    </group>
+                    <group>
+                        <field name="journal_id"/>
+                          <field name="group_entries"/>
+                    </group>
+                </group>
+                <group attrs="{'invisible': [('type','=','purchase')]}">
+                    <div class="oe_title">
+                        <label for="name" string="Asset Type" class="oe_edit_only" attrs="{'invisible': [('type','!=','purchase')]}"/>
+                        <label for="name" string="Deferred Revenue Type" class="oe_edit_only" attrs="{'invisible': [('type','==','purchase')]}"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Computers"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="type" invisible="1"/>
+                        <field name="company_id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                    </group>
+                    <group string="Journal Entries">
+                        <field name="journal_id"/>
+                        <div>
+                            <label for="account_asset_id" attrs="{'invisible': [('type','!=','purchase')]}"/>
+                            <label for="account_asset_id" string="Deferred Revenue Account" attrs="{'invisible': [('type','!=','sale')]}"/>
+                        </div>
+                        <field name="account_asset_id" nolabel="1" attrs="{'invisible': [('type','=', False)]}"/>
+                        <div>
+                            <label for="account_depreciation_id" attrs="{'invisible': [('type','!=','purchase')]}"/>
+                            <label for="account_depreciation_id" string="Recognition Income Account" attrs="{'invisible': [('type','!=','sale')]}"/>
+                        </div>
+                        <field name="account_depreciation_id" nolabel="1"/>
+                        <div>
+                            <label for="account_depreciation_expense_id" attrs="{'invisible': [('type','!=','purchase')]}"/>
+                            <label for="account_depreciation_expense_id" string="Recognition Account" attrs="{'invisible': [('type','!=','sale')]}"/>
+                        </div>
+                        <field name="account_depreciation_expense_id" nolabel="1"/>
+                        <field name="account_analytic_id" groups="analytic.group_analytic_accounting"/>
+                    </group>
+                    <group string="Periodicity">
+                        <field name="method_time" string="Time Method Based On" widget="radio" attrs="{'invisible': [('type','!=','purchase')]}"/>
+                        <field name="method_number" string="Number of Entries" attrs="{'invisible':['|',('method_time','!=','number'),'&amp;',('type','=', False)], 'required':[('method_time','=','number')]}"/>
+                        <label for="method_period" string="One Entry Every"/>
+                        <div>
+                            <field name="method_period" nolabel="1" attrs="{'invisible': [('type','=', False)]}" class="oe_inline"/>
+                            months
+                        </div>
+                        <field name="method_end" attrs="{'required': [('method_time','=','end')], 'invisible':[('method_time','!=','end')]}"/>
+                    </group>
+                    <group string="Additional Options">
+                        <field name="open_asset"/>
+         
+                    </group>
+                    <group attrs="{'invisible': [('type','=','sale')]}" string="Depreciation Method">
+                        <field name="method" widget="radio"/>
+                        <field name="method_progress_factor" attrs="{'invisible':[('method','=','linear')], 'required':[('method','=','degressive')]}"/>
+                        <field name="prorata" attrs="{'invisible': [('method_time','=','end')]}"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record> -->
+
+    <record id="action_account_asset_asset_list_normal_purchase_ac_thai" model="ir.actions.act_window">
+        <field name="name">Asset Category</field>
+        <field name="res_model">account.asset.category</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'tree', 'view_id': ref('view_account_asset_category_tree_ac_thai')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('om_account_asset.view_account_asset_category_form')})]"/>
+        <field name="domain">[('type', '=', 'purchase')]</field>
+        <field name="context">{'default_type': 'purchase'}</field>
+    </record>
+
+    <record model="ir.actions.act_window" id="om_account_asset.action_account_asset_asset_list_normal_purchase">
+        <field name="name">Asset Category</field>
+        <field name="res_model">account.asset.category</field>
+        <field name="domain">[('type', '=', 'purchase')]</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'tree', 'view_id': ref('view_account_asset_category_tree_ac_thai')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('om_account_asset.view_account_asset_category_form')})]"/>
+        <field name="context">{'default_type': 'purchase'}</field>
+    </record>
+
+    <menuitem parent="menu_asset" id="menu_action_account_asset_asset_list_normal_purchase_ac_thai" 
+        action="action_account_asset_asset_list_normal_purchase_ac_thai" 
+        sequence="110" 
+        groups="account.group_account_user"/>
+
+
+    </data>
+</odoo>
